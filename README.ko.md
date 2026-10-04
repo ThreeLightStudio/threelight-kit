@@ -20,7 +20,7 @@
 | [typescript](modules/typescript/README.md) | [tsconfig](modules/typescript/files/tsconfig.json), [Vitest 설정](modules/typescript/files/vitest.config.ts), [패키지 조각](modules/typescript/package.json.snippet) | `@/*`는 `./src/*`, Vitest의 정확한 `@`는 `./src`로 맞추고 `include`도 앱·테스트 경로에 맞춥니다. |
 | [react-vite](modules/react-vite/README.md) | [Vite 설정](modules/react-vite/files/vite.config.ts), [패키지 조각](modules/react-vite/package.json.snippet)                                                         | 설정을 앱 루트에 두면 `@`는 그 위치의 `src`를 가리킵니다.                                        |
 
-의존성 종류별로 병합하고 같은 이름의 스크립트가 충돌하면 의도를 확인해 선택합니다. quality 조각의 기준은 pnpm 10.33.2, Node ≥24.14.1이며, 대상 프로젝트와 CI 요구에 맞춰 함께 조정합니다.
+의존성 종류별로 병합하고 같은 이름의 스크립트가 충돌하면 의도를 확인해 선택합니다. quality 조각의 기준은 pnpm 12.9.1, Node ≥24.21.0이며, 대상 프로젝트와 CI 요구에 맞춰 함께 조정합니다.
 
 **결과:** Vite·TypeScript·Vitest의 경로가 일치하도록 수동으로 구성한 앱입니다. 조각을 병합한 뒤 **대상 프로젝트에서** 설치와 검사를 실행합니다.
 

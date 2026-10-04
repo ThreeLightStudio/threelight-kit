@@ -1,1 +1,1 @@
-export default { electrobun: { version: '2.0.1' }, packageManager: 'pnpm' };
+export default { electrobun: { version: '2.0.2' }, packageManager: 'pnpm' };

@@ -38,10 +38,10 @@ Without applying the typescript module, only `format:check` and `lint` work prop
 
 ## Version Pinning Convention
 
-- `packageManager: pnpm@10.33.2` — Pins pnpm version so the whole team/CI uses the same lockfile format.
-- `engines.node: ">=24.14.1"` — Example value. Adjust to project requirements. The key convention is that node version is explicitly declared.
-- oxfmt `0.68.0`, oxlint `1.83.0` — exact pin (StateCarry convention). Upgrades are made via deliberate commits.
-- typescript `^5.9.2`, vitest `^3.2.4` — caret allowed.
+- `packageManager: pnpm@12.9.1` — Pins pnpm version so the whole team/CI uses the same lockfile format.
+- `engines.node: ">=24.21.0"` — Example value. Adjust to project requirements. The key convention is that node version is explicitly declared.
+- oxfmt `0.71.0`, oxlint `1.86.0` — exact pin (StateCarry convention). Upgrades are made via deliberate commits.
+- typescript `^5.9.2`, vitest `^5.0.3` — caret allowed.
 
 ## Intentionally Excluded
 

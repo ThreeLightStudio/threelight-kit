@@ -290,7 +290,7 @@ async function check(name, fn) {
 async function fastChecks() {
   await check('unsupported Node runtimes fail before writing or invoking package managers', () => {
     const f = fixture('unsupported-node');
-    for (const version of ['23.0.0', '24.14.0', '25.0.0']) {
+    for (const version of ['23.0.0', '24.20.0', '25.0.0']) {
       const target = path.join(f.base, `unsupported-${version}`);
       const driver = `Object.defineProperty(process.versions, 'node', { value: ${JSON.stringify(version)} }); process.argv = ${JSON.stringify([NODE, path.join(f.source, 'kit'), 'create', 'react-vite', target])}; require(${JSON.stringify(path.join(f.source, 'kit'))});`;
       failed(

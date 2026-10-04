@@ -134,7 +134,7 @@ const path = require('node:path');
 const tool = path.basename(process.argv[1]);
 const args = process.argv.slice(2);
 fs.appendFileSync(process.env.KIT_P1_LOG, JSON.stringify({tool,args})+'\\n');
-if(tool==='pnpm' && args[0]==='--version'){console.log('10.33.2');process.exit(0);}
+if(tool==='pnpm' && args[0]==='--version'){console.log('12.9.1');process.exit(0);}
 const command = tool==='npm' ? args.slice(args.indexOf('--')+2) : args;
 if(command[0]==='run'){
  const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Runtimes: Node 24.14.1 → 24.21.0 (Node 24 LTS) and pnpm 10.33.2 → 12.9.1 across `runtimes/node24.json` and `runtimes/node24-desktop.json`; generated `.node-version`, manifest `engines`/`packageManager`, and CI follow.
+- quality: oxfmt 0.68.0 → 0.71.0, oxlint 1.83.0 → 1.86.0, vitest ^3.2.4 → ^5.0.3; TypeScript stays on ^5.9.2 (TypeScript 7 is the newly released native compiler and is not adopted yet).
+- react-vite: react/react-dom ^19.1.1 → ^19.3.0, vite ^7.1.3 → ^8.3.2, @vitejs/plugin-react ^5.0.2 → ^6.1.1, @types/react(-dom) → ^19.3.0.
+- electrobun: 2.0.1 → 2.0.2, with `hutch.config.ts` electrobun pins (module and desktop template) synced to 2.0.2 so hutch resolves the matching cottontail release.
+- pnpm 12 rejects installs whose dependency build scripts are not approved: the web-api template `pnpm-workspace.yaml` now declares `allowBuilds: esbuild: true` (matching the workspace module), and the node-ts template gains a settings-only `pnpm-workspace.yaml` with the same approval for tsx's esbuild.
+
 ### Added
 
 - Runnable Node TypeScript, React/web-API workspace, and unsigned macOS ARM64 desktop starters, with runtime-specific tests and actual build verification.

@@ -218,8 +218,8 @@ check('init quality: copies files, merges snippet, preserves existing fields', (
     assertEq(pkg.dependencies.left, '1.0.0', 'existing dependency preserved');
     assertEq(pkg.scripts.format, 'oxfmt --write .', 'quality script merged');
     assertIncludes(pkg.scripts.verify, 'format:check', 'verify chain merged');
-    assertEq(pkg.devDependencies.oxfmt, '0.68.0', 'quality devDependency merged');
-    assertEq(pkg.packageManager, 'pnpm@10.33.2', 'packageManager merged');
+    assertEq(pkg.devDependencies.oxfmt, '0.71.0', 'quality devDependency merged');
+    assertEq(pkg.packageManager, 'pnpm@12.9.1', 'packageManager merged');
 
     assertEq(
       readPnpmLog(logPath).join('\n'),
@@ -310,7 +310,7 @@ check('init react-vite preset: applies all three modules in order', () => {
 
     const pkg = readJson(path.join(dir, 'package.json'));
     assertEq(pkg.scripts.test, 'vitest run --passWithNoTests', 'quality script merged');
-    assertEq(pkg.dependencies.react, '^19.1.1', 'react dependency merged');
+    assertEq(pkg.dependencies.react, '^19.3.0', 'react dependency merged');
     assertEq(
       readPnpmLog(path.join(dir, 'pnpm-log.txt')).join('\n'),
       ['pnpm install --no-frozen-lockfile', 'pnpm run format', 'pnpm run verify'].join('\n'),

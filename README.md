@@ -48,7 +48,7 @@ node /path/to/threelight-kit/kit list
 node /path/to/threelight-kit/kit create react-vite ./my-app --dry-run
 node /path/to/threelight-kit/kit create react-vite ./my-app
 cd my-app
-npm exec --yes --package=pnpm@10.33.2 -- pnpm run dev
+npm exec --yes --package=pnpm@12.9.1 -- pnpm run dev
 ```
 
 `create` prints the matching development command from the runtime declaration. The pinned command runs without changing the global pnpm installation.
@@ -114,7 +114,7 @@ This section applies configuration modules to an existing app. For a new app wit
 | [typescript](modules/typescript/README.md) | [tsconfig](modules/typescript/files/tsconfig.json), [Vitest config](modules/typescript/files/vitest.config.ts), [package snippet](modules/typescript/package.json.snippet) | Set `@/*` to `./src/*`, Vitest's exact `@` to `./src`, and `include` to the app/test paths. |
 | [react-vite](modules/react-vite/README.md) | [Vite config](modules/react-vite/files/vite.config.ts), [package snippet](modules/react-vite/package.json.snippet)                                                         | Put the config at the app root; its `@` alias resolves to that root's `src`.                |
 
-Merge dependency groups separately and resolve script conflicts deliberately. The quality snippet declares pnpm 10.33.2 and Node ≥24.14.1 as a baseline; adjust the recipient's requirements and CI together.
+Merge dependency groups separately and resolve script conflicts deliberately. The quality snippet declares pnpm 12.9.1 and Node ≥24.21.0 as a baseline; adjust the recipient's requirements and CI together.
 
 **Output:** a manually assembled app configuration whose Vite, TypeScript, and Vitest paths agree. Install and check **from the recipient project**, after merging the snippets:
 

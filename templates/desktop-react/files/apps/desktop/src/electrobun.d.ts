@@ -1,5 +1,5 @@
 /**
- * The electrobun 2.0.1 npm package is a CLI bootstrap. The authoritative SDK
+ * The electrobun 2.0.2 npm package is a CLI bootstrap. The authoritative SDK
  * lives in the generated .hutch/devkit projection after `desktop:prepare`.
  * These narrow declarations cover only the SDK APIs used by this starter;
  * extend them from that projection when introducing another desktop API.
