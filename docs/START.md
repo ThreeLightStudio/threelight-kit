@@ -56,10 +56,13 @@ How to apply it today:
 
 ### Check a repository
 
-The check report is not built yet. Until it is:
+The check report has five columns. Two can be done today.
 
+- **Work in progress** (uncommitted changes, stashes, worktrees, unmerged branches): follow [`procedures/work-in-progress.md`](procedures/work-in-progress.md).
 - **Rules**: compare the repository with the defaults by hand. List what differs and what is missing. Change nothing; in an existing repository a difference is reported, not fixed.
-- **Work in progress, cleanup, documents against code, versions**: there is no procedure for these yet. If asked, say so, and work under the rules in section 2.
+- **Cleanup, documents against code, versions**: there is no procedure for these yet. If asked, say so, and work under the rules in section 2.
+
+When the user returns to old work or asks what was left unfinished, that is the work-in-progress column on its own.
 
 ### Answer a convention question
 
@@ -74,7 +77,8 @@ Base address: `https://raw.githubusercontent.com/ThreeLightStudio/threelight-kit
 | Document | Path | State |
 | --- | --- | --- |
 | Defaults | `docs/defaults.md` | Available |
-| Procedures for the check report | `docs/procedures/` | Planned |
+| Procedure: work in progress | `docs/procedures/work-in-progress.md` | Available |
+| Procedures for the other check columns | `docs/procedures/` | Planned |
 | Verified version records | `docs/records/` | Planned |
 | How to contribute a record | `CONTRIBUTING.md` | Planned |
 | Design background | `docs/redesign.md` | Available; not needed for a task |

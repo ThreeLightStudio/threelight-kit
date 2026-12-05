@@ -9,6 +9,7 @@ const path = require('node:path');
 const { readCatalog, resolveTarget } = require('./lib/catalog');
 const { planCreation, writeCreation } = require('./lib/project-plan');
 const { planInitialization } = require('./lib/init-plan');
+const { runCheck, renderMarkdown, renderJson } = require('./lib/check');
 const { selectPackageManager, runPackageCommand, recoveryCommands, checkRuntimeCommands } = require('./lib/package-manager');
 
 const ROOT = path.resolve(__dirname);
@@ -212,18 +213,35 @@ function listCommand(args) {
   }
 }
 
+function checkCommand(args) {
+  const options = { json: false, remote: false, summary: false };
+  const positional = [];
+  for (const argument of args) {
+    if (argument === '--json') options.json = true;
+    else if (argument === '--remote') options.remote = true;
+    else if (argument === '--summary') options.summary = true;
+    else if (argument.startsWith('-')) throw new Error(`Unknown option: ${argument}`);
+    else positional.push(argument);
+  }
+  if (positional.length > 1) throw new Error('Usage: kit check [directory] [--summary] [--json] [--remote]');
+  const report = runCheck(positional[0], options);
+  process.stdout.write(options.json ? renderJson(report) : renderMarkdown(report, options));
+}
+
 function main() {
   const [,, cmd, ...args] = process.argv;
   switch (cmd) {
     case 'init': initCommand(args); break;
     case 'create': createCommand(args); break;
     case 'list': listCommand(args); break;
+    case 'check': checkCommand(args); break;
     default:
       console.log(`Usage: kit <command>
 Commands:
   create <preset> <directory> [--name <name>] [--dry-run]  Create a runnable project
   init <preset|module> [--dry-run]                        Apply configuration modules
-  list                                                  List available presets and modules`);
+  list                                                  List available presets and modules
+  check [directory] [--summary] [--json] [--remote]     Report unfinished work (read-only)`);
   }
 }
 

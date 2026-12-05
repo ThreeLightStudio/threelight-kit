@@ -4,6 +4,7 @@
 
 ### Added
 
+- `kit check [directory]`: a read-only report of unfinished work (uncommitted changes, stashes, worktrees, unmerged branches) for one repository or every repository under a folder, with `docs/procedures/work-in-progress.md` describing how an agent uses it.
 - Agent skill (`skill/threelight-kit/SKILL.md`) that points to an entry document read from this repository (`docs/START.md`).
 - `docs/defaults.md`: settled conventions for license, package manager, linter, branch names, commit messages, pull requests, releases and protection of `main`.
 - `docs/redesign.md`: the redesign direction (records and procedures, check report, verified version records).
