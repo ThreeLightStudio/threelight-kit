@@ -1,6 +1,6 @@
 # git
 
-A `.gitignore` and a GitHub Actions workflow that runs `pnpm verify` on every push and pull request.
+A `.gitignore` and a GitHub Actions workflow that runs `pnpm verify` on every pull request and on pushes to `main`.
 
 ## Files
 
