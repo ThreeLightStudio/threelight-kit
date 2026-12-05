@@ -93,4 +93,4 @@ An agent that has just set up a project, or raised a version and passed verifica
 
 ## Other changes
 
-Bug fixes and improvements to the CLI and the documents are welcome by pull request. Run `npm test` first; the creation tests need the Node version in `runtimes/node24.json`. All documentation, comments and commit messages are in English. Conventions are in [`docs/defaults.md`](docs/defaults.md).
+Bug fixes and improvements to the CLI and the documents are welcome by pull request. Run `npm test` first. All documentation, comments and commit messages are in English. Conventions are in [`docs/defaults.md`](docs/defaults.md).

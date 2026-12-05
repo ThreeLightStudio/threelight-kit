@@ -1,6 +1,6 @@
 # ThreeLight Kit redesign
 
-- Status: direction confirmed on 2026-12-05. Steps 1 to 5 of section 11 are built, except the removal of application skeletons, which is a separate change.
+- Status: direction confirmed on 2026-12-05. All five steps of section 11 are built, and the application skeletons are removed.
 - This document is design background. An agent doing a task reads [`START.md`](START.md) instead.
 
 ## 1. Why redesign
@@ -71,7 +71,7 @@ Everything in the kit is one of two things.
 | Contributing document | Kit repository, `CONTRIBUTING.md` and an Issue form | The format for submitting a record, verification conditions and measured items |
 | CLI | Kit repository | Setup (copying files, repository settings) and the check report |
 | Configuration modules | Kit repository | Configuration files not tied to an application (Git, quality, agents, TypeScript). Kept as the internals the CLI copies |
-| Presets and starters (application skeletons) | Kit repository | Removed in step 5, once verified records replace them. Until then they are the material for the first "Reproduced" records |
+| Presets and starters (application skeletons) | — | Removed, together with `kit create`, the runtime declarations and the `react-vite`, `workspace` and `electrobun` modules. A new project is created with its framework's own generator |
 | Inherited files | The account's public `.github` repository | Pull request template, `CONTRIBUTING.md`, `SECURITY.md` |
 
 ## 5. Where each decision goes
@@ -176,11 +176,11 @@ Confirmed on 2026-12-05:
 - Documents are split in two from the start: "ThreeLight's defaults" (one owner's choices) and "procedures and records for anyone" (not tied to a stack or a person). Someone else replaces only the defaults document.
 - What cleanup treats as a candidate: a branch fully merged into the default branch, a worktree whose folder is gone or whose branch is merged with nothing uncommitted, a dependency with no reference in tracked files, a document no other tracked file names. Age alone is not a criterion. (Chosen during step 3; open to revision.)
 - Verified records (chosen during step 5; open to revision): one JSON file per stack under `docs/records/`, with an index in `docs/records/README.md`. A report arrives as an Issue through a form and the maintainer moves it into a record file by pull request. Measured items are install time, verify time, build time and installed size, each with the machine. Every record starts as `reported` and says who, when and with what. `Recommended` requires a `reproduced` record, a stated situation and a reason; when the reason is speed or size, measurements from one machine.
+- No skeleton is kept as an exception, Electrobun included (decided on 2026-12-06). A skeleton held here cannot keep up with a stack that is still changing; a record contributed by someone who set it up is the reference instead.
 
 Open:
 
 - The values of the newly added fixed rules in section 5.
-- For a stack whose official generator is not enough (Electrobun, for example): keep its skeleton as an exception, or turn it into a procedure document.
 - The conditions for protecting `main` in a private repository (to be checked on a real one).
 - Whether the CLI runs straight from the repository without installation. That fits principle 6, but needs the network on every run and means running remote code on other people's machines.
 - Whether the kit's CI writes `reproduced` records automatically. Not yet: the repository has no CI.

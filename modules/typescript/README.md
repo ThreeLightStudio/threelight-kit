@@ -2,7 +2,7 @@
 
 TypeScript compile baseline. All values extracted from StateCarry, with project-specific items removed to make a universal version.
 
-Quality module's `typecheck` script (`tsc --noEmit`) consumes this tsconfig, and this module implements the workspace module's centralization convention (single root tsconfig + `paths` for package references).
+Quality module's `typecheck` script (`tsc --noEmit`) consumes this tsconfig, and this module keeps a single root tsconfig with `paths` for package references.
 
 ## tsconfig and vitest Contract
 

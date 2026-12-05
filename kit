@@ -1,18 +1,17 @@
 #!/usr/bin/env node
 /**
  * ThreeLight Kit CLI
- * Configuration application and runnable project creation.
+ * Configuration modules, checks and records.
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { readCatalog, resolveTarget } = require('./lib/catalog');
-const { planCreation, writeCreation } = require('./lib/project-plan');
 const { planInitialization } = require('./lib/init-plan');
 const { runCheck, renderMarkdown, renderJson, parseColumns } = require('./lib/check');
 const { parseTarget } = require('./lib/check-versions');
 const { parsePassed, collectDraft, renderRecordMarkdown, renderRecordJson } = require('./lib/record');
-const { selectPackageManager, runPackageCommand, recoveryCommands, checkRuntimeCommands } = require('./lib/package-manager');
+const { selectPackageManager, runPackageCommand } = require('./lib/package-manager');
 
 const ROOT = path.resolve(__dirname);
 
@@ -58,22 +57,17 @@ function hasScript(projectRoot, name) {
   return Boolean(pkg.scripts && pkg.scripts[name]);
 }
 
-function parseArgs(args, create = false) {
+function parseArgs(args) {
   const positional = [];
   const options = { dryRun: false };
-  for (let index = 0; index < args.length; index++) {
-    const argument = args[index];
+  for (const argument of args) {
     if (argument === '--dry-run') {
       if (options.dryRun) throw new Error('Duplicate option: --dry-run');
       options.dryRun = true;
-    } else if (argument === '--name' && create) {
-      if (options.name !== undefined) throw new Error('Duplicate option: --name');
-      if (!args[index + 1] || args[index + 1].startsWith('--')) throw new Error('--name requires a project name');
-      options.name = args[++index];
     } else if (argument.startsWith('-')) throw new Error(`Unknown option: ${argument}`);
     else positional.push(argument);
   }
-  if (positional.length > (create ? 2 : 1)) throw new Error('Unexpected arguments');
+  if (positional.length > 1) throw new Error('Unexpected arguments');
   return { positional, options };
 }
 
@@ -81,7 +75,7 @@ function initCommand(args) {
   const { positional: [target], options } = parseArgs(args);
   const catalog = readCatalog(ROOT);
   if (!target) {
-    throw new Error(`Usage: kit init <preset|module> [--dry-run]\nAvailable: ${[...catalog.presets.keys(), ...catalog.modules.keys()].join(', ')}`);
+    throw new Error(`Usage: kit init <module> [--dry-run]\nAvailable: ${[...catalog.modules.keys()].join(', ')}`);
   }
 
   const projectRoot = process.cwd();
@@ -130,7 +124,7 @@ function initCommand(args) {
 
   // Install deps
   console.log('\nInstalling dependencies...');
-  const manager = { command: 'pnpm', prefix: [] };
+  const manager = selectPackageManager(projectRoot);
   runPackageCommand(manager, ['install', '--no-frozen-lockfile'], projectRoot);
 
   // format/verify come from the quality module; only run them when the applied
@@ -153,62 +147,10 @@ function initCommand(args) {
   console.log(hasFormat && hasVerify ? '\n✅ Project initialized and verified!' : '\n✅ Project initialized!');
 }
 
-function createCommand(args) {
-  const { positional: [preset, directory], options } = parseArgs(args, true);
-  if (!preset || !directory) throw new Error('Usage: kit create <preset> <directory> [--name <name>] [--dry-run]');
-  const plan = planCreation(ROOT, preset, directory, { name: options.name });
-  if (options.dryRun) {
-    console.log(`Dry run: create ${preset}`);
-    console.log(`Destination: ${plan.destination}`);
-    console.log(`Project: ${plan.name}`);
-    console.log(`Modules: ${plan.modules.join(', ')}`);
-    console.log(`Runtime: Node ${plan.runtime.nodeRange}; pnpm ${plan.runtime.pnpm}; CI ${plan.runtime.runner}`);
-    console.log(`Prerequisites: ${plan.compatibility.message}`);
-    if (plan.runtime.commands?.length) console.log(`Required commands: ${plan.runtime.commands.join(', ')}`);
-    console.log('Files:');
-    for (const file of [...plan.files.keys()].sort()) console.log(`  ${file}`);
-    console.log('Package settings:');
-    console.log(JSON.stringify(plan.packageJson, null, 2));
-    console.log('Steps with pinned pnpm (a matching installed pnpm can run these directly):');
-    for (const command of recoveryCommands(plan.destination, plan.runtime)) console.log(`  ${command}`);
-    console.log('No files, downloads, or project scripts were changed.');
-    return;
-  }
-  if (!plan.compatibility.ok) throw new Error(plan.compatibility.message);
-  checkRuntimeCommands(plan.runtime);
-  console.log(`Creating ${plan.name} with modules: ${plan.modules.join(', ')}`);
-  try {
-    writeCreation(plan);
-    const manager = selectPackageManager(plan.runtime, plan.destination);
-    console.log('\nInstalling dependencies...');
-    runPackageCommand(manager, ['install', '--no-frozen-lockfile'], plan.destination);
-    console.log('\nAuto-formatting...');
-    runPackageCommand(manager, ['run', 'format'], plan.destination);
-    console.log('\nRunning verify...');
-    runPackageCommand(manager, ['run', 'verify'], plan.destination);
-  } catch (error) {
-    console.error(`Creation failed: ${error.message}`);
-    console.error('Generated files were preserved. Recovery commands:');
-    for (const command of recoveryCommands(plan.destination, plan.runtime)) console.error(`  ${command}`);
-    process.exitCode = 1;
-    return;
-  }
-  console.log('\n✅ Project created and verified!');
-  console.log(`Project directory: ${plan.destination}`);
-  console.log('Start development:');
-  console.log(`  ${recoveryCommands(plan.destination, plan.runtime)[0]}`);
-  console.log(`  npm exec --yes --package=pnpm@${plan.runtime.pnpm} -- pnpm run dev`);
-}
-
 function listCommand(args) {
   if (args.length) throw new Error('Usage: kit list');
   const catalog = readCatalog(ROOT);
-  console.log('Presets:');
-  for (const [name, preset] of catalog.presets) {
-    const kind = preset.configuration === false ? 'runnable only' : preset.create ? 'runnable + configuration' : 'configuration only';
-    console.log(`  ${name}: ${preset.modules.join(', ')} (${kind})`);
-  }
-  console.log('\nModules:');
+  console.log('Modules:');
   for (const [mod, module] of catalog.modules) {
     const deps = module.requires;
     console.log(`  ${mod}${deps.length ? ` (requires: ${deps.join(', ')})` : ''}`);
@@ -262,25 +204,27 @@ function recordCommand(args) {
   process.stdout.write(json ? renderRecordJson(draft) : renderRecordMarkdown(draft));
 }
 
-function main() {
-  const [,, cmd, ...args] = process.argv;
-  switch (cmd) {
-    case 'init': initCommand(args); break;
-    case 'create': createCommand(args); break;
-    case 'list': listCommand(args); break;
-    case 'check': checkCommand(args); break;
-    case 'record': recordCommand(args); break;
-    default:
-      console.log(`Usage: kit <command>
+const USAGE = `Usage: kit <command>
 Commands:
-  create <preset> <directory> [--name <name>] [--dry-run]  Create a runnable project
-  init <preset|module> [--dry-run]                        Apply configuration modules
-  list                                                  List available presets and modules
+  init <module> [--dry-run]                             Apply a configuration module and the modules it requires
+  list                                                  List available modules
   check [directory] [--only work,rules,cleanup,docs,versions] [--target <name>@<version>]... [--summary] [--json] [--remote]
                                                         Report work in progress, rule gaps, cleanup candidates, documents that contradict the code
                                                         and the version combination, optionally against upgrade targets such as node@26.0.0 (read-only)
   record [directory] [--passed install,lint,typecheck,test,build,run] [--json]
-                                                        Print a draft record of the version combination to review and submit (never sends or writes anything)`);
+                                                        Print a draft record of the version combination to review and submit (never sends or writes anything)`;
+
+function main() {
+  const [,, cmd, ...args] = process.argv;
+  switch (cmd) {
+    case 'init': initCommand(args); break;
+    case 'list': listCommand(args); break;
+    case 'check': checkCommand(args); break;
+    case 'record': recordCommand(args); break;
+    case undefined: console.log(USAGE); break;
+    default:
+      console.error(USAGE);
+      process.exitCode = 1;
   }
 }
 

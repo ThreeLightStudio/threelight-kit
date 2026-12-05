@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** `kit create`, the presets (`react-vite`, `node-ts`, `web-api`, `desktop-react`), their templates, the runtime declarations, and the `react-vite`, `workspace` and `electrobun` modules. Application skeletons pin versions that age faster than they can be maintained. Create a project with its framework's own generator, apply the remaining modules with `kit init <module>`, and choose versions from `docs/records/`.
+- `docs/metadata.md`, which described the template and runtime contract.
+
 ### Added
 
 - Verified records under `docs/records/`: one file per stack, with the first three `reported` records (react-vite, node-ts, web-api) taken from real creation runs.
