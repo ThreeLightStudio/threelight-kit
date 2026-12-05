@@ -1,0 +1,59 @@
+{
+  "stack": "react-vite",
+  "title": "React with Vite",
+  "identifiedBy": [
+    "react",
+    "vite"
+  ],
+  "records": [
+    {
+      "id": "react-vite-2026-12-05",
+      "level": "reported",
+      "date": "2026-12-05",
+      "runtime": {
+        "node": "24.21.0",
+        "pnpm": "12.9.1"
+      },
+      "packages": {
+        "@types/node": "24.19.4",
+        "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.1",
+        "oxfmt": "0.71.0",
+        "oxlint": "1.86.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "typescript": "5.9.3",
+        "vite": "8.4.1",
+        "vitest": "5.1.2"
+      },
+      "environment": {
+        "os": "macOS 26.7.3",
+        "arch": "arm64"
+      },
+      "verification": {
+        "install": "passed",
+        "lint": "passed",
+        "typecheck": "passed",
+        "test": "passed",
+        "build": "passed",
+        "run": "not run"
+      },
+      "successes": [
+        {
+          "date": "2026-12-05",
+          "by": "ThreeLight Studio, run by a coding agent on the maintainer's machine",
+          "with": "kit create react-vite (threelight-kit 0.1.1), which installs from scratch and runs the verify command"
+        }
+      ],
+      "measurements": [
+        {
+          "machine": "Apple M4 Pro, 12 cores, 48 GB, macOS 26.7.3",
+          "installedSize": "101 MB"
+        }
+      ],
+      "recommendation": null,
+      "notes": "Single package. The verify command checks formatting, lints, type-checks, runs the tests and builds. The development server was not started for this record."
+    }
+  ]
+}

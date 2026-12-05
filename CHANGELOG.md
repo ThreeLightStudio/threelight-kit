@@ -4,6 +4,10 @@
 
 ### Added
 
+- Verified records under `docs/records/`: one file per stack, with the first three `reported` records (react-vite, node-ts, web-api) taken from real creation runs.
+- `CONTRIBUTING.md` and a "Verified combination" Issue form: how to report a combination that passed, the verification conditions, optional measurements, and the three record levels.
+- `kit check` gains a versions column (`--only versions`): the project against the closest verified record, installed packages whose `engines` reject the pinned Node, and peer dependencies that do not fit. `--target <name>@<version>` reports what blocks raising a package or Node, where the package is used, and where its change notes are. Procedure in `docs/procedures/versions.md`.
+- `kit record [directory]`: prints a draft report of a project's combination, with versions and environment only.
 - `kit check` gains a documents-against-code column (`--only docs`): links and paths that do not exist, commands with no matching script, environment variables that differ between documents and code, versions that differ from the pinned ones, and documents older than the files they point to. Procedure in `docs/procedures/documents-against-code.md`.
 - `kit check` gains a rules column (license, package manager, formatter and linter, verify script, CI, pull request template, runtime pin, version, tags, changelog, branch names, commit messages) and a cleanup column (merged branches, worktrees to close, dependencies with no reference found, documents nothing links to), selected with `--only`. Procedures in `docs/procedures/rules.md` and `docs/procedures/cleanup.md`.
 - `kit check [directory]`: a read-only report of unfinished work (uncommitted changes, stashes, worktrees, unmerged branches) for one repository or every repository under a folder, with `docs/procedures/work-in-progress.md` describing how an agent uses it.

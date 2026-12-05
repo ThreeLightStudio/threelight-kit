@@ -57,15 +57,9 @@ Do not leave uncommitted changes without a note of what they are. When work stop
 
 Versions of runtimes, frameworks and tools are not defaults. They come from verified records: combinations that passed, with the date and environment.
 
-Verified records are not published yet. Until they are, use the combination the kit last tested. Read these files; do not answer a version from memory.
+Read [`records/README.md`](records/README.md) and the record file for the stack, and choose as it describes. Do not answer a version from memory. A stack with no record is handled as the [versions procedure](procedures/versions.md) says.
 
-| Version | File |
-| --- | --- |
-| Node and pnpm | [`runtimes/node24.json`](../runtimes/node24.json), or [`runtimes/node24-desktop.json`](../runtimes/node24-desktop.json) for a desktop app |
-| Formatter, linter and test runner | [`modules/quality/package.json.snippet`](../modules/quality/package.json.snippet) |
-| React and Vite | [`modules/react-vite/package.json.snippet`](../modules/react-vite/package.json.snippet) |
-
-Each path is relative to the repository root, under the same base address as this document.
+The kit's own configuration modules carry the versions it applies: [`runtimes/node24.json`](../runtimes/node24.json) for Node and pnpm, and the `package.json.snippet` of each module under [`modules/`](../modules). They are the versions in the kit's own records.
 
 Pin the runtime with `.node-version`, manifest `engines` and `packageManager`.
 

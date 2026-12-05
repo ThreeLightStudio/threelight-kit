@@ -10,6 +10,8 @@ const { readCatalog, resolveTarget } = require('./lib/catalog');
 const { planCreation, writeCreation } = require('./lib/project-plan');
 const { planInitialization } = require('./lib/init-plan');
 const { runCheck, renderMarkdown, renderJson, parseColumns } = require('./lib/check');
+const { parseTarget } = require('./lib/check-versions');
+const { parsePassed, collectDraft, renderRecordMarkdown, renderRecordJson } = require('./lib/record');
 const { selectPackageManager, runPackageCommand, recoveryCommands, checkRuntimeCommands } = require('./lib/package-manager');
 
 const ROOT = path.resolve(__dirname);
@@ -214,8 +216,8 @@ function listCommand(args) {
 }
 
 function checkCommand(args) {
-  const usage = 'Usage: kit check [directory] [--only work,rules,cleanup,docs] [--summary] [--json] [--remote]';
-  const options = { json: false, remote: false, summary: false, only: undefined };
+  const usage = 'Usage: kit check [directory] [--only work,rules,cleanup,docs,versions] [--target <name>@<version>]... [--summary] [--json] [--remote]';
+  const options = { json: false, remote: false, summary: false, only: undefined, targets: [], kitRoot: ROOT };
   const positional = [];
   for (let i = 0; i < args.length; i++) {
     const argument = args[i];
@@ -226,6 +228,10 @@ function checkCommand(args) {
       if (i + 1 >= args.length) throw new Error(`--only needs a value. ${usage}`);
       options.only = args[++i];
     } else if (argument.startsWith('--only=')) options.only = argument.slice('--only='.length);
+    else if (argument === '--target') {
+      if (i + 1 >= args.length) throw new Error(`--target needs a value. ${usage}`);
+      options.targets.push(parseTarget(args[++i]));
+    } else if (argument.startsWith('--target=')) options.targets.push(parseTarget(argument.slice('--target='.length)));
     else if (argument.startsWith('-')) throw new Error(`Unknown option: ${argument}`);
     else positional.push(argument);
   }
@@ -235,6 +241,27 @@ function checkCommand(args) {
   process.stdout.write(options.json ? renderJson(report) : renderMarkdown(report, options));
 }
 
+function recordCommand(args) {
+  const usage = 'Usage: kit record [directory] [--passed install,lint,typecheck,test,build,run] [--json]';
+  const options = { kitRoot: ROOT };
+  let json = false;
+  let passed = new Set();
+  const positional = [];
+  for (let i = 0; i < args.length; i++) {
+    const argument = args[i];
+    if (argument === '--json') json = true;
+    else if (argument === '--passed') {
+      if (i + 1 >= args.length) throw new Error(`--passed needs a value. ${usage}`);
+      passed = parsePassed(args[++i]);
+    } else if (argument.startsWith('--passed=')) passed = parsePassed(argument.slice('--passed='.length));
+    else if (argument.startsWith('-')) throw new Error(`Unknown option: ${argument}`);
+    else positional.push(argument);
+  }
+  if (positional.length > 1) throw new Error(usage);
+  const draft = collectDraft(positional[0], passed, options);
+  process.stdout.write(json ? renderRecordJson(draft) : renderRecordMarkdown(draft));
+}
+
 function main() {
   const [,, cmd, ...args] = process.argv;
   switch (cmd) {
@@ -242,14 +269,18 @@ function main() {
     case 'create': createCommand(args); break;
     case 'list': listCommand(args); break;
     case 'check': checkCommand(args); break;
+    case 'record': recordCommand(args); break;
     default:
       console.log(`Usage: kit <command>
 Commands:
   create <preset> <directory> [--name <name>] [--dry-run]  Create a runnable project
   init <preset|module> [--dry-run]                        Apply configuration modules
   list                                                  List available presets and modules
-  check [directory] [--only work,rules,cleanup,docs] [--summary] [--json] [--remote]
-                                                        Report work in progress, rule gaps, cleanup candidates and documents that contradict the code (read-only)`);
+  check [directory] [--only work,rules,cleanup,docs,versions] [--target <name>@<version>]... [--summary] [--json] [--remote]
+                                                        Report work in progress, rule gaps, cleanup candidates, documents that contradict the code
+                                                        and the version combination, optionally against upgrade targets such as node@26.0.0 (read-only)
+  record [directory] [--passed install,lint,typecheck,test,build,run] [--json]
+                                                        Print a draft record of the version combination to review and submit (never sends or writes anything)`);
   }
 }
 

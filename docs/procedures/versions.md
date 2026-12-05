@@ -1,0 +1,80 @@
+# Procedure: versions
+
+Use this when choosing versions for a new project, when asked whether a project's versions are sound, and when raising a runtime or a dependency.
+
+The kit does not decide versions. It keeps [verified records](../records/README.md): combinations that passed. This procedure uses them, and says how to find out when there is no record.
+
+## 1. Choosing versions for a new project
+
+1. Read [`records/README.md`](../records/README.md) and the record file for the stack.
+2. Pick a record as that document describes, and tell the user which record and level the versions come from.
+3. No record for the stack: say so. Use the versions the stack's own generator installs, and after setup passes, offer to report the combination.
+
+Do not answer a version from memory.
+
+## 2. Checking an existing project
+
+From a local clone of this repository:
+
+```sh
+node <clone>/kit check <directory> --only versions
+```
+
+The command only reads. It reports:
+
+| Finding | Meaning |
+| --- | --- |
+| Closest verified record | How the project differs from the nearest combination that passed. A difference is not a fault: the record may simply be older |
+| Installed packages that do not accept this Node | A package's `engines` excludes the pinned Node version |
+| Peer dependencies that do not fit | A direct dependency needs a peer that is missing or at a version it does not accept |
+
+Engines and peers are read from the installed packages, so run it after an install. Without one, the command says what it could not check.
+
+## 3. Raising a version
+
+Raising a version is cheap to try and costly to get wrong, so find the conflicts before changing anything.
+
+### 3.1 Look before changing
+
+```sh
+node <clone>/kit check <directory> --only versions --target <name>@<version>
+```
+
+`<name>` is a package, or `node` for the runtime. `--target` can be repeated. For each target the command reports:
+
+| Finding | Meaning |
+| --- | --- |
+| Major change | The major version changes, so breaking changes are expected |
+| Blocked by | Installed packages whose `engines` or `peerDependencies` reject the target. These must be raised first, or together |
+| Used in | How many source files import the package, with examples. This is how far a breaking change can reach |
+| Change notes | Where the package publishes its release notes |
+
+With `--remote` the command also asks the registry what the target version itself requires, and compares that with what is installed. It needs the network.
+
+### 3.2 Read the change notes
+
+For a major change, or when anything is blocked, read the release notes between the current and the target version. Read the notes themselves, not a summary. Match each breaking change against the files in "Used in": most breaking changes do not touch a given project, and the ones that do are the work.
+
+### 3.3 Report before changing
+
+Give the user, per target: what blocks it and what must move with it, which breaking changes reach this project and where, and what cannot be known before trying. Then one recommendation: raise it now, raise the blockers first, or wait.
+
+### 3.4 Apply on a branch
+
+1. Create a branch. Raise one thing at a time, together with what it requires.
+2. Install, then run the verify command.
+3. Run the program, when the change could affect behavior that tests do not cover.
+4. Open a pull request. In "How it was checked", say what the verification covers. A pass means as much as the project's tests do; a project with few tests has learned little from a pass.
+
+A script cannot decide whether behavior changed. If verification passes and the change notes list a behavior change in code this project uses, say so in the pull request.
+
+### 3.5 If it fails
+
+Keep the branch. Report the error and what it points to. Do not work around a failure by loosening the check, pinning a transitive package without saying so, or skipping a test.
+
+## 4. Record it
+
+A combination that passed is worth keeping.
+
+- In the project: the pull request already records it.
+- For others: offer to report it as a verified combination. `node <clone>/kit record <directory> --passed <conditions>` prints a draft with versions and environment only. Follow "For agents" in [`CONTRIBUTING.md`](../../CONTRIBUTING.md): ask first, show the full text, post only what the user approved.

@@ -550,7 +550,7 @@ check('workspace summary has columns for the selected columns and lists clean re
   fs.renameSync(dirty, path.join(ws, 'conforming'));
   makeRepo(path.join(ws, 'gappy'));
   const all = report(ws, ['--summary']);
-  assertIncludes(all, '| Repository | Uncommitted | Oldest change | Stashes | Worktrees | Unmerged branches | Ahead of upstream | Rules to look at | Cleanup candidates | Docs to look at |', 'all headers');
+  assertIncludes(all, '| Repository | Uncommitted | Oldest change | Stashes | Worktrees | Unmerged branches | Ahead of upstream | Rules to look at | Cleanup candidates | Docs to look at | Versions to look at |', 'all headers');
   assertIncludes(all, '| gappy |', 'gappy row');
   assertIncludes(all, 'Clean: conforming', 'clean list');
   const rulesOnly = report(ws, ['--summary', '--only', 'rules']);
