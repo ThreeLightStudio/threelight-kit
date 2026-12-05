@@ -63,11 +63,15 @@ The check report has five columns, each with a procedure. Read only the ones the
 | --- | --- | --- |
 | Work in progress | Uncommitted changes, stashes, worktrees, unmerged branches | [`procedures/work-in-progress.md`](procedures/work-in-progress.md) |
 | Rules | What differs from the defaults and what is missing | [`procedures/rules.md`](procedures/rules.md) |
-| Cleanup | Merged branches, worktrees to close, unused dependencies, documents nothing links to | [`procedures/cleanup.md`](procedures/cleanup.md) |
+| Cleanup | Merged branches, worktrees to close, unused dependencies, source files nothing imports, documents nothing links to | [`procedures/cleanup.md`](procedures/cleanup.md) |
 | Documents against code | Links, paths, commands, environment variables and versions that the code contradicts; documents older than the files they point to | [`procedures/documents-against-code.md`](procedures/documents-against-code.md) |
 | Versions | The project against verified records; packages that reject the pinned Node; peer dependencies that do not fit; what blocks a version you want to raise | [`procedures/versions.md`](procedures/versions.md) |
 
 One command collects the five columns: `node <clone>/kit check <directory>`, from a local clone of this repository. `--only work,rules,cleanup,docs,versions` selects columns. For a folder that holds several repositories, run it with `--summary` first. The command only reads; every change follows the procedure and waits for approval.
+
+### Remove something
+
+"Can I remove this?", about a file, a folder, a package or a part of the stack, and requests to find unused code: follow [`procedures/removal.md`](procedures/removal.md). Find what uses it first, say what would have to change with it, and remove on a branch only after approval.
 
 ### Raise a version
 
@@ -91,6 +95,7 @@ Base address: `https://raw.githubusercontent.com/ThreeLightStudio/threelight-kit
 | Procedure: cleanup | `docs/procedures/cleanup.md` | Available |
 | Procedure: documents against code | `docs/procedures/documents-against-code.md` | Available |
 | Procedure: versions | `docs/procedures/versions.md` | Available |
+| Procedure: removal | `docs/procedures/removal.md` | Available |
 | Verified version records | `docs/records/README.md`, then one file per stack | Available |
 | How to contribute a record | `CONTRIBUTING.md` | Available |
 | Design background | `docs/redesign.md` | Available; not needed for a task |

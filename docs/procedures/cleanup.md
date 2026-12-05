@@ -12,21 +12,23 @@ From a local clone of this repository:
 node <clone>/kit check <directory> --only cleanup
 ```
 
-The command only reads. It lists four kinds of candidate.
+The command only reads. It lists five kinds of candidate.
 
 | Candidate | How it is found | How it can be wrong |
 | --- | --- | --- |
 | Merged branches | The branch is fully contained in the default branch, and is not checked out anywhere | A branch that was squash-merged is not contained, so it is not listed here; it shows up as unmerged in the work-in-progress column |
 | Worktrees | The folder is gone, or the branch is merged and nothing is uncommitted | Rarely |
 | Dependencies with no reference found | The package name, and its command names, appear in no tracked source or config file | Often: a plugin loaded by naming convention, a peer of another package, a tool run by hand |
+| Source files nothing imports | No other file imports it and nothing names its path. Entry points, tests, configs and convention folders are left out | A file loaded at run time by a name built in code. The list is withheld when the command cannot resolve the project's imports |
 | Documents nothing links to | No other tracked file mentions the file name | Often: a document reached from outside the repository, or loaded by a glob |
 
-The command does not look for unused code inside files. For that, a dedicated tool such as `knip` can be run in the repository with the user's approval. It downloads and runs a package, so ask first, and treat its output as candidates too.
+The command works at the level of files; it does not find an unused function inside a file that is used. For that, and for the question "can I remove this particular thing?", see the [removal procedure](removal.md).
 
 ## 2. Confirm each candidate
 
 - **Merged branch**: nothing to confirm beyond the list. If its upstream is gone, the remote branch was already deleted.
 - **Worktree**: for "folder is gone", only the record remains. For "merged and clean", look once for ignored files worth keeping, such as a local `.env`.
+- **Source file**: run `--remove <path>` on it for the full list of references, and check the ways a file is used without being named, as the removal procedure lists.
 - **Dependency**: search for the name yourself, including config files and scripts, and check whether another package needs it as a peer. Removing one is only confirmed when install and the verify command pass afterwards.
 - **Document**: read it. Sort it into one of three:
   - **Keep**: still describes how something works. Link it from where a reader would look.
@@ -46,7 +48,7 @@ One table: candidate, kind, what confirms it, suggestion. Group by kind. Say wha
 | Merged branch | `git branch -d <name>`. `-d` refuses a branch that is not merged, so do not use `-D` here |
 | Worktree, folder gone | `git worktree prune` |
 | Worktree, merged and clean | `git worktree remove <path>`, then the branch as above |
-| Dependency | Remove it with the package manager on a branch, run install and the verify command, and open a pull request |
+| Dependency, source file | Remove it on a branch (a dependency with the package manager), run install and the verify command, and open a pull request |
 | Document | Delete or move it on a branch, in a pull request. Fix any link the change breaks |
 
 Branches and worktrees are local and are removed directly. Dependencies and documents change the repository, so they go through a pull request.

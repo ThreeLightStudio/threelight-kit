@@ -7,7 +7,7 @@
 The kit holds two kinds of thing.
 
 - **Records** are used as written: [fixed conventions](docs/defaults.md), and [version combinations that passed](docs/records/README.md).
-- **Procedures** say how to find out when there is no record: [what was left unfinished](docs/procedures/work-in-progress.md), [what differs from the conventions](docs/procedures/rules.md), [what can be cleaned up](docs/procedures/cleanup.md), [where documents and code disagree](docs/procedures/documents-against-code.md), and [what a version change will touch](docs/procedures/versions.md).
+- **Procedures** say how to find out when there is no record: [what was left unfinished](docs/procedures/work-in-progress.md), [what differs from the conventions](docs/procedures/rules.md), [what can be cleaned up](docs/procedures/cleanup.md), [whether something can be removed](docs/procedures/removal.md), [where documents and code disagree](docs/procedures/documents-against-code.md), and [what a version change will touch](docs/procedures/versions.md).
 
 The kit does not ship application skeletons. A new project is created with its framework's own generator, the kit's configuration modules are applied to it, and the versions come from the records. Earlier versions had a `kit create` command and starters; they pinned versions that aged faster than they could be maintained, and were removed. The direction is described in [`docs/redesign.md`](docs/redesign.md).
 
@@ -35,18 +35,19 @@ node /path/to/threelight-kit/kit
 ### `kit check`
 
 ```sh
-kit check [directory] [--only work,rules,cleanup,docs,versions] [--target <name>@<version>] [--summary] [--json] [--remote]
+kit check [directory] [--only work,rules,cleanup,docs,versions] [--remove <path or package>] [--target <name>@<version>] [--summary] [--json] [--remote]
 ```
 
 | Column | Reports | Procedure |
 | --- | --- | --- |
 | `work` | Uncommitted changes grouped by date and folder, stashes and the branch each was made on, linked worktrees, unmerged branches | [work-in-progress](docs/procedures/work-in-progress.md) |
 | `rules` | What differs from [the defaults](docs/defaults.md) and what is missing | [rules](docs/procedures/rules.md) |
-| `cleanup` | Candidates: merged branches, worktrees to close, dependencies with no reference found, documents nothing links to | [cleanup](docs/procedures/cleanup.md) |
+| `cleanup` | Candidates: merged branches, worktrees to close, dependencies with no reference found, source files nothing imports, documents nothing links to | [cleanup](docs/procedures/cleanup.md) |
 | `docs` | Links, paths, commands, environment variables and versions in documents that the repository contradicts; documents older than the files they point to | [documents-against-code](docs/procedures/documents-against-code.md) |
 | `versions` | The project against the closest verified record, installed packages that reject the pinned Node, peer dependencies that do not fit | [versions](docs/procedures/versions.md) |
 
 - Given a folder that holds several repositories, it scans all of them and leads with one row per repository. `--summary` prints only those rows.
+- `--remove <path or package>` answers "can I remove this?": what imports it, where it is named, which scripts and config files belong to it, what needs it, and what would go with it ([removal procedure](docs/procedures/removal.md)).
 - `--target <name>@<version>` reports what blocks raising a package, or `node`, to that version, where the package is imported, and where its change notes are.
 - `--remote` adds what needs the network: pull request state, branch protection, and what a target version itself requires.
 - The command never fetches, writes or deletes. Every change follows a procedure and waits for approval.
