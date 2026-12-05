@@ -4,6 +4,7 @@
 
 ### Added
 
+- `kit check` gains a rules column (license, package manager, formatter and linter, verify script, CI, pull request template, runtime pin, version, tags, changelog, branch names, commit messages) and a cleanup column (merged branches, worktrees to close, dependencies with no reference found, documents nothing links to), selected with `--only`. Procedures in `docs/procedures/rules.md` and `docs/procedures/cleanup.md`.
 - `kit check [directory]`: a read-only report of unfinished work (uncommitted changes, stashes, worktrees, unmerged branches) for one repository or every repository under a folder, with `docs/procedures/work-in-progress.md` describing how an agent uses it.
 - Agent skill (`skill/threelight-kit/SKILL.md`) that points to an entry document read from this repository (`docs/START.md`).
 - `docs/defaults.md`: settled conventions for license, package manager, linter, branch names, commit messages, pull requests, releases and protection of `main`.

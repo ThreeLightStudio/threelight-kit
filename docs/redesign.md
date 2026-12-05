@@ -1,6 +1,6 @@
 # ThreeLight Kit redesign
 
-- Status: direction confirmed on 2026-12-05. Steps 1 and 2 of section 11 are built; the rest is not.
+- Status: direction confirmed on 2026-12-05. Steps 1 to 3 of section 11 are built; the rest is not.
 - This document is design background. An agent doing a task reads [`START.md`](START.md) instead.
 
 ## 1. Why redesign
@@ -174,12 +174,12 @@ Confirmed on 2026-12-05:
 - Existing repositories are not converted in bulk. Defaults apply to new repositories; an existing one is only reported as "different" until there is a reason to touch it.
 - Remote documents are read from the latest `main`. The text on `main` becomes the instructions of every session, so this depends on protection of `main` and pull request review in this repository.
 - Documents are split in two from the start: "ThreeLight's defaults" (one owner's choices) and "procedures and records for anyone" (not tied to a stack or a person). Someone else replaces only the defaults document.
+- What cleanup treats as a candidate: a branch fully merged into the default branch, a worktree whose folder is gone or whose branch is merged with nothing uncommitted, a dependency with no reference in tracked files, a document no other tracked file names. Age alone is not a criterion. (Chosen during step 3; open to revision.)
 
 Open:
 
 - The values of the newly added fixed rules in section 5.
 - For a stack whose official generator is not enough (Electrobun, for example): keep its skeleton as an exception, or turn it into a procedure document.
-- What counts as "unneeded" for documents and branches (a merged branch, a worktree untouched for a long time, a document nothing links to, and so on).
 - The list of measured items, and the bar for "Recommended".
 - The conditions for protecting `main` in a private repository (to be checked on a real one).
 - Whether the CLI runs straight from the repository without installation. That fits principle 6, but needs the network on every run and means running remote code on other people's machines.

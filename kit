@@ -9,7 +9,7 @@ const path = require('node:path');
 const { readCatalog, resolveTarget } = require('./lib/catalog');
 const { planCreation, writeCreation } = require('./lib/project-plan');
 const { planInitialization } = require('./lib/init-plan');
-const { runCheck, renderMarkdown, renderJson } = require('./lib/check');
+const { runCheck, renderMarkdown, renderJson, parseColumns } = require('./lib/check');
 const { selectPackageManager, runPackageCommand, recoveryCommands, checkRuntimeCommands } = require('./lib/package-manager');
 
 const ROOT = path.resolve(__dirname);
@@ -214,16 +214,23 @@ function listCommand(args) {
 }
 
 function checkCommand(args) {
-  const options = { json: false, remote: false, summary: false };
+  const usage = 'Usage: kit check [directory] [--only work,rules,cleanup] [--summary] [--json] [--remote]';
+  const options = { json: false, remote: false, summary: false, only: undefined };
   const positional = [];
-  for (const argument of args) {
+  for (let i = 0; i < args.length; i++) {
+    const argument = args[i];
     if (argument === '--json') options.json = true;
     else if (argument === '--remote') options.remote = true;
     else if (argument === '--summary') options.summary = true;
+    else if (argument === '--only') {
+      if (i + 1 >= args.length) throw new Error(`--only needs a value. ${usage}`);
+      options.only = args[++i];
+    } else if (argument.startsWith('--only=')) options.only = argument.slice('--only='.length);
     else if (argument.startsWith('-')) throw new Error(`Unknown option: ${argument}`);
     else positional.push(argument);
   }
-  if (positional.length > 1) throw new Error('Usage: kit check [directory] [--summary] [--json] [--remote]');
+  if (positional.length > 1) throw new Error(usage);
+  options.columns = parseColumns(options.only);
   const report = runCheck(positional[0], options);
   process.stdout.write(options.json ? renderJson(report) : renderMarkdown(report, options));
 }
@@ -241,7 +248,8 @@ Commands:
   create <preset> <directory> [--name <name>] [--dry-run]  Create a runnable project
   init <preset|module> [--dry-run]                        Apply configuration modules
   list                                                  List available presets and modules
-  check [directory] [--summary] [--json] [--remote]     Report unfinished work (read-only)`);
+  check [directory] [--only work,rules,cleanup] [--summary] [--json] [--remote]
+                                                        Report work in progress, rule gaps and cleanup candidates (read-only)`);
   }
 }
 
