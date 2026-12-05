@@ -1,57 +1,42 @@
-# quality module
+# quality
 
-Quality toolset based on oxfmt + oxlint + typescript + vitest. All values extracted from StateCarry, with project-specific items removed to make a universal version.
+Formatter, linter and verification scripts for a single-package Node/TypeScript project: Oxfmt, Oxlint, and a `verify` script that chains them with the type check and tests.
 
-## Philosophy
+## Files
 
-- All categories off + error-only minimum rules: Keep the linter as "a tool that catches only team-agreed certainties". Pedantic rule additions are promoted one at a time as the project grows.
-- Exact pin for tool versions: Since oxfmt/oxlint minor/patch changes directly affect output, pin them without `^`.
-- Run the entire gate with a single `pnpm run verify`.
+- `files/.oxfmtrc.json`: Oxfmt settings (formatting options and ignore patterns).
+- `files/.oxlintrc.json`: Oxlint settings. All categories are off; a short list of rules is set to `error`. Plugins are `eslint` and `typescript`.
+- `package.json.snippet`: `packageManager`, `engines.node`, the `format`, `format:check`, `lint`, `lint:fix`, `typecheck`, `test` and `verify` scripts, and the `devDependencies` for Oxfmt, Oxlint, TypeScript and Vitest.
 
-## Included Items
+## package.json changes
 
-- `files/.oxfmtrc.json` — oxfmt settings
-- `files/.oxlintrc.json` — oxlint settings
-- `package.json.snippet` — scripts + devDependencies + packageManager/engines snippet
+The snippet adds the scripts and devDependencies listed above. `verify` runs `format:check`, `lint`, `typecheck` and `test` in order.
 
-## Manual Application Procedure
+The pinned versions (`packageManager`, `engines.node`, and the tool versions) are the ones in the [verified records](../../docs/records/README.md) ([GitHub](https://github.com/ThreeLightStudio/threelight-kit/blob/main/docs/records/README.md)) when the module was last updated. If a record differs, the record wins. Set `engines.node` and `.node-version` to the project's own runtime.
+
+## Needs
+
+- `typecheck` runs `tsc --noEmit`, so it needs a `tsconfig.json`. `kit init quality` applies the typescript module first for that reason; by hand, apply it first or keep the project's own `tsconfig.json`.
+- `test` runs Vitest. With no test files it still passes (`--passWithNoTests`).
+
+## Apply by hand
 
 From the project root:
 
-1. Copy config files
+1. Copy the config files. If a file already exists, diff and merge instead of overwriting.
    ```sh
    cp <kit>/modules/quality/files/.oxfmtrc.json .
    cp <kit>/modules/quality/files/.oxlintrc.json .
    ```
-   If an existing file is present, merge it (diff before overwriting). .gitignore is owned by the git module, so follow that procedure.
-2. Reflect `package.json.snippet` content in the project's package.json. Adjust conflicting scripts only, and merge devDependencies.
-3. Install dependencies
+2. Merge `package.json.snippet` into the project's `package.json`. Keep existing scripts unless they conflict, and merge `devDependencies`.
+3. Set `engines.node` to the project's runtime, and add a matching `.node-version`.
+4. Install and run the checks.
    ```sh
    pnpm install
-   ```
-4. Run full gate
-   ```sh
    pnpm run verify
    ```
 
-Without applying the typescript module, only `format:check` and `lint` work properly — `typecheck` fails without a tsconfig, and `test` fails without test files.
+## Adjust for the project
 
-## Version Pinning Convention
-
-- `packageManager: pnpm@12.9.1` — Pins pnpm version so the whole team/CI uses the same lockfile format.
-- `engines.node: ">=24.21.0"` — Example value. Adjust to project requirements. The key convention is that node version is explicitly declared.
-- oxfmt `0.71.0`, oxlint `1.86.0` — exact pin (StateCarry convention). Upgrades are made via deliberate commits.
-- typescript `^5.9.2`, vitest `^5.0.3` — caret allowed.
-
-## Intentionally Excluded
-
-- **`task:*` prefix and turbo wrapper (`scripts/run-turbo.ts`)** — StateCarry's `format:check`, `lint`, `typecheck`, `verify` use `tsx scripts/run-turbo.ts task:*` turbo task wrapper. Monorepo orchestration is project-specific, so it is not included in quality. Instead, scripts are changed to direct executable commands (`oxfmt --check .`, `oxlint .`, `tsc --noEmit`, `vitest run`) and `verify` is restructured as an `&&` chain.
-- **tsconfig** — Owned by the typescript module. Quality only provides the `typecheck` script (`tsc --noEmit`) and does not touch tsconfig contents.
-- **StateCarry project-specific items** — All product architecture (packages/* structure, check-boundaries, `task:build:artifacts` etc.) and ignorePatterns `.statecarry/**`. Note `.turbo/**` remains in ignores. For single projects not using turbo, it is harmless and can be cleaned up later.
-- **`node_modules/**` from oxlint ignorePatterns** — Default .oxlintrc.json does not include `node_modules/**` in ignorePatterns. If the config file is not copied to a new project, `oxlint` will scan `node_modules` and report numerous warnings/errors. Always verify the `.oxlintrc.json` was copied after applying this module.
-
-## StateCarry Original Change History
-
-- `.oxfmtrc.json` / `.oxlintrc.json`: Removed `.statecarry/**` from ignorePatterns. `.hutch/**`, `.cottontail-tmp/**` were removed then restored as tool artifacts (hutch holds JSON/TS files that formatters/linters should not touch). Everything else (all categories off, error-only rules 7, `reportUnusedDisableDirectives`, full formatting options) remains unchanged from the original.
-- `.gitignore`: Moved without content changes to the git module. .gitignore is now owned by the git module; StateCarry original change history is documented in the git module README. SQLite entry (`*.sqlite*`, `*.db`, `*.db-wal`, `*.db-shm`) retention is a deliberate decision.
-- `package.json.snippet`: Turbo wrapper scripts replaced with direct executables, `verify` restructured with `&&` chain. Only includes the 4 quality tools, excluding workspace deps and framework packages.
+- React project: add `"react"` to `plugins` in `.oxlintrc.json`, and add the rules `"react/jsx-key": "error"` and `"react/rules-of-hooks": "error"`.
+- Generated folders: add them to `ignorePatterns` in both `.oxfmtrc.json` and `.oxlintrc.json`.

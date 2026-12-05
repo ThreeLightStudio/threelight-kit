@@ -72,7 +72,7 @@ kit init <module>
 
 | Module | Provides | Needs |
 | --- | --- | --- |
-| [quality](modules/quality/) | Oxfmt and Oxlint settings, quality scripts including `verify`, and the tools | A project `tsconfig` for the typecheck script |
+| [quality](modules/quality/) | Oxfmt and Oxlint settings, quality scripts including `verify`, and the tools | typescript, which `init` applies first |
 | [typescript](modules/typescript/) | A root `tsconfig` and a Vitest config that resolves aliases from it | Vitest, which quality supplies |
 | [git](modules/git/) | An ignore file and a GitHub Actions workflow that runs a frozen install and `verify` | `.node-version`, a `packageManager` field, and quality's `verify` |
 | [agents](modules/agents/) | An `AGENTS.md` and a decision-record template | Nothing |
@@ -92,8 +92,11 @@ With the skill installed, an agent does this from "set up this repository".
 ## Tests
 
 ```sh
-npm test
+pnpm install
+pnpm verify
 ```
+
+`verify` checks formatting, lints and runs the tests. The tests alone need no install: `node kit` and `npm test` work from a fresh clone, because the CLI has no runtime dependencies and Oxfmt and Oxlint are development tools only.
 
 The suites build throwaway repositories in temporary directories and do not touch real projects. The check tests include one that asserts a scanned repository is byte-identical after a run.
 

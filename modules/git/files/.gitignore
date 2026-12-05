@@ -2,12 +2,7 @@
 node_modules/
 dist/
 coverage/
-.turbo/
 *.tsbuildinfo
-
-# Electrobun toolchain artifacts (hutch, cottontail)
-.hutch/
-.cottontail-tmp/
 
 # Local caches and transient data
 .cache/

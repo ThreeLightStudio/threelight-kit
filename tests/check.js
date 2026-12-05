@@ -35,19 +35,25 @@ function assert(cond, msg) {
 
 function assertIncludes(haystack, needle, label) {
   if (!haystack.includes(needle)) {
-    throw new Error(`${label}\n      expected to include: ${JSON.stringify(needle)}\n      actual: ${haystack.slice(0, 1500)}`);
+    throw new Error(
+      `${label}\n      expected to include: ${JSON.stringify(needle)}\n      actual: ${haystack.slice(0, 1500)}`,
+    );
   }
 }
 
 function assertNotIncludes(haystack, needle, label) {
   if (haystack.includes(needle)) {
-    throw new Error(`${label}\n      expected NOT to include: ${JSON.stringify(needle)}\n      actual: ${haystack.slice(0, 1500)}`);
+    throw new Error(
+      `${label}\n      expected NOT to include: ${JSON.stringify(needle)}\n      actual: ${haystack.slice(0, 1500)}`,
+    );
   }
 }
 
 function assertEq(actual, expected, label) {
   if (actual !== expected) {
-    throw new Error(`${label}\n      expected: ${JSON.stringify(expected)}\n      actual:   ${JSON.stringify(actual)}`);
+    throw new Error(
+      `${label}\n      expected: ${JSON.stringify(expected)}\n      actual:   ${JSON.stringify(actual)}`,
+    );
   }
 }
 
@@ -64,20 +70,27 @@ const GIT_ENV = {
 };
 
 function git(cwd, ...args) {
-  return execFileSync('git', ['-c', 'init.defaultBranch=main', '-c', 'commit.gpgsign=false', ...args], {
-    cwd,
-    env: GIT_ENV,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
+  return execFileSync(
+    'git',
+    ['-c', 'init.defaultBranch=main', '-c', 'commit.gpgsign=false', ...args],
+    { cwd, env: GIT_ENV, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  );
 }
 
 function runKit(args, { cwd } = {}) {
   try {
-    const stdout = execFileSync(process.execPath, [KIT, ...args], { cwd, env: GIT_ENV, encoding: 'utf8' });
+    const stdout = execFileSync(process.execPath, [KIT, ...args], {
+      cwd,
+      env: GIT_ENV,
+      encoding: 'utf8',
+    });
     return { status: 0, stdout, stderr: '' };
   } catch (e) {
-    return { status: e.status === undefined ? -1 : e.status, stdout: String(e.stdout || ''), stderr: String(e.stderr || '') };
+    return {
+      status: e.status === undefined ? -1 : e.status,
+      stdout: String(e.stdout || ''),
+      stderr: String(e.stderr || ''),
+    };
   }
 }
 
@@ -139,7 +152,10 @@ check('no upstream: says so and gives no ahead/behind numbers', () => {
   write(dir, 'a.txt');
   const out = report(dir);
   assertIncludes(out, 'no upstream', 'no upstream text');
-  assert(!/ahead \d/.test(out.split('\n').find((l) => l.startsWith('- Branch')) || ''), 'no ahead numbers on branch line');
+  assert(
+    !/ahead \d/.test(out.split('\n').find((l) => l.startsWith('- Branch')) || ''),
+    'no ahead numbers on branch line',
+  );
   const branch = reportJson(dir).repositories[0].branch;
   assertEq(branch.upstream, null, 'upstream null');
   assertEq(branch.ahead, null, 'ahead null');
@@ -174,7 +190,10 @@ check('uncommitted changes are grouped by date and location with kinds', () => {
   const root = find('2026-11-30', '.');
   assert(root && root.files === 1 && root.kinds.modified === 1, 'root modified README');
   const app = find('2026-11-30', 'src/app');
-  assert(app && app.files === 2, `src/app group should hold a.js and the deep file: ${JSON.stringify(app)}`);
+  assert(
+    app && app.files === 2,
+    `src/app group should hold a.js and the deep file: ${JSON.stringify(app)}`,
+  );
   assertEq(app.kinds.modified, 1, 'src/app modified');
   assertEq(app.kinds.untracked, 1, 'src/app untracked');
   const renamed = find('2026-12-02', '.');
@@ -188,7 +207,11 @@ check('uncommitted changes are grouped by date and location with kinds', () => {
   assert(u.oldest && u.newest && u.oldest < u.newest, 'oldest/newest mtime');
 
   const md = report(dir);
-  assertIncludes(md, '### Uncommitted changes (6 files, 2026-11-30 to 2026-12-02)', 'markdown heading');
+  assertIncludes(
+    md,
+    '### Uncommitted changes (6 files, 2026-11-30 to 2026-12-02)',
+    'markdown heading',
+  );
   assertIncludes(md, '`new name.txt`', 'space file in markdown');
 });
 
@@ -301,7 +324,10 @@ check('upstream: ahead/behind, and gone upstream', () => {
 });
 
 check('decision records near the uncommitted days are listed', () => {
-  const dir = makeRepo(path.join(tempDir('decisions'), 'repo'), { 'decisions/0001-old.md': 'old\n', 'a.txt': 'a\n' });
+  const dir = makeRepo(path.join(tempDir('decisions'), 'repo'), {
+    'decisions/0001-old.md': 'old\n',
+    'a.txt': 'a\n',
+  });
   write(dir, 'a.txt', 'changed\n');
   write(dir, 'decisions/0003-foo.md', 'new\n');
   write(dir, 'node_modules/pkg/decisions/skip.md', 'skip\n');
@@ -328,8 +354,15 @@ check('finds nested repos, skips node_modules and linked worktrees, lists clean 
 
   const json = reportJson(ws);
   const names = json.repositories.map((r) => r.name).sort();
-  assertEq(names.join(','), ['a/clean-two', 'clean-one', 'group/deep-dirty', 'wt-main'].join(','), 'discovered repositories');
-  assert(json.repositories.every((r) => typeof r.unfinished === 'boolean'), 'unfinished booleans');
+  assertEq(
+    names.join(','),
+    ['a/clean-two', 'clean-one', 'group/deep-dirty', 'wt-main'].join(','),
+    'discovered repositories',
+  );
+  assert(
+    json.repositories.every((r) => typeof r.unfinished === 'boolean'),
+    'unfinished booleans',
+  );
 
   const md = report(ws);
   assertIncludes(md, '4 repositories, 2 with findings.', 'summary counts');
@@ -400,8 +433,15 @@ check('a broken repository does not abort the report', () => {
   assertEq(r.status, 0, 'exit status');
   const json = JSON.parse(r.stdout);
   assertEq(json.repositories.length, 2, 'both repositories');
-  assert(json.repositories.find((x) => x.name === 'broken').notes.length > 0, 'broken repo has notes');
-  assertEq(json.repositories.find((x) => x.name === 'good').unfinished, true, 'good repo still reported');
+  assert(
+    json.repositories.find((x) => x.name === 'broken').notes.length > 0,
+    'broken repo has notes',
+  );
+  assertEq(
+    json.repositories.find((x) => x.name === 'good').unfinished,
+    true,
+    'good repo still reported',
+  );
 });
 
 check('--remote without gh on PATH adds a note and continues', () => {
@@ -415,7 +455,10 @@ check('--remote without gh on PATH adds a note and continues', () => {
   const repo = JSON.parse(out).repositories[0];
   assertEq(repo.unfinished, true, 'still reported');
   if (fs.existsSync(path.join(gitDir, 'gh'))) return; // gh shares a directory with git here; cannot hide it
-  assert(repo.notes.some((n) => n.startsWith('pull requests:')), `pull request note: ${JSON.stringify(repo.notes)}`);
+  assert(
+    repo.notes.some((n) => n.startsWith('pull requests:')),
+    `pull request note: ${JSON.stringify(repo.notes)}`,
+  );
 });
 
 check('running the command leaves status and stash list byte-identical', () => {
@@ -427,7 +470,10 @@ check('running the command leaves status and stash list byte-identical', () => {
   write(dir, 'b.txt');
   git(dir, 'worktree', 'add', '-q', '-b', 'feat/ro', path.join(ws, 'repo-wt'));
   write(path.join(ws, 'repo-wt'), 'dirty.txt');
-  const snapshot = () => [dir, path.join(ws, 'repo-wt')].map((d) => git(d, 'status', '--porcelain') + '\0' + git(d, 'stash', 'list')).join('\n');
+  const snapshot = () =>
+    [dir, path.join(ws, 'repo-wt')]
+      .map((d) => git(d, 'status', '--porcelain') + '\0' + git(d, 'stash', 'list'))
+      .join('\n');
   const before = snapshot();
   const gitFiles = () => fs.readdirSync(path.join(dir, '.git')).sort().join(',');
   const filesBefore = gitFiles();

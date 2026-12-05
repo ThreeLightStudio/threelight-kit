@@ -9,24 +9,14 @@
     "restriction": "off",
     "nursery": "off"
   },
-  "plugins": ["eslint", "typescript", "react"],
+  "plugins": ["eslint", "typescript"],
   "rules": {
     "no-debugger": "error",
     "no-duplicate-case": "error",
     "no-unreachable": "error",
     "typescript/no-extra-non-null-assertion": "error",
-    "typescript/no-non-null-asserted-optional-chain": "error",
-    "react/jsx-key": "error",
-    "react/rules-of-hooks": "error"
+    "typescript/no-non-null-asserted-optional-chain": "error"
   },
-  "ignorePatterns": [
-    ".cache/**",
-    ".cottontail-tmp/**",
-    ".hutch/**",
-    ".turbo/**",
-    "coverage/**",
-    "dist/**",
-    "node_modules/**"
-  ],
+  "ignorePatterns": [".cache/**", "coverage/**", "dist/**", "node_modules/**"],
   "options": { "reportUnusedDisableDirectives": "error" }
 }

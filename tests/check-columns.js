@@ -35,19 +35,25 @@ function assert(cond, msg) {
 
 function assertIncludes(haystack, needle, label) {
   if (!haystack.includes(needle)) {
-    throw new Error(`${label}\n      expected to include: ${JSON.stringify(needle)}\n      actual: ${haystack.slice(0, 1500)}`);
+    throw new Error(
+      `${label}\n      expected to include: ${JSON.stringify(needle)}\n      actual: ${haystack.slice(0, 1500)}`,
+    );
   }
 }
 
 function assertNotIncludes(haystack, needle, label) {
   if (haystack.includes(needle)) {
-    throw new Error(`${label}\n      expected NOT to include: ${JSON.stringify(needle)}\n      actual: ${haystack.slice(0, 1500)}`);
+    throw new Error(
+      `${label}\n      expected NOT to include: ${JSON.stringify(needle)}\n      actual: ${haystack.slice(0, 1500)}`,
+    );
   }
 }
 
 function assertEq(actual, expected, label) {
   if (actual !== expected) {
-    throw new Error(`${label}\n      expected: ${JSON.stringify(expected)}\n      actual:   ${JSON.stringify(actual)}`);
+    throw new Error(
+      `${label}\n      expected: ${JSON.stringify(expected)}\n      actual:   ${JSON.stringify(actual)}`,
+    );
   }
 }
 
@@ -64,20 +70,27 @@ const GIT_ENV = {
 };
 
 function git(cwd, ...args) {
-  return execFileSync('git', ['-c', 'init.defaultBranch=main', '-c', 'commit.gpgsign=false', ...args], {
-    cwd,
-    env: GIT_ENV,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
+  return execFileSync(
+    'git',
+    ['-c', 'init.defaultBranch=main', '-c', 'commit.gpgsign=false', ...args],
+    { cwd, env: GIT_ENV, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  );
 }
 
 function runKit(args, { cwd } = {}) {
   try {
-    const stdout = execFileSync(process.execPath, [KIT, ...args], { cwd, env: GIT_ENV, encoding: 'utf8' });
+    const stdout = execFileSync(process.execPath, [KIT, ...args], {
+      cwd,
+      env: GIT_ENV,
+      encoding: 'utf8',
+    });
     return { status: 0, stdout, stderr: '' };
   } catch (e) {
-    return { status: e.status === undefined ? -1 : e.status, stdout: String(e.stdout || ''), stderr: String(e.stderr || '') };
+    return {
+      status: e.status === undefined ? -1 : e.status,
+      stdout: String(e.stdout || ''),
+      stderr: String(e.stderr || ''),
+    };
   }
 }
 
@@ -125,7 +138,6 @@ function reportJson(dir, extra = []) {
   return JSON.parse(report(dir, ['--json', ...extra]));
 }
 
-
 const PKG = {
   name: 'demo',
   version: '1.0.0',
@@ -157,7 +169,8 @@ function conformingRepo(label, extra = {}) {
 
 function rulesOf(dir, extra = []) {
   const map = {};
-  for (const r of reportJson(dir, ['--only', 'rules', ...extra]).repositories[0].rules) map[r.id] = r;
+  for (const r of reportJson(dir, ['--only', 'rules', ...extra]).repositories[0].rules)
+    map[r.id] = r;
   return map;
 }
 
@@ -178,7 +191,11 @@ check('a fully conforming repository has every rule ok', () => {
   const rules = rulesOf(dir);
   for (const r of Object.values(rules)) assertEq(r.state, 'ok', `${r.id}: ${r.detail}`);
   assertEq(Object.keys(rules).length, 13, 'thirteen rules');
-  assertEq(cleanupOf(dir).unusedDependencies.length, 0, 'conforming repository has no cleanup candidates');
+  assertEq(
+    cleanupOf(dir).unusedDependencies.length,
+    0,
+    'conforming repository has no cleanup candidates',
+  );
   write(dir, 'wip.txt'); // a repository with nothing to report is not given a section
   const md = report(dir, ['--only', 'work,rules']);
   assertIncludes(md, '### Rules (all OK)', 'heading');
@@ -190,7 +207,15 @@ check('a fully conforming repository has every rule ok', () => {
 check('a repository without package.json is n/a for the package rules', () => {
   const dir = makeRepo(path.join(tempDir('nopkg'), 'repo'), { 'README.md': 'x\n' });
   const rules = rulesOf(dir);
-  for (const id of ['package-manager', 'formatter-linter', 'verify-script', 'ci', 'runtime-pin', 'version', 'changelog']) {
+  for (const id of [
+    'package-manager',
+    'formatter-linter',
+    'verify-script',
+    'ci',
+    'runtime-pin',
+    'version',
+    'changelog',
+  ]) {
     expectState(rules, id, 'n/a');
   }
   expectState(rules, 'license', 'missing');
@@ -203,60 +228,105 @@ check('a repository without package.json is n/a for the package rules', () => {
 });
 
 check('license: other text is different with its first line', () => {
-  const dir = makeRepo(path.join(tempDir('lic'), 'repo'), { 'LICENSE.md': '\n\nApache License\nVersion 2.0\n' });
+  const dir = makeRepo(path.join(tempDir('lic'), 'repo'), {
+    'LICENSE.md': '\n\nApache License\nVersion 2.0\n',
+  });
   expectState(rulesOf(dir), 'license', 'different', 'Apache License');
 });
 
 check('package-manager: other manager, absent field, and a foreign lockfile', () => {
-  const dir = makeRepo(path.join(tempDir('pm'), 'repo'), { 'package.json': JSON.stringify({ ...PKG, packageManager: 'npm@10.0.0' }) });
+  const dir = makeRepo(path.join(tempDir('pm'), 'repo'), {
+    'package.json': JSON.stringify({ ...PKG, packageManager: 'npm@10.0.0' }),
+  });
   expectState(rulesOf(dir), 'package-manager', 'different', 'npm@10.0.0');
-  const none = makeRepo(path.join(tempDir('pm2'), 'repo'), { 'package.json': JSON.stringify({ name: 'x' }) });
+  const none = makeRepo(path.join(tempDir('pm2'), 'repo'), {
+    'package.json': JSON.stringify({ name: 'x' }),
+  });
   expectState(rulesOf(none), 'package-manager', 'missing');
   const lock = conformingRepo('pm3', { 'package-lock.json': '{}\n' });
   expectState(rulesOf(lock), 'package-manager', 'different', 'package-lock.json');
 });
 
 check('formatter-linter: both Ox ok with extras, only one Ox, none, only others', () => {
-  const both = conformingRepo('fl1', { 'biome.json': '{}\n', '.prettierrc.json': '{}\n', 'eslint.config.js': '\n' });
+  const both = conformingRepo('fl1', {
+    'biome.json': '{}\n',
+    '.prettierrc.json': '{}\n',
+    'eslint.config.js': '\n',
+  });
   expectState(rulesOf(both), 'formatter-linter', 'ok', 'also found: Biome, Prettier, ESLint');
-  const one = makeRepo(path.join(tempDir('fl2'), 'repo'), { 'package.json': JSON.stringify({ ...PKG, devDependencies: { oxlint: '1' } }) });
+  const one = makeRepo(path.join(tempDir('fl2'), 'repo'), {
+    'package.json': JSON.stringify({ ...PKG, devDependencies: { oxlint: '1' } }),
+  });
   expectState(rulesOf(one), 'formatter-linter', 'different', 'missing: Oxfmt');
-  const none = makeRepo(path.join(tempDir('fl3'), 'repo'), { 'package.json': JSON.stringify({ name: 'x' }) });
+  const none = makeRepo(path.join(tempDir('fl3'), 'repo'), {
+    'package.json': JSON.stringify({ name: 'x' }),
+  });
   expectState(rulesOf(none), 'formatter-linter', 'missing');
-  const others = makeRepo(path.join(tempDir('fl4'), 'repo'), { 'package.json': JSON.stringify({ name: 'x', devDependencies: { prettier: '3' } }) });
-  expectState(rulesOf(others), 'formatter-linter', 'different', 'found: Prettier; missing: Oxlint, Oxfmt');
-  const files = makeRepo(path.join(tempDir('fl5'), 'repo'), { 'package.json': '{}', '.oxlintrc.json': '{}', '.oxfmtrc.jsonc': '{}' });
+  const others = makeRepo(path.join(tempDir('fl4'), 'repo'), {
+    'package.json': JSON.stringify({ name: 'x', devDependencies: { prettier: '3' } }),
+  });
+  expectState(
+    rulesOf(others),
+    'formatter-linter',
+    'different',
+    'found: Prettier; missing: Oxlint, Oxfmt',
+  );
+  const files = makeRepo(path.join(tempDir('fl5'), 'repo'), {
+    'package.json': '{}',
+    '.oxlintrc.json': '{}',
+    '.oxfmtrc.jsonc': '{}',
+  });
   expectState(rulesOf(files), 'formatter-linter', 'ok');
 });
 
 check('verify-script, runtime-pin, agents-file, pr-template paths', () => {
-  const dir = makeRepo(path.join(tempDir('misc'), 'repo'), { 'package.json': JSON.stringify({ name: 'x', engines: { node: '>=22' } }) });
+  const dir = makeRepo(path.join(tempDir('misc'), 'repo'), {
+    'package.json': JSON.stringify({ name: 'x', engines: { node: '>=22' } }),
+  });
   const rules = rulesOf(dir);
   expectState(rules, 'verify-script', 'missing');
   expectState(rules, 'runtime-pin', 'missing', '.node-version');
-  const half = makeRepo(path.join(tempDir('misc2'), 'repo'), { 'package.json': '{}', '.node-version': '22\n' });
+  const half = makeRepo(path.join(tempDir('misc2'), 'repo'), {
+    'package.json': '{}',
+    '.node-version': '22\n',
+  });
   expectState(rulesOf(half), 'runtime-pin', 'missing', 'engines.node');
-  const templates = makeRepo(path.join(tempDir('misc3'), 'repo'), { 'docs/Pull_Request_Template.md': 'x\n' });
+  const templates = makeRepo(path.join(tempDir('misc3'), 'repo'), {
+    'docs/Pull_Request_Template.md': 'x\n',
+  });
   expectState(rulesOf(templates), 'pr-template', 'ok');
-  const folder = makeRepo(path.join(tempDir('misc4'), 'repo'), { '.github/PULL_REQUEST_TEMPLATE/bug.md': 'x\n' });
+  const folder = makeRepo(path.join(tempDir('misc4'), 'repo'), {
+    '.github/PULL_REQUEST_TEMPLATE/bug.md': 'x\n',
+  });
   expectState(rulesOf(folder), 'pr-template', 'ok');
 });
 
 check('ci: none, workflows without frozen install and verify, and ok', () => {
   const none = makeRepo(path.join(tempDir('ci1'), 'repo'), { 'package.json': '{}' });
   expectState(rulesOf(none), 'ci', 'missing');
-  const weak = makeRepo(path.join(tempDir('ci2'), 'repo'), { 'package.json': '{}', '.github/workflows/ci.yaml': 'run: pnpm install\nrun: pnpm verify\n' });
+  const weak = makeRepo(path.join(tempDir('ci2'), 'repo'), {
+    'package.json': '{}',
+    '.github/workflows/ci.yaml': 'run: pnpm install\nrun: pnpm verify\n',
+  });
   expectState(rulesOf(weak), 'ci', 'different', 'frozen install and verify');
-  const run = makeRepo(path.join(tempDir('ci3'), 'repo'), { 'package.json': '{}', '.github/workflows/a.yml': 'x: 1\n', '.github/workflows/b.yml': 'run: pnpm i --frozen-lockfile && pnpm run verify\n' });
+  const run = makeRepo(path.join(tempDir('ci3'), 'repo'), {
+    'package.json': '{}',
+    '.github/workflows/a.yml': 'x: 1\n',
+    '.github/workflows/b.yml': 'run: pnpm i --frozen-lockfile && pnpm run verify\n',
+  });
   expectState(rulesOf(run), 'ci', 'ok');
 });
 
 check('version: absent, invalid, valid prerelease', () => {
   const absent = makeRepo(path.join(tempDir('v1'), 'repo'), { 'package.json': '{}' });
   expectState(rulesOf(absent), 'version', 'missing');
-  const bad = makeRepo(path.join(tempDir('v2'), 'repo'), { 'package.json': JSON.stringify({ version: '1.0' }) });
+  const bad = makeRepo(path.join(tempDir('v2'), 'repo'), {
+    'package.json': JSON.stringify({ version: '1.0' }),
+  });
   expectState(rulesOf(bad), 'version', 'different', '1.0');
-  const pre = makeRepo(path.join(tempDir('v3'), 'repo'), { 'package.json': JSON.stringify({ version: '1.0.0-alpha.1' }) });
+  const pre = makeRepo(path.join(tempDir('v3'), 'repo'), {
+    'package.json': JSON.stringify({ version: '1.0.0-alpha.1' }),
+  });
   expectState(rulesOf(pre), 'version', 'ok', '1.0.0-alpha.1');
 });
 
@@ -274,20 +344,37 @@ check('tags: newest tag compared with package version, and a non vX.Y.Z tag', ()
 });
 
 check('changelog: missing, mismatched, no released entry, ok', () => {
-  const missing = makeRepo(path.join(tempDir('cl1'), 'repo'), { 'package.json': JSON.stringify({ version: '1.0.0' }) });
+  const missing = makeRepo(path.join(tempDir('cl1'), 'repo'), {
+    'package.json': JSON.stringify({ version: '1.0.0' }),
+  });
   expectState(rulesOf(missing), 'changelog', 'missing');
   const mismatch = makeRepo(path.join(tempDir('cl2'), 'repo'), {
     'package.json': JSON.stringify({ version: '1.1.0' }),
     'CHANGELOG.md': '## Unreleased\n\n## 1.0.0\n',
   });
   expectState(rulesOf(mismatch), 'changelog', 'different', '1.0.0');
-  const unreleased = makeRepo(path.join(tempDir('cl3'), 'repo'), { 'package.json': JSON.stringify({ version: '1.0.0' }), 'CHANGELOG.md': '## [Unreleased]\n' });
+  const unreleased = makeRepo(path.join(tempDir('cl3'), 'repo'), {
+    'package.json': JSON.stringify({ version: '1.0.0' }),
+    'CHANGELOG.md': '## [Unreleased]\n',
+  });
   expectState(rulesOf(unreleased), 'changelog', 'n/a', 'no released entry');
 });
 
 check('branch-names counts nonconforming local branches and skips default branches', () => {
   const dir = makeRepo(path.join(tempDir('bn'), 'repo'));
-  for (const b of ['feat/good-name', 'fix/also-ok', 'wip', 'Feature/Bad', 'feat/under_score', 'feat/a', 'feat/b', 'feat/Bad2', 'x1', 'x2']) git(dir, 'branch', b);
+  for (const b of [
+    'feat/good-name',
+    'fix/also-ok',
+    'wip',
+    'Feature/Bad',
+    'feat/under_score',
+    'feat/a',
+    'feat/b',
+    'feat/Bad2',
+    'x1',
+    'x2',
+  ])
+    git(dir, 'branch', b);
   const rule = rulesOf(dir)['branch-names'];
   assertEq(rule.state, 'different', 'state');
   assertIncludes(rule.detail, '6 of 10:', 'count');
@@ -320,7 +407,10 @@ check('commit-messages counts nonconforming subjects, ignores merges, n/a withou
 check('a malformed package.json becomes a note, not a crash', () => {
   const dir = makeRepo(path.join(tempDir('bad'), 'repo'), { 'package.json': '{ nope' });
   const repo = reportJson(dir).repositories[0];
-  assert(repo.notes.some((n) => n.startsWith('package.json:')), `notes: ${JSON.stringify(repo.notes)}`);
+  assert(
+    repo.notes.some((n) => n.startsWith('package.json:')),
+    `notes: ${JSON.stringify(repo.notes)}`,
+  );
   expectState(Object.fromEntries(repo.rules.map((r) => [r.id, r])), 'version', 'n/a');
   assertEq(repo.cleanup.unusedDependencies.length, 0, 'no dependency findings');
   assertIncludes(report(dir), '### Notes', 'notes shown');
@@ -343,7 +433,11 @@ check('merged branch is listed; current branch, worktree branch and default bran
   assertEq(names.join(','), 'feat/done', 'default branch and checked-out branches excluded');
   git(dir, 'checkout', '-q', 'main');
   const after = cleanupOf(dir).mergedBranches;
-  assertEq(after.map((b) => b.name).join(','), 'feat/current,feat/done', 'default branch excluded, worktree branch excluded');
+  assertEq(
+    after.map((b) => b.name).join(','),
+    'feat/current,feat/done',
+    'default branch excluded, worktree branch excluded',
+  );
   assert(/^\d{4}-\d{2}-\d{2}$/.test(after[0].lastCommit), 'last commit date');
   assertEq(after[0].upstreamGone, false, 'upstream not gone');
   const md = report(dir, ['--only', 'cleanup']);
@@ -393,8 +487,14 @@ check('unused dependencies: import, bin in a script, config key, @types rules', 
     scripts: { lint: 'tsc --noEmit && fancy-cli run', build: 'x' },
     dependencies: { 'used-lib': '1', 'unused-lib': '1', '@scope/pkg': '1' },
     devDependencies: {
-      typescript: '5', 'fancy-pkg': '1', '@types/node': '1', '@types/used-lib': '1', '@types/orphan': '1',
-      '@types/scope__pkg': '1', 'in-config': '1', 'peer-only-name': '1',
+      typescript: '5',
+      'fancy-pkg': '1',
+      '@types/node': '1',
+      '@types/used-lib': '1',
+      '@types/orphan': '1',
+      '@types/scope__pkg': '1',
+      'in-config': '1',
+      'peer-only-name': '1',
     },
     someTool: { plugins: ['in-config'] },
   };
@@ -403,19 +503,35 @@ check('unused dependencies: import, bin in a script, config key, @types rules', 
     'src/index.ts': "import a from 'used-lib';\nimport b from '@scope/pkg/sub';\n",
     'pnpm-lock.yaml': 'unused-lib: 1\npeer-only-name: 1\n',
   });
-  write(dir, 'node_modules/fancy-pkg/package.json', JSON.stringify({ name: 'fancy-pkg', bin: { 'fancy-cli': 'bin.js' } }));
-  write(dir, 'node_modules/typescript/package.json', JSON.stringify({ name: 'typescript', bin: { tsc: 'bin/tsc' } }));
+  write(
+    dir,
+    'node_modules/fancy-pkg/package.json',
+    JSON.stringify({ name: 'fancy-pkg', bin: { 'fancy-cli': 'bin.js' } }),
+  );
+  write(
+    dir,
+    'node_modules/typescript/package.json',
+    JSON.stringify({ name: 'typescript', bin: { tsc: 'bin/tsc' } }),
+  );
   const found = cleanupOf(dir).unusedDependencies;
   const names = found.map((d) => d.name).sort();
   assertEq(names.join(','), '@types/orphan,peer-only-name,unused-lib', 'unreferenced only');
   assertEq(found.find((d) => d.name === 'unused-lib').section, 'dependencies', 'section');
   assertEq(found.find((d) => d.name === '@types/orphan').section, 'devDependencies', 'dev section');
-  assertIncludes(report(dir, ['--only', 'cleanup']), '**Dependencies with no reference found**', 'label');
+  assertIncludes(
+    report(dir, ['--only', 'cleanup']),
+    '**Dependencies with no reference found**',
+    'label',
+  );
 });
 
 check('unused dependencies: bin name falls back to the package name without node_modules', () => {
   const dir = makeRepo(path.join(tempDir('deps2'), 'repo'), {
-    'package.json': JSON.stringify({ name: 'x', scripts: { fmt: 'oxfmt --check' }, devDependencies: { oxfmt: '1', '@scope/tool': '1' } }),
+    'package.json': JSON.stringify({
+      name: 'x',
+      scripts: { fmt: 'oxfmt --check' },
+      devDependencies: { oxfmt: '1', '@scope/tool': '1' },
+    }),
   });
   const names = cleanupOf(dir).unusedDependencies.map((d) => d.name);
   assertEq(names.join(','), '@scope/tool', 'oxfmt referenced via script');
@@ -423,31 +539,61 @@ check('unused dependencies: bin name falls back to the package name without node
 
 check('workspace packages are checked against the files under their own directory', () => {
   const dir = makeRepo(path.join(tempDir('ws1'), 'repo'), {
-    'package.json': JSON.stringify({ name: 'root', devDependencies: { 'root-tool': '1', 'unused-root': '1' } }),
+    'package.json': JSON.stringify({
+      name: 'root',
+      devDependencies: { 'root-tool': '1', 'unused-root': '1' },
+    }),
     'pnpm-workspace.yaml': 'packages:\n  - packages/*\n',
     'tool.config.json': '{ "plugin": "root-tool" }\n',
     // A declaration in another package is not a use.
-    'packages/a/package.json': JSON.stringify({ name: 'a', dependencies: { 'used-in-a': '1', 'only-in-b': '1', 'unused-root': '1' } }),
+    'packages/a/package.json': JSON.stringify({
+      name: 'a',
+      dependencies: { 'used-in-a': '1', 'only-in-b': '1', 'unused-root': '1' },
+    }),
     'packages/a/src/index.ts': "import x from 'used-in-a';\n",
     'packages/b/package.json': JSON.stringify({ name: 'b', dependencies: { 'only-in-b': '1' } }),
     'packages/b/src/index.ts': "import y from 'only-in-b';\n",
     'packages/c/package.json': '{ not json',
   });
   const cleanup = cleanupOf(dir);
-  const found = cleanup.unusedDependencies.map((d) => `${d.manifest}:${d.name}`).sort().join(',');
-  assertEq(found, 'package.json:unused-root,packages/a/package.json:only-in-b,packages/a/package.json:unused-root', 'per-package results');
-  assert(cleanup.notes.some((n) => n.startsWith('packages/c/package.json')), `notes: ${cleanup.notes}`);
-  assertIncludes(report(dir, ['--only', 'cleanup']), '`only-in-b` (dependencies in `packages/a/package.json`)', 'markdown names the manifest');
+  const found = cleanup.unusedDependencies
+    .map((d) => `${d.manifest}:${d.name}`)
+    .sort()
+    .join(',');
+  assertEq(
+    found,
+    'package.json:unused-root,packages/a/package.json:only-in-b,packages/a/package.json:unused-root',
+    'per-package results',
+  );
+  assert(
+    cleanup.notes.some((n) => n.startsWith('packages/c/package.json')),
+    `notes: ${cleanup.notes}`,
+  );
+  assertIncludes(
+    report(dir, ['--only', 'cleanup']),
+    '`only-in-b` (dependencies in `packages/a/package.json`)',
+    'markdown names the manifest',
+  );
 });
 
 check('unused dependencies: uncommitted files, tsconfig and global types count as uses', () => {
   const dir = makeRepo(path.join(tempDir('deps3'), 'repo'), {
-    'package.json': JSON.stringify({ name: 'x', devDependencies: { typescript: '1', '@types/chrome': '1', later: '1', '@types/nothing-here': '1' } }),
+    'package.json': JSON.stringify({
+      name: 'x',
+      devDependencies: {
+        typescript: '1',
+        '@types/chrome': '1',
+        later: '1',
+        '@types/nothing-here': '1',
+      },
+    }),
     'tsconfig.json': '{}\n',
     'src/a.ts': 'chrome.runtime.id;\n',
   });
   write(dir, 'src/new.ts', "import l from 'later';\n");
-  const names = cleanupOf(dir).unusedDependencies.map((d) => d.name).join(',');
+  const names = cleanupOf(dir)
+    .unusedDependencies.map((d) => d.name)
+    .join(',');
   assertEq(names, '@types/nothing-here', 'only the unused types package');
 });
 
@@ -457,7 +603,9 @@ check('documents in dot-folders are not candidates', () => {
     '.tool/memories/note.md': 'x\n',
     'docs/orphan.md': 'x\n',
   });
-  const docs = cleanupOf(dir).unlinkedDocuments.map((d) => d.path).join(',');
+  const docs = cleanupOf(dir)
+    .unlinkedDocuments.map((d) => d.path)
+    .join(',');
   assertEq(docs, 'docs/orphan.md', 'only the project document');
 });
 
@@ -469,9 +617,17 @@ check('unlinked documents: exclusions, links from other files, and own-file ment
     'docs/orphan.md': 'x\n',
     'docs/page.mdx': 'x\n',
     'notes/todo.md': 'x\n',
-    'AGENTS.md': 'x\n', 'CLAUDE.md': 'x\n', 'CHANGELOG.md': 'x\n', 'LICENSE.md': 'MIT License\n',
-    'CONTRIBUTING.md': 'x\n', 'SECURITY.md': 'x\n', 'CODE_OF_CONDUCT.md': 'x\n', 'docs/README.md': 'x\n',
-    '.github/note.md': 'x\n', 'decisions/0001-x.md': 'x\n', 'docs/decisions/0002-y.md': 'x\n',
+    'AGENTS.md': 'x\n',
+    'CLAUDE.md': 'x\n',
+    'CHANGELOG.md': 'x\n',
+    'LICENSE.md': 'MIT License\n',
+    'CONTRIBUTING.md': 'x\n',
+    'SECURITY.md': 'x\n',
+    'CODE_OF_CONDUCT.md': 'x\n',
+    'docs/README.md': 'x\n',
+    '.github/note.md': 'x\n',
+    'decisions/0001-x.md': 'x\n',
+    'docs/decisions/0002-y.md': 'x\n',
     'src/app.js': "import page from '../docs/page'; // and notes/todo.md",
   });
   const docs = cleanupOf(dir).unlinkedDocuments;
@@ -490,13 +646,18 @@ check('unlinked documents: a directory with more than ten collapses to one entry
   assertEq(collapsed.length, 1, 'one collapsed entry');
   assertEq(collapsed[0].directory, 'content', 'directory');
   assertEq(collapsed[0].count, 11, 'count');
-  assertEq(docs.filter((d) => d.path && d.path.startsWith('ten/')).length, 10, 'ten stay individual');
+  assertEq(
+    docs.filter((d) => d.path && d.path.startsWith('ten/')).length,
+    10,
+    'ten stay individual',
+  );
   assertIncludes(report(dir, ['--only', 'cleanup']), '`content/`: 11 documents', 'markdown line');
 });
 
 check('markdown lists are capped at 30 and JSON keeps everything', () => {
   const files = {};
-  for (let i = 0; i < 12; i++) for (const d of ['a', 'b', 'c']) files[`${d}${i % 4}/doc-${d}-${i}.md`] = 'x\n';
+  for (let i = 0; i < 12; i++)
+    for (const d of ['a', 'b', 'c']) files[`${d}${i % 4}/doc-${d}-${i}.md`] = 'x\n';
   const dir = makeRepo(path.join(tempDir('cap'), 'repo'), files);
   const docs = cleanupOf(dir).unlinkedDocuments;
   assertEq(docs.length, 36, 'all in JSON');
@@ -550,7 +711,11 @@ check('workspace summary has columns for the selected columns and lists clean re
   fs.renameSync(dirty, path.join(ws, 'conforming'));
   makeRepo(path.join(ws, 'gappy'));
   const all = report(ws, ['--summary']);
-  assertIncludes(all, '| Repository | Uncommitted | Oldest change | Stashes | Worktrees | Unmerged branches | Ahead of upstream | Rules to look at | Cleanup candidates | Docs to look at | Versions to look at |', 'all headers');
+  assertIncludes(
+    all,
+    '| Repository | Uncommitted | Oldest change | Stashes | Worktrees | Unmerged branches | Ahead of upstream | Rules to look at | Cleanup candidates | Docs to look at | Versions to look at |',
+    'all headers',
+  );
   assertIncludes(all, '| gappy |', 'gappy row');
   assertIncludes(all, 'Clean: conforming', 'clean list');
   const rulesOnly = report(ws, ['--summary', '--only', 'rules']);
@@ -567,8 +732,17 @@ check('a failing repository still gets rules and cleanup keys', () => {
   makeRepo(path.join(ws, 'good'));
   const json = JSON.parse(runKit(['check', ws, '--json']).stdout);
   const broken = json.repositories.find((r) => r.name === 'broken');
-  assert(Array.isArray(broken.rules) && broken.cleanup && broken.docs && Array.isArray(broken.docs.brokenLinks), 'keys present');
-  assert(json.repositories.find((r) => r.name === 'good').rules.length > 0, 'good repository still has rules');
+  assert(
+    Array.isArray(broken.rules) &&
+      broken.cleanup &&
+      broken.docs &&
+      Array.isArray(broken.docs.brokenLinks),
+    'keys present',
+  );
+  assert(
+    json.repositories.find((r) => r.name === 'good').rules.length > 0,
+    'good repository still has rules',
+  );
 });
 
 check('all columns leave the repository byte-identical', () => {
@@ -577,7 +751,11 @@ check('all columns leave the repository byte-identical', () => {
   fs.renameSync(path.dirname(dir), path.join(root, 'ws'));
   const repo = path.join(root, 'ws', 'repo');
   git(repo, 'branch', 'feat/merged');
-  write(repo, 'docs/x.md', 'See [gone](missing.md), `src/none.ts` and `pnpm nothing`. Set `SOME_UNKNOWN_VAR`.\n');
+  write(
+    repo,
+    'docs/x.md',
+    'See [gone](missing.md), `src/none.ts` and `pnpm nothing`. Set `SOME_UNKNOWN_VAR`.\n',
+  );
   write(repo, 'src/env.js', 'module.exports = process.env.UNDOCUMENTED_THING;\n');
   git(repo, 'add', 'docs/x.md', 'src/env.js');
   git(repo, 'worktree', 'add', '-q', '-b', 'feat/wt', path.join(root, 'wt'));
@@ -587,14 +765,21 @@ check('all columns leave the repository byte-identical', () => {
       for (const e of fs.readdirSync(p, { withFileTypes: true })) {
         const full = path.join(p, e.name);
         if (e.isDirectory()) walk(full);
-        else out.push(`${path.relative(d, full)}:${fs.statSync(full).mtimeMs}:${fs.statSync(full).size}`);
+        else
+          out.push(
+            `${path.relative(d, full)}:${fs.statSync(full).mtimeMs}:${fs.statSync(full).size}`,
+          );
       }
     };
     walk(d);
     return out.sort().join('\n');
   };
   const before = tree(repo);
-  assertIncludes(report(repo, ['--only', 'docs']), '### Documents against code', 'docs section is produced');
+  assertIncludes(
+    report(repo, ['--only', 'docs']),
+    '### Documents against code',
+    'docs section is produced',
+  );
   report(repo);
   report(path.join(root, 'ws'), ['--json']);
   assertEq(tree(repo), before, 'every file including .git has the same size and mtime');

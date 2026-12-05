@@ -1,7 +1,7 @@
 name: Verified combination
 description: Report a set of versions that you set up and that passed verification.
-title: "Verified combination: "
-labels: ["verified-combination"]
+title: 'Verified combination: '
+labels: ['verified-combination']
 body:
   - type: markdown
     attributes:
