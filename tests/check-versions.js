@@ -680,7 +680,7 @@ check('kit record: sections, runtime, sorted packages, declared marker and defau
   const r = runKit(['record', dir]);
   assertEq(r.status, 0, `exit ${r.stderr}`);
   const headings = r.stdout.split('\n').filter((l) => l.startsWith('### '));
-  assertEq(headings, ['### Stack', '### Runtime', '### Packages', '### Environment', '### Verification', '### Measurements', '### Notes'], 'headings in order');
+  assertEq(headings, ['### Stack', '### Set up with', '### Runtime', '### Packages', '### Environment', '### Verification', '### Measurements', '### Notes'], 'headings in order');
   assertIncludes(r.stdout, '### Stack\n\nnot in the records yet\n', 'stack');
   assertIncludes(r.stdout, '### Runtime\n\n- node: 24.21.0\n- pnpm: 12.9.1\n', 'runtime');
   assertIncludes(r.stdout, '### Packages\n\n- react: 19.3.0\n- vite: 8.3.2\n- zeta: 1.5.0\n\n(1 declared package is not installed and left out.', 'packages sorted, uninstalled left out');

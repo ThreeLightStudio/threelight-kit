@@ -5,7 +5,7 @@
   "records": [
     {
       "id": "web-api-2026-12-05",
-      "level": "reproduced",
+      "level": "reported",
       "date": "2026-12-05",
       "runtime": {
         "node": "24.21.0",
@@ -40,8 +40,8 @@
       "successes": [
         {
           "date": "2026-12-05",
-          "by": "maintainer",
-          "source": "kit create web-api, which installs from scratch and runs the verify command"
+          "by": "ThreeLight Studio, run by a coding agent on the maintainer's machine",
+          "with": "kit create web-api (threelight-kit 0.1.1), which installs from scratch and runs the verify command"
         }
       ],
       "measurements": [

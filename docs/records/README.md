@@ -23,14 +23,14 @@ A stack that is not listed has no record yet. Say so; do not invent one. After a
 | `runtime`, `packages` | Exact versions that were installed |
 | `environment` | Where it passed |
 | `verification` | Which conditions passed and which were not run. The conditions are defined in `CONTRIBUTING.md` |
-| `successes` | Each time it passed, with who and how. More successes, in more environments, mean more trust |
+| `successes` | Each time it passed: `by` (who), `date` (when), `with` (what set it up). More successes, in more environments, mean more trust |
 | `measurements` | Optional timings and sizes, each with the machine. Compare only values from the same machine |
 | `recommendation` | Present only at level `recommended`: the situation it is recommended for, and why |
 
 | Level | Meaning |
 | --- | --- |
-| `reported` | Someone reports that it passed. It works for them |
-| `reproduced` | The maintainer passed the same combination again |
+| `reported` | Someone reports who set it up, when and with what, and that it passed. It works for them |
+| `reproduced` | The maintainer set up the same combination again, separately from the report, and it passed |
 | `recommended` | The maintainer judges it better in the stated situation |
 
 ## Choosing

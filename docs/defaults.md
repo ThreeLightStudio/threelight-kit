@@ -59,7 +59,7 @@ Versions of runtimes, frameworks and tools are not defaults. They come from veri
 
 Read [`records/README.md`](records/README.md) and the record file for the stack, and choose as it describes. Do not answer a version from memory. A stack with no record is handled as the [versions procedure](procedures/versions.md) says.
 
-The kit's own configuration modules carry the versions it applies: [`runtimes/node24.json`](../runtimes/node24.json) for Node and pnpm, and the `package.json.snippet` of each module under [`modules/`](../modules). They are kept in step with the `reproduced` records.
+The kit's own configuration modules carry the versions it applies: [`runtimes/node24.json`](../runtimes/node24.json) for Node and pnpm, and the `package.json.snippet` of each module under [`modules/`](../modules). They are the versions in the kit's own records.
 
 Pin the runtime with `.node-version`, manifest `engines` and `packageManager`.
 

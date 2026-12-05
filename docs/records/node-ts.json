@@ -8,7 +8,7 @@
   "records": [
     {
       "id": "node-ts-2026-12-05",
-      "level": "reproduced",
+      "level": "reported",
       "date": "2026-12-05",
       "runtime": {
         "node": "24.21.0",
@@ -37,8 +37,8 @@
       "successes": [
         {
           "date": "2026-12-05",
-          "by": "maintainer",
-          "source": "kit create node-ts, which installs from scratch and runs the verify command"
+          "by": "ThreeLight Studio, run by a coding agent on the maintainer's machine",
+          "with": "kit create node-ts (threelight-kit 0.1.1), which installs from scratch and runs the verify command"
         }
       ],
       "measurements": [

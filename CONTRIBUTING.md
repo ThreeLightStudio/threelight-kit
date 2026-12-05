@@ -21,6 +21,7 @@ The draft holds versions and environment only. Read it before you post it.
 | Section | Content |
 | --- | --- |
 | Stack | What the project is, in a few words: "React with Vite", "Godot 4 game", "Python CLI with uv" |
+| Set up with | What created the project: a generator and its version, a kit command, or "by hand" |
 | Runtime | Language runtime and package manager, with exact versions |
 | Packages | The frameworks and tools that define the setup, with exact installed versions. Not every dependency |
 | Environment | Operating system and version, CPU architecture |
@@ -71,9 +72,11 @@ A record has one of three levels.
 
 | Level | Meaning | Who sets it |
 | --- | --- | --- |
-| Reported | Someone reports that setup and verification passed | Anyone, including an agent acting for a user |
-| Reproduced | The maintainer passed the same combination again | Maintainer |
+| Reported | A report that says who set it up, when, with what, and that verification passed | Anyone, including an agent acting for a user |
+| Reproduced | The maintainer set up the same combination again, separately from the report, and it passed | Maintainer |
 | Recommended | The maintainer judges this combination better in a stated situation, and says why | Maintainer |
+
+Every record starts as `reported`, including the maintainer's own first run of a combination. Who reported it is the account that opened the Issue; when is the date of the run.
 
 "It works" and "it is recommended" are different claims. A reported combination is a fact about one project. A recommendation is a judgment, and it always names the situation it applies to and the records it rests on. When the reason is speed or size, it rests on measurements taken on one machine.
 

@@ -4,7 +4,7 @@
 
 ### Added
 
-- Verified records under `docs/records/`: one file per stack, with the first three `reproduced` records (react-vite, node-ts, web-api) taken from real creation runs.
+- Verified records under `docs/records/`: one file per stack, with the first three `reported` records (react-vite, node-ts, web-api) taken from real creation runs.
 - `CONTRIBUTING.md` and a "Verified combination" Issue form: how to report a combination that passed, the verification conditions, optional measurements, and the three record levels.
 - `kit check` gains a versions column (`--only versions`): the project against the closest verified record, installed packages whose `engines` reject the pinned Node, and peer dependencies that do not fit. `--target <name>@<version>` reports what blocks raising a package or Node, where the package is used, and where its change notes are. Procedure in `docs/procedures/versions.md`.
 - `kit record [directory]`: prints a draft report of a project's combination, with versions and environment only.

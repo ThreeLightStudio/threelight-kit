@@ -17,6 +17,14 @@ body:
       placeholder: React with Vite
     validations:
       required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Set up with
+      description: What created the project. A generator and its version, a kit command, or "by hand".
+      placeholder: pnpm create vite 8.4.1, template react-ts
+    validations:
+      required: true
   - type: textarea
     id: runtime
     attributes:
