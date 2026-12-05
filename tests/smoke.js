@@ -335,7 +335,7 @@ check('init git --dry-run lists dependency-first modules', () => {
   try {
     const r = runKit(['init', 'git', '--dry-run'], { cwd: dir });
     assertEq(r.status, 0, `exit status (stderr: ${r.stderr.slice(0, 200)})`);
-    assertIncludes(r.stdout, 'Modules: quality, git', 'stdout');
+    assertIncludes(r.stdout, 'Modules: typescript, quality, git', 'stdout');
     assertIncludes(r.stdout, '.github/workflows/verify.yml', 'planned files');
     assertEq(fs.readdirSync(dir).length, 0, 'directory untouched');
   } finally {
@@ -368,7 +368,7 @@ check('init git: resolves quality, places workflow where GitHub Actions expects 
 
     const r = runKit(['init', 'git'], { cwd: dir, env });
     assertEq(r.status, 0, `exit status (stderr: ${r.stderr.slice(0, 200)})`);
-    assertIncludes(r.stdout, 'Initializing git with modules: quality, git', 'dependency-first resolution');
+    assertIncludes(r.stdout, 'Initializing git with modules: typescript, quality, git', 'dependency-first resolution');
     assertIncludes(r.stdout, '✅', 'stdout');
     assertFileExists(path.join(dir, '.github', 'workflows', 'verify.yml'), 'git workflow at GitHub Actions path');
     assertFileExists(path.join(dir, '.gitignore'), 'git .gitignore copied');

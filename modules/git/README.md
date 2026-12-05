@@ -1,39 +1,33 @@
-# git module
+# git
 
-GitHub Actions verify workflow and universal .gitignore. All values extracted from StateCarry, with project-specific items removed to make a universal version.
+A `.gitignore` and a GitHub Actions workflow that runs `pnpm verify` on every push and pull request.
 
-## Included Items
+## Files
 
-- `files/.gitignore` — Universal .gitignore. Moved from quality module without content changes.
-- `files/.github/workflows/verify.yml` — GitHub Actions workflow. Runs checkout → Node setup from `.node-version` → pnpm install from `packageManager` → `pnpm install --frozen-lockfile` → `pnpm verify` on every push/PR. The nested path mirrors the project layout so the CLI copies it to the location GitHub Actions requires.
+- `files/.gitignore`: ignores dependencies and build output, local caches and databases, logs, local configuration and credentials (with `.env.example` kept), editor backups and OS metadata.
+- `files/.github/workflows/verify.yml`: checks out the repository, sets up Node from `.node-version`, installs pnpm from the `packageManager` field, runs `pnpm install --frozen-lockfile`, then `pnpm verify`. No versions are hard-coded in the workflow.
 
-## Manual Application Procedure
+## Needs
+
+- A `.node-version` file in the project (read through `node-version-file`). It is not shipped, because the Node version belongs to the project.
+- A `packageManager` field in `package.json` such as `pnpm@<version>`. The quality module's snippet provides it.
+- A `verify` script in `package.json`. The quality module provides it.
+
+## Apply by hand
 
 From the project root:
 
-1. Copy .gitignore
+1. Copy `.gitignore`. If one exists, diff and merge instead of overwriting.
    ```sh
    cp <kit>/modules/git/files/.gitignore .
    ```
-   If an existing file is present, merge it (diff before overwriting).
-2. Copy verify workflow
+2. Copy the workflow.
    ```sh
    mkdir -p .github/workflows
    cp <kit>/modules/git/files/.github/workflows/verify.yml .github/workflows/verify.yml
    ```
-3. The workflow hard-codes no versions. It needs two things in the project: a `.node-version` file (read by `actions/setup-node` through `node-version-file`) and a `packageManager` field in `package.json` such as `pnpm@<version>` (installed globally with npm). The quality module's snippet provides `packageManager`; `.node-version` is yours to add.
+3. Add `.node-version`, and make sure `package.json` has `packageManager` and `verify`.
 
-## Dependencies
+## Adjust for the project
 
-- `verify.yml` runs `pnpm verify`, so **requires: quality**. Must be applied with the quality module.
-- `.gitignore` can be used standalone.
-
-## Intentionally Excluded
-
-- **`.node-version`** — Not shipped, because the Node version belongs to the project. Add it before the first CI run.
-- **Issue/PR templates, commit convention, branch operation rules** — None yet. Creating without verified originals would be speculation. Will be written when the first applying project appears, then added to this module.
-
-## StateCarry Original Change History
-
-- `verify.yml`: Changed default runner from `macos-15` to `ubuntu-latest`. Linux is the universal default. The Node and pnpm versions are no longer hard-coded: they come from `.node-version` and `packageManager`. Everything else remains the same (pinned action SHAs, `persist-credentials: false`, `--frozen-lockfile`, `pnpm verify`).
-- `.gitignore`: Moved from quality module without content changes. Compared to StateCarry original, `.hutch/`, `.cottontail-tmp/`, `.statecarry/` lines were removed. `.hutch/`, `.cottontail-tmp/` are restored as tool artifacts (hutch, cottontail). `.statecarry/` is product-specific and remains removed; its section's comment changed to "Local caches and transient data". SQLite entries (`*.sqlite*`, `*.db`, `*.db-wal`, `*.db-shm`) retention is a deliberate decision.
+- Add `.gitignore` entries for the output of the project's own tools.

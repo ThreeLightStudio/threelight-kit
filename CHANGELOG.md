@@ -24,6 +24,10 @@
 
 ### Changed
 
+- The four modules are a neutral baseline for a single-package Node/TypeScript project. Gone from them: the React lint plugin and rules, the `jsx` and DOM settings, the `apps/web` alias, the workspace `include`, and the Turbo and Electrobun ignore entries. Each module README says what to add back for a React or multi-package project.
+- `kit init quality` applies the typescript module first, so `verify` passes on a project without a `tsconfig.json`.
+- The agents module's `AGENTS.md` no longer names personal skills and points to `docs/defaults.md`.
+- This repository follows its own defaults: a pinned pnpm, `.node-version`, Oxfmt and Oxlint as development tools, `pnpm verify`, a CI workflow, a pull request template and an `AGENTS.md`. The CLI still has no runtime dependencies and runs from a clone without an install.
 - Runtimes: Node 24.14.1 → 24.21.0 (Node 24 LTS) and pnpm 10.33.2 → 12.9.1 across `runtimes/node24.json` and `runtimes/node24-desktop.json`; generated `.node-version`, manifest `engines`/`packageManager`, and CI follow.
 - quality: oxfmt 0.68.0 → 0.71.0, oxlint 1.83.0 → 1.86.0, vitest ^3.2.4 → ^5.0.3; TypeScript stays on ^5.9.2 (TypeScript 7 is the newly released native compiler and is not adopted yet).
 - react-vite: react/react-dom ^19.1.1 → ^19.3.0, vite ^7.1.3 → ^8.3.2, @vitejs/plugin-react ^5.0.2 → ^6.1.1, @types/react(-dom) → ^19.3.0.

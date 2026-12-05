@@ -1,1 +1,1 @@
-{ "requires": [] }
+{ "requires": ["typescript"] }

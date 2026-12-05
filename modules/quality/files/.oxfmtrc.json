@@ -3,9 +3,6 @@
   "embeddedLanguageFormatting": "off",
   "ignorePatterns": [
     ".cache/**",
-    ".cottontail-tmp/**",
-    ".hutch/**",
-    ".turbo/**",
     "coverage/**",
     "dist/**",
     "node_modules/**",
