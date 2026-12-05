@@ -6,6 +6,10 @@
 
 The configuration baseline was extracted from [StateCarry](https://github.com/ThreeLightStudio/statecarry). The kit keeps those proven settings and adds the entry points, scripts, runtime declarations, and checks needed to turn them into a runnable starter, without copying product-specific behavior.
 
+## Agent skill
+
+An agent can use the kit without knowing its structure. Copy [`skill/threelight-kit/SKILL.md`](skill/threelight-kit/SKILL.md) to `~/.claude/skills/threelight-kit/` (Claude Code) or `~/.agents/skills/threelight-kit/` (Codex). The file only points to [`docs/START.md`](docs/START.md), which the agent reads from this repository each time, so the installed copy rarely needs updating. Settled conventions are in [`docs/defaults.md`](docs/defaults.md); the direction of the kit is in [`docs/redesign.md`](docs/redesign.md).
+
 ## Documentation Language
 
 **All documentation, comments, and commit messages in this repository must be written in English.** This applies to README files, module documentation, changelogs, code comments, and any other textual content.

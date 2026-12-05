@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- Agent skill (`skill/threelight-kit/SKILL.md`) that points to an entry document read from this repository (`docs/START.md`).
+- `docs/defaults.md`: settled conventions for license, package manager, linter, branch names, commit messages, pull requests, releases and protection of `main`.
+- `docs/redesign.md`: the redesign direction (records and procedures, check report, verified version records).
+
 ### Changed
 
 - Runtimes: Node 24.14.1 → 24.21.0 (Node 24 LTS) and pnpm 10.33.2 → 12.9.1 across `runtimes/node24.json` and `runtimes/node24-desktop.json`; generated `.node-version`, manifest `engines`/`packageManager`, and CI follow.
