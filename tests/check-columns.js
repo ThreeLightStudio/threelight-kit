@@ -521,7 +521,9 @@ check('--only selects columns and rejects unknown names', () => {
   const two = reportJson(dir, ['--only=rules,cleanup']).repositories[0];
   assert(two.rules && two.cleanup, 'two columns');
   const all = reportJson(dir).repositories[0];
-  assert(all.rules && all.cleanup && all.uncommitted, 'default is all');
+  assert(all.rules && all.cleanup && all.docs && all.uncommitted, 'default is all');
+  const docsOnly = reportJson(dir, ['--only', 'docs']).repositories[0];
+  assert(docsOnly.docs && !docsOnly.rules && !docsOnly.cleanup, 'only docs');
   for (const bad of ['nope', 'work,nope', '', 'work,']) {
     const r = runKit(['check', dir, '--only', bad]);
     assert(r.status !== 0, `expected non-zero for ${JSON.stringify(bad)}`);
@@ -548,7 +550,7 @@ check('workspace summary has columns for the selected columns and lists clean re
   fs.renameSync(dirty, path.join(ws, 'conforming'));
   makeRepo(path.join(ws, 'gappy'));
   const all = report(ws, ['--summary']);
-  assertIncludes(all, '| Repository | Uncommitted | Oldest change | Stashes | Worktrees | Unmerged branches | Ahead of upstream | Rules to look at | Cleanup candidates |', 'all headers');
+  assertIncludes(all, '| Repository | Uncommitted | Oldest change | Stashes | Worktrees | Unmerged branches | Ahead of upstream | Rules to look at | Cleanup candidates | Docs to look at |', 'all headers');
   assertIncludes(all, '| gappy |', 'gappy row');
   assertIncludes(all, 'Clean: conforming', 'clean list');
   const rulesOnly = report(ws, ['--summary', '--only', 'rules']);
@@ -565,7 +567,7 @@ check('a failing repository still gets rules and cleanup keys', () => {
   makeRepo(path.join(ws, 'good'));
   const json = JSON.parse(runKit(['check', ws, '--json']).stdout);
   const broken = json.repositories.find((r) => r.name === 'broken');
-  assert(Array.isArray(broken.rules) && broken.cleanup, 'keys present');
+  assert(Array.isArray(broken.rules) && broken.cleanup && broken.docs && Array.isArray(broken.docs.brokenLinks), 'keys present');
   assert(json.repositories.find((r) => r.name === 'good').rules.length > 0, 'good repository still has rules');
 });
 
@@ -575,7 +577,9 @@ check('all columns leave the repository byte-identical', () => {
   fs.renameSync(path.dirname(dir), path.join(root, 'ws'));
   const repo = path.join(root, 'ws', 'repo');
   git(repo, 'branch', 'feat/merged');
-  write(repo, 'docs/x.md');
+  write(repo, 'docs/x.md', 'See [gone](missing.md), `src/none.ts` and `pnpm nothing`. Set `SOME_UNKNOWN_VAR`.\n');
+  write(repo, 'src/env.js', 'module.exports = process.env.UNDOCUMENTED_THING;\n');
+  git(repo, 'add', 'docs/x.md', 'src/env.js');
   git(repo, 'worktree', 'add', '-q', '-b', 'feat/wt', path.join(root, 'wt'));
   const tree = (d) => {
     const out = [];
@@ -590,6 +594,7 @@ check('all columns leave the repository byte-identical', () => {
     return out.sort().join('\n');
   };
   const before = tree(repo);
+  assertIncludes(report(repo, ['--only', 'docs']), '### Documents against code', 'docs section is produced');
   report(repo);
   report(path.join(root, 'ws'), ['--json']);
   assertEq(tree(repo), before, 'every file including .git has the same size and mtime');
