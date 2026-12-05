@@ -50,13 +50,17 @@ function assert(cond, msg) {
 
 function assertIncludes(haystack, needle, label) {
   if (!haystack.includes(needle)) {
-    throw new Error(`${label}\n      expected to include: ${JSON.stringify(needle)}\n      actual: ${JSON.stringify(haystack.slice(0, 400))}`);
+    throw new Error(
+      `${label}\n      expected to include: ${JSON.stringify(needle)}\n      actual: ${JSON.stringify(haystack.slice(0, 400))}`,
+    );
   }
 }
 
 function assertEq(actual, expected, label) {
   if (actual !== expected) {
-    throw new Error(`${label}\n      expected: ${JSON.stringify(expected)}\n      actual:   ${JSON.stringify(actual)}`);
+    throw new Error(
+      `${label}\n      expected: ${JSON.stringify(expected)}\n      actual:   ${JSON.stringify(actual)}`,
+    );
   }
 }
 
@@ -124,7 +128,7 @@ if (cmd === 'run' && script) {
     process.exit(1);
   }
 }
-`
+`,
   );
   fs.chmodSync(stub, 0o755);
   return {
@@ -220,7 +224,16 @@ check('init quality: copies files, merges snippet, preserves existing fields', (
   try {
     fs.writeFileSync(
       path.join(dir, 'package.json'),
-      JSON.stringify({ name: 'smoke-proj', private: true, scripts: { 'my:task': 'echo hi' }, dependencies: { left: '1.0.0' } }, null, 2) + '\n'
+      JSON.stringify(
+        {
+          name: 'smoke-proj',
+          private: true,
+          scripts: { 'my:task': 'echo hi' },
+          dependencies: { left: '1.0.0' },
+        },
+        null,
+        2,
+      ) + '\n',
     );
     const logPath = path.join(dir, 'pnpm-log.txt');
     const env = stubbedEnv(logPath);
@@ -245,7 +258,7 @@ check('init quality: copies files, merges snippet, preserves existing fields', (
     assertEq(
       readPnpmLog(logPath).join('\n'),
       ['pnpm install --no-frozen-lockfile', 'pnpm run format', 'pnpm run verify'].join('\n'),
-      'pnpm command sequence'
+      'pnpm command sequence',
     );
   } finally {
     cleanupDir(dir);
@@ -274,7 +287,7 @@ check('init typescript: bootstraps package.json and copies configs', () => {
     assertEq(
       readPnpmLog(logPath).join('\n'),
       'pnpm install --no-frozen-lockfile',
-      'format/verify skipped, install still ran'
+      'format/verify skipped, install still ran',
     );
     assertIncludes(r.stdout, '✅', 'stdout');
   } finally {
@@ -304,7 +317,7 @@ check('init agents: docs-only module, no snippet fields merged', () => {
     assertEq(
       readPnpmLog(logPath).join('\n'),
       'pnpm install --no-frozen-lockfile',
-      'format/verify skipped, install still ran'
+      'format/verify skipped, install still ran',
     );
     assertIncludes(r.stdout, '✅', 'stdout');
   } finally {
@@ -316,7 +329,10 @@ check('init agents: docs-only module, no snippet fields merged', () => {
 check('init typescript --dry-run changes nothing and prints the plan', () => {
   const dir = makeTempProject('dry');
   try {
-    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'dry', private: true }) + '\n');
+    fs.writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({ name: 'dry', private: true }) + '\n',
+    );
     const before = fs.readdirSync(dir).sort().join(',');
     const r = runKit(['init', 'typescript', '--dry-run'], { cwd: dir });
     assertEq(r.status, 0, `exit status (stderr: ${r.stderr.slice(0, 200)})`);
@@ -368,15 +384,22 @@ check('init git: resolves quality, places workflow where GitHub Actions expects 
 
     const r = runKit(['init', 'git'], { cwd: dir, env });
     assertEq(r.status, 0, `exit status (stderr: ${r.stderr.slice(0, 200)})`);
-    assertIncludes(r.stdout, 'Initializing git with modules: typescript, quality, git', 'dependency-first resolution');
+    assertIncludes(
+      r.stdout,
+      'Initializing git with modules: typescript, quality, git',
+      'dependency-first resolution',
+    );
     assertIncludes(r.stdout, '✅', 'stdout');
-    assertFileExists(path.join(dir, '.github', 'workflows', 'verify.yml'), 'git workflow at GitHub Actions path');
+    assertFileExists(
+      path.join(dir, '.github', 'workflows', 'verify.yml'),
+      'git workflow at GitHub Actions path',
+    );
     assertFileExists(path.join(dir, '.gitignore'), 'git .gitignore copied');
     assertFileExists(path.join(dir, '.oxlintrc.json'), 'quality files copied via dependency');
     assertEq(
       readPnpmLog(path.join(dir, 'pnpm-log.txt')).join('\n'),
       ['pnpm install --no-frozen-lockfile', 'pnpm run format', 'pnpm run verify'].join('\n'),
-      'pnpm command sequence (quality scripts available)'
+      'pnpm command sequence (quality scripts available)',
     );
   } finally {
     cleanupDir(dir);
@@ -393,7 +416,11 @@ if (FULL) {
     const dir = makeTempProject('full');
     try {
       const r = runKit(['init', 'git'], { cwd: dir, timeout: 600000 });
-      assertEq(r.status, 0, `exit status\n      stdout tail: ${r.stdout.slice(-400)}\n      stderr tail: ${r.stderr.slice(-400)}`);
+      assertEq(
+        r.status,
+        0,
+        `exit status\n      stdout tail: ${r.stdout.slice(-400)}\n      stderr tail: ${r.stderr.slice(-400)}`,
+      );
       assertIncludes(r.stdout, '✅', 'stdout');
       assertFileExists(path.join(dir, 'node_modules', '.bin', 'oxlint'), 'oxlint installed');
       assertFileExists(path.join(dir, 'pnpm-lock.yaml'), 'lockfile created');
@@ -406,7 +433,11 @@ if (FULL) {
     const dir = makeTempProject('full-ts');
     try {
       const r = runKit(['init', 'typescript'], { cwd: dir, timeout: 300000 });
-      assertEq(r.status, 0, `exit status\n      stdout tail: ${r.stdout.slice(-400)}\n      stderr tail: ${r.stderr.slice(-400)}`);
+      assertEq(
+        r.status,
+        0,
+        `exit status\n      stdout tail: ${r.stdout.slice(-400)}\n      stderr tail: ${r.stderr.slice(-400)}`,
+      );
       assertIncludes(r.stdout, '✅', 'stdout');
       assertIncludes(r.stdout, 'skipping format', 'stdout');
       assertIncludes(r.stdout, 'skipping verify', 'stdout');

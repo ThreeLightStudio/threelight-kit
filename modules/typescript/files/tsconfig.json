@@ -11,9 +11,7 @@
     "noEmit": true,
     "lib": ["ES2023"],
     "types": ["node"],
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src", "tests", "scripts", "vitest.config.ts"]
 }
