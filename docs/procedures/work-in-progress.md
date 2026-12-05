@@ -9,7 +9,7 @@ The aim is to say what each leftover was, with evidence, so the user does not ha
 From a local clone of this repository:
 
 ```sh
-node <clone>/kit check <directory>
+node <clone>/kit check <directory> --only work
 ```
 
 - `<directory>` is one repository, or a folder that holds several. For a folder, every repository under it is scanned.

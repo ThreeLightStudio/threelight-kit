@@ -110,7 +110,8 @@ function makeRepo(dir, files = { 'README.md': 'hello\n' }) {
 }
 
 function report(dir, extra = []) {
-  const r = runKit(['check', dir, ...extra]);
+  // These tests cover the work column; tests/check-columns.js covers rules and cleanup.
+  const r = runKit(['check', dir, '--only', 'work', ...extra]);
   assertEq(r.status, 0, `exit status\n      stderr: ${r.stderr}`);
   return r.stdout;
 }
@@ -126,8 +127,8 @@ console.log('\nA. Single repository');
 check('clean repository reports nothing unfinished', () => {
   const dir = makeRepo(path.join(tempDir('clean'), 'repo'));
   const out = report(dir);
-  assertIncludes(out, '# Work in progress', 'header');
-  assertIncludes(out, '1 repository, 0 with unfinished work.', 'summary');
+  assertIncludes(out, '# Check report', 'header');
+  assertIncludes(out, '1 repository, 0 with findings.', 'summary');
   assertIncludes(out, 'Nothing unfinished.', 'nothing line');
   const json = reportJson(dir);
   assertEq(json.repositories[0].unfinished, false, 'unfinished flag');
@@ -331,7 +332,7 @@ check('finds nested repos, skips node_modules and linked worktrees, lists clean 
   assert(json.repositories.every((r) => typeof r.unfinished === 'boolean'), 'unfinished booleans');
 
   const md = report(ws);
-  assertIncludes(md, '4 repositories, 2 with unfinished work.', 'summary counts');
+  assertIncludes(md, '4 repositories, 2 with findings.', 'summary counts');
   assertIncludes(md, '## group/deep-dirty', 'dirty repo section');
   assertIncludes(md, '## wt-main', 'worktree main section');
   assertNotIncludes(md, '## clean-one', 'clean repo has no section');
@@ -343,7 +344,7 @@ check('workspace with nothing unfinished prints the header and Nothing unfinishe
   const ws = tempDir('wsclean');
   makeRepo(path.join(ws, 'one'));
   const md = report(ws);
-  assertIncludes(md, '1 repository, 0 with unfinished work.', 'summary');
+  assertIncludes(md, '1 repository, 0 with findings.', 'summary');
   assertIncludes(md, 'Nothing unfinished.', 'nothing line');
 });
 
@@ -432,6 +433,8 @@ check('running the command leaves status and stash list byte-identical', () => {
   const filesBefore = gitFiles();
   report(ws);
   report(dir, ['--json']);
+  runKit(['check', ws]);
+  runKit(['check', dir, '--json']);
   assertEq(snapshot(), before, 'status and stash list unchanged');
   assertEq(gitFiles(), filesBefore, '.git top-level entries unchanged');
 });
