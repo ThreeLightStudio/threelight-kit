@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Fixed
+
+Wrong findings seen when `kit check` was run on five real repositories.
+
+- Documents column: a path is no longer reported as missing when its sentence says to create it (the report counts these), when it exists under a workspace package, or when the document is a to-do list, roadmap, backlog or plan. The same missing target is listed once with its number of mentions.
+- Documents column: a shell variable the document sets and expands itself, or sets from a command's output, is no longer reported as an undocumented environment variable.
+- Rules column: branches named by a tool under its own prefix (`codex/`, `claude/`, `dependabot/` and others) and the first commit of a repository are not judged. `docs/defaults.md` says the same for branch names.
+- Cleanup column: `jsdom`, `happy-dom` and `edge-runtime` count as used when a test-environment comment or setting names them.
+- Versions column: each difference from a record is marked `behind`, `ahead` or `differs`, and the table is left out when nothing matches.
+
 ## [0.2.0] - 2026-12-06
 
 This release turns the kit from a set of configuration modules into settled conventions, read-only checks and verified version records. The direction is described in `docs/redesign.md`.

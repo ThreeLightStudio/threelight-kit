@@ -405,10 +405,10 @@ check('records: differences are different or absent, shown, and not counted as f
   assertEq(
     rec.differences,
     [
-      { name: 'node', yours: '24.21.0', recorded: '22.0.0', kind: 'different' },
-      { name: 'npm', yours: null, recorded: '11.0.0', kind: 'absent' },
-      { name: 'react', yours: '19.3.0', recorded: '18.3.1', kind: 'different' },
-      { name: 'svelte', yours: null, recorded: '5.0.0', kind: 'absent' },
+      { name: 'node', yours: '24.21.0', recorded: '22.0.0', kind: 'different', compared: 'ahead' },
+      { name: 'npm', yours: null, recorded: '11.0.0', kind: 'absent', compared: null },
+      { name: 'react', yours: '19.3.0', recorded: '18.3.1', kind: 'different', compared: 'ahead' },
+      { name: 'svelte', yours: null, recorded: '5.0.0', kind: 'absent', compared: null },
     ],
     'differences',
   );
@@ -419,7 +419,8 @@ check('records: differences are different or absent, shown, and not counted as f
   );
   assertEq(r.findings, false, 'a difference from a record is not a finding');
   const md = repoOf([dir, '--only', 'versions'], env);
-  assertIncludes(md, '| Item | Yours | Recorded |', 'table');
+  assertIncludes(md, '| Item | Yours | Recorded | Compared |', 'table');
+  assertIncludes(md, '| node | 24.21.0 | 22.0.0 | ahead |', 'direction in the table');
   assertNotIncludes(md, '| svelte |', 'absent is not a table row');
   assertIncludes(
     md,
@@ -434,6 +435,56 @@ check('records: differences are different or absent, shown, and not counted as f
   );
 });
 
+check(
+  'records: direction is behind, ahead or differs by the lower bound of what is declared',
+  () => {
+    const dir = makeRepo(path.join(tempDir('direction'), 'repo'), {
+      'package.json': {
+        name: 'a',
+        dependencies: { react: '^19.0.0', vite: '^8.0.0', zed: '>=2 <4', odd: 'latest' },
+      },
+    });
+    const v = matchWith(dir, {
+      'a.json': stackFile(
+        [
+          record('r1', {
+            runtime: {},
+            packages: { react: '20.0.0', vite: '8.0.0', zed: '1.0.0', odd: '3.0.0' },
+          }),
+        ],
+        { identifiedBy: ['react', 'vite'] },
+      ),
+    });
+    const by = Object.fromEntries(v.records[0].differences.map((d) => [d.name, d.compared]));
+    assertEq(by.react, 'behind', 'declared range starts below the record');
+    assertEq(by.vite, undefined, 'range satisfied is not a difference');
+    assertEq(by.zed, 'ahead', 'lower bound above the record');
+    assertEq(by.odd, 'differs', 'unparsable range cannot be ordered');
+  },
+);
+
+check('records: a record with nothing in common is not tabulated', () => {
+  const dir = flatRepo('far');
+  const env = {
+    KIT_RECORDS_DIR: recordsDir({
+      'a.json': stackFile([
+        record('far-1', {
+          runtime: { node: '18.0.0', pnpm: '8.0.0' },
+          packages: { react: '17.0.0', vite: '3.0.0' },
+        }),
+      ]),
+    }),
+  };
+  const md = repoOf([dir, '--only', 'versions'], env);
+  assertIncludes(md, 'Closest verified record: `far-1`', 'closest line');
+  assertIncludes(md, '0 of 4 the same.\n\nToo far apart to compare item by item.', 'message');
+  assertNotIncludes(md, '| Item |', 'no table');
+  const r = JSON.parse(repoOf([dir, '--json', '--only', 'versions'], env)).repositories[0];
+  assertEq(r.versions.records[0].differences.length, 4, 'JSON still lists the differences');
+  assertEq(r.versions.records[0].differences[0].compared, 'ahead', 'with a direction');
+  assertEq(r.findings, false, 'not a finding');
+});
+
 check('records: a declared but not installed package is compared through its range', () => {
   const dir = makeRepo(path.join(tempDir('declared'), 'repo'), {
     'package.json': { name: 'a', dependencies: { react: '^19.0.0', vite: '^7.0.0' } },
@@ -445,7 +496,7 @@ check('records: a declared but not installed package is compared through its ran
   });
   assertEq(
     v.records[0].differences,
-    [{ name: 'vite', yours: '^7.0.0', recorded: '8.3.2', kind: 'different' }],
+    [{ name: 'vite', yours: '^7.0.0', recorded: '8.3.2', kind: 'different', compared: 'behind' }],
     'range not satisfied',
   );
   assertEq(v.records[0].same, 1, 'react range satisfied');

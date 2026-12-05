@@ -24,7 +24,7 @@ The command only reads. It reports:
 
 | Finding | Meaning |
 | --- | --- |
-| Closest verified record | How the project differs from the nearest combination that passed. A difference is not a fault: the record may simply be older |
+| Closest verified record | How the project differs from the nearest combination that passed. A difference is not a fault: the record may simply be older. Each difference is marked `behind`, `ahead` or `differs`. When nothing matches, the table is left out, because the record describes a different project |
 | Installed packages that do not accept this Node | A package's `engines` excludes the pinned Node version |
 | Peer dependencies that do not fit | A direct dependency needs a peer that is missing or at a version it does not accept |
 
