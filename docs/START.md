@@ -44,9 +44,10 @@ Everything else in the kit applies to everyone.
 1. Read the defaults, and the repository's `AGENTS.md` if it exists.
 2. Ask only what is not recorded: what is being built, one package or a workspace, public or private.
 3. If the structure is undecided, propose it first: the parts, what is deployed separately, one package or a workspace. Get approval.
-4. Show the plan: files to add, repository settings to change, and each version with where it came from.
+4. Choose versions from the verified records, as [`procedures/versions.md`](procedures/versions.md) describes. Show the plan: files to add, repository settings to change, and each version with the record and level it came from.
 5. Apply after approval.
 6. Run the verify command. Report what ran, and what did not.
+7. If it passed with a combination that is not in the records, or repeats one that is, offer to report it. See "For agents" in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 How to apply it today:
 
@@ -56,7 +57,7 @@ How to apply it today:
 
 ### Check a repository
 
-The check report has five columns. Four have a procedure. Read only the ones the request needs; "check it" with nothing more specific means all four.
+The check report has five columns, each with a procedure. Read only the ones the request needs; "check it" with nothing more specific means all five.
 
 | Column | Covers | Procedure |
 | --- | --- | --- |
@@ -64,11 +65,13 @@ The check report has five columns. Four have a procedure. Read only the ones the
 | Rules | What differs from the defaults and what is missing | [`procedures/rules.md`](procedures/rules.md) |
 | Cleanup | Merged branches, worktrees to close, unused dependencies, documents nothing links to | [`procedures/cleanup.md`](procedures/cleanup.md) |
 | Documents against code | Links, paths, commands, environment variables and versions that the code contradicts; documents older than the files they point to | [`procedures/documents-against-code.md`](procedures/documents-against-code.md) |
-| Versions | | None yet |
+| Versions | The project against verified records; packages that reject the pinned Node; peer dependencies that do not fit; what blocks a version you want to raise | [`procedures/versions.md`](procedures/versions.md) |
 
-For a column with no procedure, say so if asked, and work under the rules in section 2.
+One command collects the five columns: `node <clone>/kit check <directory>`, from a local clone of this repository. `--only work,rules,cleanup,docs,versions` selects columns. For a folder that holds several repositories, run it with `--summary` first. The command only reads; every change follows the procedure and waits for approval.
 
-One command collects the four columns: `node <clone>/kit check <directory>`, from a local clone of this repository. `--only work,rules,cleanup,docs` selects columns. For a folder that holds several repositories, run it with `--summary` first. The command only reads; every change follows the procedure and waits for approval.
+### Raise a version
+
+Follow [`procedures/versions.md`](procedures/versions.md): look for what blocks the target before changing anything, read the change notes against where the package is used, apply on a branch, and record what passed.
 
 ### Answer a convention question
 
@@ -87,9 +90,7 @@ Base address: `https://raw.githubusercontent.com/ThreeLightStudio/threelight-kit
 | Procedure: rules | `docs/procedures/rules.md` | Available |
 | Procedure: cleanup | `docs/procedures/cleanup.md` | Available |
 | Procedure: documents against code | `docs/procedures/documents-against-code.md` | Available |
-| Procedure: versions | `docs/procedures/` | Planned |
-| Verified version records | `docs/records/` | Planned |
-| How to contribute a record | `CONTRIBUTING.md` | Planned |
+| Procedure: versions | `docs/procedures/versions.md` | Available |
+| Verified version records | `docs/records/README.md`, then one file per stack | Available |
+| How to contribute a record | `CONTRIBUTING.md` | Available |
 | Design background | `docs/redesign.md` | Available; not needed for a task |
-
-Do not read a planned document; it does not exist.

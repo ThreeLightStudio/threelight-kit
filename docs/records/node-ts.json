@@ -1,0 +1,54 @@
+{
+  "stack": "node-ts",
+  "title": "Node with TypeScript",
+  "identifiedBy": [
+    "typescript",
+    "tsx"
+  ],
+  "records": [
+    {
+      "id": "node-ts-2026-12-05",
+      "level": "reproduced",
+      "date": "2026-12-05",
+      "runtime": {
+        "node": "24.21.0",
+        "pnpm": "12.9.1"
+      },
+      "packages": {
+        "@types/node": "24.19.4",
+        "oxfmt": "0.71.0",
+        "oxlint": "1.86.0",
+        "tsx": "4.23.15",
+        "typescript": "5.9.3",
+        "vitest": "5.1.2"
+      },
+      "environment": {
+        "os": "macOS 26.7.3",
+        "arch": "arm64"
+      },
+      "verification": {
+        "install": "passed",
+        "lint": "passed",
+        "typecheck": "passed",
+        "test": "passed",
+        "build": "passed",
+        "run": "not run"
+      },
+      "successes": [
+        {
+          "date": "2026-12-05",
+          "by": "maintainer",
+          "source": "kit create node-ts, which installs from scratch and runs the verify command"
+        }
+      ],
+      "measurements": [
+        {
+          "machine": "Apple M4 Pro, 12 cores, 48 GB, macOS 26.7.3",
+          "installedSize": "112 MB"
+        }
+      ],
+      "recommendation": null,
+      "notes": "Single ESM package with NodeNext resolution. The compiled program was not started for this record."
+    }
+  ]
+}

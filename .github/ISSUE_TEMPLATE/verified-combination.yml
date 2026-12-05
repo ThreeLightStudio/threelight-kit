@@ -1,0 +1,80 @@
+name: Verified combination
+description: Report a set of versions that you set up and that passed verification.
+title: "Verified combination: "
+labels: ["verified-combination"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One Issue is one combination. `node <clone>/kit record <your project>` prints a draft in this layout.
+        Do not include the project's name, code, file paths, repository address, or private package names.
+        See [CONTRIBUTING.md](https://github.com/ThreeLightStudio/threelight-kit/blob/main/CONTRIBUTING.md).
+  - type: input
+    id: stack
+    attributes:
+      label: Stack
+      description: What the project is, in a few words.
+      placeholder: React with Vite
+    validations:
+      required: true
+  - type: textarea
+    id: runtime
+    attributes:
+      label: Runtime
+      description: Language runtime and package manager, with exact versions.
+      placeholder: |
+        - node: 24.21.0
+        - pnpm: 12.9.1
+    validations:
+      required: true
+  - type: textarea
+    id: packages
+    attributes:
+      label: Packages
+      description: The frameworks and tools that define the setup, with exact installed versions.
+      placeholder: |
+        - react: 19.3.0
+        - vite: 8.3.2
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and version, CPU architecture.
+      placeholder: |
+        - os: macOS 26.7
+        - arch: arm64
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification
+      description: Each condition as passed, failed or not run.
+      value: |
+        - install: 
+        - lint: 
+        - typecheck: 
+        - test: 
+        - build: 
+        - run: 
+    validations:
+      required: true
+  - type: textarea
+    id: measurements
+    attributes:
+      label: Measurements
+      description: Optional. Install, verify and build time in seconds, installed size, and the machine they were taken on.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything a person repeating this needs. If this repeats an existing record, name it.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before posting
+      options:
+        - label: This report contains no project name, code, file path, repository address or private package name.
+          required: true

@@ -22,7 +22,7 @@
     "test:smoke:full": "node tests/smoke.js --full",
     "test:create": "node tests/create.js",
     "test:create:full": "node tests/create.js --full",
-    "test:check": "node tests/check.js && node tests/check-columns.js && node tests/check-docs.js",
+    "test:check": "node tests/check.js && node tests/check-columns.js && node tests/check-docs.js && node tests/semver.js && node tests/check-versions.js",
     "test:p1": "node tests/p1.js",
     "test:p1:full": "node tests/p1.js --full",
     "test:p1:desktop": "node tests/p1.js --full --desktop",

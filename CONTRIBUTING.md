@@ -1,0 +1,93 @@
+# Contributing
+
+The most useful contribution to this kit is a **verified combination**: a set of versions that you set up and that passed verification. Others, and their agents, then start from a combination known to work instead of deciding versions again.
+
+You do not need to use TypeScript or any stack the kit already knows. A report for a new stack is how that stack comes into scope.
+
+## Report a verified combination
+
+Open an Issue with the "Verified combination" form. One Issue is one combination.
+
+From a clone of this repository, this prints a draft in the form's layout:
+
+```sh
+node <clone>/kit record <your project> --passed install,lint,typecheck,test,build
+```
+
+The draft holds versions and environment only. Read it before you post it.
+
+### What goes in
+
+| Section | Content |
+| --- | --- |
+| Stack | What the project is, in a few words: "React with Vite", "Godot 4 game", "Python CLI with uv" |
+| Runtime | Language runtime and package manager, with exact versions |
+| Packages | The frameworks and tools that define the setup, with exact installed versions. Not every dependency |
+| Environment | Operating system and version, CPU architecture |
+| Verification | Which of the conditions below passed, and which were not run |
+| Measurements | Optional. See below |
+| Notes | Anything a person repeating this needs: a setting that had to change, a step that failed first |
+
+### What stays out
+
+Do not include the project's name, code, file paths, repository address, or the name of any private package. A combination is useful without them, and a public Issue is permanent.
+
+### Verification conditions
+
+Report each as `passed`, `failed` or `not run`. A report is accepted with some conditions not run; it says so in the record.
+
+| Condition | Passed means |
+| --- | --- |
+| install | A clean install from the lockfile finished without errors |
+| lint | The formatter check and the linter finished without errors |
+| typecheck | The type checker, or the compiler in check mode, finished without errors |
+| test | The test suite ran at least one test and all passed |
+| build | The production build finished |
+| run | The built or development program started and responded: a page loaded, a command printed its output, a window opened |
+
+For a stack without one of these, such as a language with no separate type checker, write `not run` and say why in the notes.
+
+### Measurements (optional)
+
+Measurements let a later reader compare two combinations. They are only comparable on the same machine, so state the machine, and when you compare two combinations, measure both yourself.
+
+| Item | How to measure |
+| --- | --- |
+| Install time | A clean install from the lockfile, with no `node_modules` and the package manager's store already filled, in seconds |
+| Verify time | The verify command on a clean checkout after install, in seconds |
+| Build time | The production build, in seconds |
+| Installed size | Size of the dependency folder on disk |
+| Machine | CPU model, core count, memory, and the operating system |
+
+Take the middle of three runs. Say so if you took one.
+
+### If the combination is already recorded
+
+Look in [`docs/records/`](docs/records/README.md) first. If the same combination is there, comment on its Issue, or open a new Issue that names the record. It is added as another success to that record, not as a new one. The number of successes is what tells the next reader how much to trust it.
+
+## What happens to a report
+
+A record has one of three levels.
+
+| Level | Meaning | Who sets it |
+| --- | --- | --- |
+| Reported | Someone reports that setup and verification passed | Anyone, including an agent acting for a user |
+| Reproduced | The maintainer passed the same combination again | Maintainer |
+| Recommended | The maintainer judges this combination better in a stated situation, and says why | Maintainer |
+
+"It works" and "it is recommended" are different claims. A reported combination is a fact about one project. A recommendation is a judgment, and it always names the situation it applies to and the records it rests on. When the reason is speed or size, it rests on measurements taken on one machine.
+
+The maintainer moves an accepted Issue into a record file under `docs/records/` by pull request. This is done by hand for now.
+
+## For agents
+
+An agent that has just set up a project, or raised a version and passed verification, may offer to report the combination. It must:
+
+1. Ask the user first. Do not open an Issue unasked.
+2. Show the complete Issue text, and post only after the user approves that text.
+3. Leave out everything listed under "What stays out".
+4. Check the existing records, and add a success to a matching record instead of opening a duplicate.
+
+## Other changes
+
+Bug fixes and improvements to the CLI and the documents are welcome by pull request. Run `npm test` first; the creation tests need the Node version in `runtimes/node24.json`. All documentation, comments and commit messages are in English. Conventions are in [`docs/defaults.md`](docs/defaults.md).
