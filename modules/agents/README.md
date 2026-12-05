@@ -46,7 +46,7 @@ This policy is generalized and included as the last line of the AGENTS.md templa
 
 - **Package-specific required-reading structure** — No original in StateCarry (AGENTS.md has only 1 at the root). Design it in the first applying project, then add to this module.
 - **development.md skeleton** — Mostly invented if created from scratch. On hold.
-- **Release credentials line and product document references** — `desktop:build:stable` credentials procedure and `docs/ux-writing.md` reference are product-specific. Keeping credentials outside the repo is documented in the [electrobun module](../electrobun/) README's codesign/notarize section.
+- **Release credentials line and product document references** — `desktop:build:stable` credentials procedure and `docs/ux-writing.md` reference are product-specific.
 - **Project-specific rules section structure** — Not made at the template end. Projects freely add under AGENTS.md.
 
 ## StateCarry Original Change History

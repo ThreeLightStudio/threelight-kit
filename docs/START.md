@@ -49,11 +49,11 @@ Everything else in the kit applies to everyone.
 6. Run the verify command. Report what ran, and what did not.
 7. If it passed with a combination that is not in the records, or repeats one that is, offer to report it. See "For agents" in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-How to apply it today:
+How to apply it:
 
-- Configuration files come from this repository's [`modules/`](../modules), applied with the CLI from a local clone. Run `kit init <module> --dry-run` first: `init` replaces files that already exist.
-- For a TypeScript project the CLI can also create a runnable starter with `kit create <preset> <directory>`. See the [README](../README.md).
-- For any other stack, create the project with the stack's official generator, then apply the defaults by hand.
+- Create the project with the stack's own generator. The kit has no application skeletons.
+- Configuration files come from this repository's [`modules/`](../modules) (`quality`, `typescript`, `git`, `agents`), applied with the CLI from a local clone. Run `kit init <module> --dry-run` first: `init` replaces files that already exist. For a stack the modules do not fit, apply the defaults by hand.
+- What the modules do not cover comes from the defaults: license, pull request template, protection of `main`, runtime pin.
 
 ### Check a repository
 

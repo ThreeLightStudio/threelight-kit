@@ -5,7 +5,7 @@
  * Usage:
  *   node tests/smoke.js          Fast tier: command surface, error paths, and the full
  *                                init flow against a stubbed pnpm (no network, no installs).
- *   node tests/smoke.js --full   Also run the full tier: a real `kit init react-vite`
+ *   node tests/smoke.js --full   Also run the full tier: a real `kit init git`
  *                                with a real pnpm install + verify (network required).
  *   SMOKE_FULL=1 is accepted as an alias for --full.
  *
@@ -24,8 +24,7 @@ const { execFileSync } = require('child_process');
 const KIT = path.resolve(__dirname, '..', 'kit');
 const FULL = process.env.SMOKE_FULL === '1' || process.argv.includes('--full');
 
-const PRESETS = ['desktop-react', 'react-vite'];
-const MODULES = ['agents', 'electrobun', 'git', 'quality', 'react-vite', 'typescript', 'workspace'];
+const MODULES = ['agents', 'git', 'quality', 'typescript'];
 
 // --- tiny harness -----------------------------------------------------------
 
@@ -107,6 +106,12 @@ function stubbedEnv(logPath) {
     stub,
     `#!/usr/bin/env node
 const fs = require('fs');
+if (process.argv[2] === '--version') {
+  let pm = '';
+  try { pm = JSON.parse(fs.readFileSync('package.json', 'utf8')).packageManager || ''; } catch {}
+  console.log(pm.replace(/^pnpm@/, '').split('+')[0]);
+  process.exit(0);
+}
 const invocation = 'pnpm ' + process.argv.slice(2).join(' ');
 if (process.env.PNPM_LOG) fs.appendFileSync(process.env.PNPM_LOG, invocation + '\\n');
 console.log(invocation);
@@ -147,32 +152,43 @@ check('no args prints usage and exits 0', () => {
   const r = runKit([]);
   assertEq(r.status, 0, 'exit status');
   assertIncludes(r.stdout, 'Usage: kit', 'stdout');
-  assertIncludes(r.stdout, 'init <preset|module>', 'stdout');
+  assertIncludes(r.stdout, 'init <module>', 'stdout');
   assertIncludes(r.stdout, 'list', 'stdout');
 });
 
-check('unknown command prints usage (documents current exit 0)', () => {
-  const r = runKit(['not-a-command']);
-  assertEq(r.status, 0, 'exit status');
-  assertIncludes(r.stdout, 'Usage: kit', 'stdout');
+check('usage does not mention create or presets', () => {
+  const r = runKit([]);
+  assert(!/create|preset/i.test(r.stdout), 'usage mentions a removed concept');
 });
 
-check('list shows presets and all modules', () => {
+check('unknown command prints usage and exits non-zero', () => {
+  const r = runKit(['not-a-command']);
+  assert(r.status !== 0, 'exit status must be non-zero');
+  assertIncludes(r.stderr, 'Usage: kit', 'stderr');
+});
+
+check('create is gone: fails like an unknown command', () => {
+  const r = runKit(['create', 'anything']);
+  assert(r.status !== 0, 'exit status must be non-zero');
+  assertIncludes(r.stderr, 'Usage: kit', 'stderr');
+});
+
+check('list shows exactly the four modules, no presets', () => {
   const r = runKit(['list']);
   assertEq(r.status, 0, 'exit status');
-  assertIncludes(r.stdout, 'Presets:', 'stdout');
-  for (const p of PRESETS) assertIncludes(r.stdout, p, 'presets line');
-  assertIncludes(r.stdout, 'react-vite: quality, typescript, react-vite', 'preset composition');
-  assertIncludes(r.stdout, 'desktop-react: quality, typescript, react-vite, electrobun', 'preset composition');
+  assert(!r.stdout.includes('Presets'), 'no preset section');
   assertIncludes(r.stdout, 'Modules:', 'stdout');
-  for (const m of MODULES) assertIncludes(r.stdout, m, 'modules line');
+  const names = r.stdout
+    .split('\n')
+    .filter((line) => line.startsWith('  '))
+    .map((line) => line.trim().split(' ')[0])
+    .sort();
+  assertEq(names.join(','), MODULES.join(','), 'module names');
 });
 
 check('list declares requires for modules that have them', () => {
   const r = runKit(['list']);
   assertIncludes(r.stdout, 'git (requires: quality)', 'modules list');
-  assertIncludes(r.stdout, 'workspace (requires: quality)', 'modules list');
-  assertIncludes(r.stdout, 'electrobun (requires: react-vite)', 'modules list');
 });
 
 check('init without target exits 1 with usage', () => {
@@ -181,11 +197,16 @@ check('init without target exits 1 with usage', () => {
   assertIncludes(r.stderr, 'Usage: kit init', 'stderr');
 });
 
+check('init rejects a removed preset name', () => {
+  const r = runKit(['init', 'react-vite']);
+  assertEq(r.status, 1, 'exit status');
+  assertIncludes(r.stderr, 'Unknown module: react-vite', 'stderr');
+});
+
 check('init with unknown target exits 1 and lists alternatives', () => {
   const r = runKit(['init', 'nope']);
   assertEq(r.status, 1, 'exit status');
-  assertIncludes(r.stderr, 'Unknown module or preset: nope', 'stderr');
-  assertIncludes(r.stderr, 'Available presets:', 'stderr');
+  assertIncludes(r.stderr, 'Unknown module: nope', 'stderr');
   assertIncludes(r.stderr, 'Available modules:', 'stderr');
 });
 
@@ -292,73 +313,46 @@ check('init agents: docs-only module, no snippet fields merged', () => {
   }
 });
 
-check('init react-vite preset: applies all three modules in order', () => {
-  const dir = makeTempProject('preset');
-  let stubDir = null;
+check('init typescript --dry-run changes nothing and prints the plan', () => {
+  const dir = makeTempProject('dry');
   try {
-    const env = stubbedEnv(path.join(dir, 'pnpm-log.txt'));
-    stubDir = env.KIT_SMOKE_STUB_DIR;
-
-    const r = runKit(['init', 'react-vite'], { cwd: dir, env });
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'dry', private: true }) + '\n');
+    const before = fs.readdirSync(dir).sort().join(',');
+    const r = runKit(['init', 'typescript', '--dry-run'], { cwd: dir });
     assertEq(r.status, 0, `exit status (stderr: ${r.stderr.slice(0, 200)})`);
-
-    assertIncludes(r.stdout, 'Initializing react-vite with modules: quality, typescript, react-vite', 'module resolution line');
-
-    assertFileExists(path.join(dir, '.oxlintrc.json'), 'quality file copied');
-    assertFileExists(path.join(dir, 'tsconfig.json'), 'typescript file copied');
-    assertFileExists(path.join(dir, 'vite.config.ts'), 'react-vite file copied');
-
-    const pkg = readJson(path.join(dir, 'package.json'));
-    assertEq(pkg.scripts.test, 'vitest run --passWithNoTests', 'quality script merged');
-    assertEq(pkg.dependencies.react, '^19.3.0', 'react dependency merged');
-    assertEq(
-      readPnpmLog(path.join(dir, 'pnpm-log.txt')).join('\n'),
-      ['pnpm install --no-frozen-lockfile', 'pnpm run format', 'pnpm run verify'].join('\n'),
-      'pnpm command sequence'
-    );
+    assertIncludes(r.stdout, 'Dry run: init typescript', 'stdout');
+    assertIncludes(r.stdout, 'Modules: typescript', 'stdout');
+    assertIncludes(r.stdout, 'tsconfig.json', 'planned files');
+    assertIncludes(r.stdout, 'No files, downloads, or project scripts were changed.', 'stdout');
+    assertEq(fs.readdirSync(dir).sort().join(','), before, 'directory untouched');
   } finally {
     cleanupDir(dir);
-    cleanupDir(stubDir);
   }
 });
 
-check('init desktop-react preset: includes electrobun with nested files', () => {
-  const dir = makeTempProject('desktop');
-  let stubDir = null;
+check('init git --dry-run lists dependency-first modules', () => {
+  const dir = makeTempProject('drygit');
   try {
-    const env = stubbedEnv(path.join(dir, 'pnpm-log.txt'));
-    stubDir = env.KIT_SMOKE_STUB_DIR;
-
-    const r = runKit(['init', 'desktop-react'], { cwd: dir, env });
+    const r = runKit(['init', 'git', '--dry-run'], { cwd: dir });
     assertEq(r.status, 0, `exit status (stderr: ${r.stderr.slice(0, 200)})`);
-
-    assertIncludes(r.stdout, 'quality, typescript, react-vite, electrobun', 'module resolution line');
-    assertFileExists(path.join(dir, 'electrobun.config.ts'), 'electrobun file copied');
-    assertFileExists(path.join(dir, 'apps', 'desktop', 'build-profile.ts'), 'nested electrobun file copied');
+    assertIncludes(r.stdout, 'Modules: quality, git', 'stdout');
+    assertIncludes(r.stdout, '.github/workflows/verify.yml', 'planned files');
+    assertEq(fs.readdirSync(dir).length, 0, 'directory untouched');
   } finally {
     cleanupDir(dir);
-    cleanupDir(stubDir);
   }
 });
 
-check('init electrobun: resolves declared react-vite dependency, skips format/verify', () => {
-  const dir = makeTempProject('dep');
+check('init without a pinned pnpm falls back to pnpm on PATH', () => {
+  const dir = makeTempProject('nopin');
   let stubDir = null;
   try {
-    const env = stubbedEnv(path.join(dir, 'pnpm-log.txt'));
+    const logPath = path.join(dir, 'pnpm-log.txt');
+    const env = stubbedEnv(logPath);
     stubDir = env.KIT_SMOKE_STUB_DIR;
-
-    const r = runKit(['init', 'electrobun'], { cwd: dir, env });
+    const r = runKit(['init', 'agents'], { cwd: dir, env });
     assertEq(r.status, 0, `exit status (stderr: ${r.stderr.slice(0, 200)})`);
-    assertIncludes(r.stdout, 'Initializing electrobun with modules: react-vite, electrobun', 'dependency-first resolution');
-    assertIncludes(r.stdout, '✅', 'stdout');
-    assertFileExists(path.join(dir, 'electrobun.config.ts'), 'electrobun files copied');
-    assertFileExists(path.join(dir, 'vite.config.ts'), 'react-vite files copied via dependency');
-    assertEq(
-      readPnpmLog(path.join(dir, 'pnpm-log.txt')).join('\n'),
-      'pnpm install --no-frozen-lockfile',
-      'format/verify skipped, install still ran'
-    );
+    assertIncludes(r.stdout, '$ pnpm install --no-frozen-lockfile', 'stdout');
   } finally {
     cleanupDir(dir);
     cleanupDir(stubDir);
@@ -395,13 +389,13 @@ check('init git: resolves quality, places workflow where GitHub Actions expects 
 if (FULL) {
   console.log('\nC. Full tier (real pnpm install + verify)');
 
-  check('init react-vite end to end: install, format, verify all pass', () => {
+  check('init git end to end: install, format, verify all pass', () => {
     const dir = makeTempProject('full');
     try {
-      const r = runKit(['init', 'react-vite'], { cwd: dir, timeout: 600000 });
+      const r = runKit(['init', 'git'], { cwd: dir, timeout: 600000 });
       assertEq(r.status, 0, `exit status\n      stdout tail: ${r.stdout.slice(-400)}\n      stderr tail: ${r.stderr.slice(-400)}`);
       assertIncludes(r.stdout, '✅', 'stdout');
-      assertFileExists(path.join(dir, 'node_modules', '.bin', 'vite'), 'vite installed');
+      assertFileExists(path.join(dir, 'node_modules', '.bin', 'oxlint'), 'oxlint installed');
       assertFileExists(path.join(dir, 'pnpm-lock.yaml'), 'lockfile created');
     } finally {
       cleanupDir(dir);
