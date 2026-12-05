@@ -1,7 +1,7 @@
 {
-  "node": "24.14.1",
-  "nodeRange": ">=24.14.1 <25",
-  "pnpm": "10.33.2",
+  "node": "24.21.0",
+  "nodeRange": ">=24.21.0 <25",
+  "pnpm": "12.9.1",
   "runner": "macos-15-arm64",
   "platform": "darwin",
   "architecture": "arm64",

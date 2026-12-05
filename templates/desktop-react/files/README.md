@@ -1,6 +1,6 @@
 # {{projectName}}
 
-A React desktop application for macOS on Apple Silicon, using Electrobun 2.0.1
+A React desktop application for macOS on Apple Silicon, using Electrobun 2.0.2
 and its native Cottontail runtime. Node {{nodeVersion}} or a later supported Node
 24 release and pnpm {{pnpmVersion}} are required.
 

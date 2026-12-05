@@ -6,6 +6,10 @@
 
 The configuration baseline was extracted from [StateCarry](https://github.com/ThreeLightStudio/statecarry). The kit keeps those proven settings and adds the entry points, scripts, runtime declarations, and checks needed to turn them into a runnable starter, without copying product-specific behavior.
 
+## Agent skill
+
+An agent can use the kit without knowing its structure. Copy [`skill/threelight-kit/SKILL.md`](skill/threelight-kit/SKILL.md) to `~/.claude/skills/threelight-kit/` (Claude Code) or `~/.agents/skills/threelight-kit/` (Codex). The file only points to [`docs/START.md`](docs/START.md), which the agent reads from this repository each time, so the installed copy rarely needs updating. Settled conventions are in [`docs/defaults.md`](docs/defaults.md); the direction of the kit is in [`docs/redesign.md`](docs/redesign.md).
+
 ## Documentation Language
 
 **All documentation, comments, and commit messages in this repository must be written in English.** This applies to README files, module documentation, changelogs, code comments, and any other textual content.
@@ -48,7 +52,7 @@ node /path/to/threelight-kit/kit list
 node /path/to/threelight-kit/kit create react-vite ./my-app --dry-run
 node /path/to/threelight-kit/kit create react-vite ./my-app
 cd my-app
-npm exec --yes --package=pnpm@10.33.2 -- pnpm run dev
+npm exec --yes --package=pnpm@12.9.1 -- pnpm run dev
 ```
 
 `create` prints the matching development command from the runtime declaration. The pinned command runs without changing the global pnpm installation.
@@ -114,7 +118,7 @@ This section applies configuration modules to an existing app. For a new app wit
 | [typescript](modules/typescript/README.md) | [tsconfig](modules/typescript/files/tsconfig.json), [Vitest config](modules/typescript/files/vitest.config.ts), [package snippet](modules/typescript/package.json.snippet) | Set `@/*` to `./src/*`, Vitest's exact `@` to `./src`, and `include` to the app/test paths. |
 | [react-vite](modules/react-vite/README.md) | [Vite config](modules/react-vite/files/vite.config.ts), [package snippet](modules/react-vite/package.json.snippet)                                                         | Put the config at the app root; its `@` alias resolves to that root's `src`.                |
 
-Merge dependency groups separately and resolve script conflicts deliberately. The quality snippet declares pnpm 10.33.2 and Node ≥24.14.1 as a baseline; adjust the recipient's requirements and CI together.
+Merge dependency groups separately and resolve script conflicts deliberately. The quality snippet declares pnpm 12.9.1 and Node ≥24.21.0 as a baseline; adjust the recipient's requirements and CI together.
 
 **Output:** a manually assembled app configuration whose Vite, TypeScript, and Vitest paths agree. Install and check **from the recipient project**, after merging the snippets:
 
