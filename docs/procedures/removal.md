@@ -45,7 +45,33 @@ node <clone>/kit check <directory> --only cleanup
 "Source files nothing imports" lists files that no other file imports and that nothing names by path. Entry points, tests, configs, and files in folders loaded by convention are left out.
 
 - The list is withheld when too many files look unused or too many imports cannot be resolved. That means the command does not understand how this project resolves imports, and its answer would be wrong.
-- The command works at the level of files. It does not find an unused function inside a file that is used. For that, a dedicated tool such as `knip` can be run with the user's approval. It downloads and runs a package, so ask first, and treat its output as candidates too.
+- The command works at the level of files. It does not find an unused function inside a file that is used. For that, use a dedicated tool; the next section covers one.
+
+### Unused exports inside files that are used
+
+`knip` finds exported functions, values and types that nothing imports. What follows was observed with knip 6.51.1 on 2026-12-06; check `knip --help` if the version differs.
+
+Ask before running it, and say both of these:
+
+- It downloads a package from the registry.
+- **It runs the project's own configuration files.** A `vitest.config.ts` with a side effect ran when knip analysed the project. `kit check` never does this, so the read-only promise of the check does not cover knip. Do not run it on a repository whose code is not trusted.
+
+Run it from the project root, with dependencies installed:
+
+```sh
+pnpm dlx knip --exports --no-exit-code
+```
+
+- `--exports` limits the report to unused exports and types. Without it knip also reports unused files and dependencies, which `kit check` already lists.
+- `--no-exit-code` is there because knip exits with 1 whenever it finds something.
+- `--reporter json` gives the same result as JSON.
+- Without `--fix` it changed no file. Do not pass `--fix` or `--allow-remove-files`; removal follows this procedure and waits for approval.
+
+Read the result as candidates:
+
+- First run it without `--exports` and look at "Unused files". If that list holds files that are plainly in use, knip has not found the project's entry points, and its export list is wrong for the same reason. This happened on a CLI whose entry file has no extension: every library file was listed as unused. Give knip the entry points in its configuration, or do not use the result.
+- An export that only tests import, or that is part of a package's public interface, is reported or kept depending on what knip takes as an entry. Check each one with a search before proposing to remove it.
+- On a project with one entry file, one unused file, one unused dependency, one unused export and one unused type, knip reported all four and `kit check` reported the first two.
 
 Removing one file can leave another with no importer. After a removal, run the command again.
 

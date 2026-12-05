@@ -24,6 +24,7 @@
 
 ### Changed
 
+- `docs/procedures/removal.md` says how to use `knip` for unused exports, from an actual run: the command, that it runs the project's configuration files, and how to tell when its result cannot be trusted.
 - The four modules are a neutral baseline for a single-package Node/TypeScript project. Gone from them: the React lint plugin and rules, the `jsx` and DOM settings, the `apps/web` alias, the workspace `include`, and the Turbo and Electrobun ignore entries. Each module README says what to add back for a React or multi-package project.
 - `kit init quality` applies the typescript module first, so `verify` passes on a project without a `tsconfig.json`.
 - The agents module's `AGENTS.md` no longer names personal skills and points to `docs/defaults.md`.
