@@ -56,19 +56,19 @@ How to apply it today:
 
 ### Check a repository
 
-The check report has five columns. Three have a procedure. Read only the ones the request needs; "check it" with nothing more specific means all three.
+The check report has five columns. Four have a procedure. Read only the ones the request needs; "check it" with nothing more specific means all four.
 
 | Column | Covers | Procedure |
 | --- | --- | --- |
 | Work in progress | Uncommitted changes, stashes, worktrees, unmerged branches | [`procedures/work-in-progress.md`](procedures/work-in-progress.md) |
 | Rules | What differs from the defaults and what is missing | [`procedures/rules.md`](procedures/rules.md) |
 | Cleanup | Merged branches, worktrees to close, unused dependencies, documents nothing links to | [`procedures/cleanup.md`](procedures/cleanup.md) |
-| Documents against code | | None yet |
+| Documents against code | Links, paths, commands, environment variables and versions that the code contradicts; documents older than the files they point to | [`procedures/documents-against-code.md`](procedures/documents-against-code.md) |
 | Versions | | None yet |
 
 For a column with no procedure, say so if asked, and work under the rules in section 2.
 
-One command collects the three columns: `node <clone>/kit check <directory>`, from a local clone of this repository. `--only work,rules,cleanup` selects columns. For a folder that holds several repositories, run it with `--summary` first. The command only reads; every change follows the procedure and waits for approval.
+One command collects the four columns: `node <clone>/kit check <directory>`, from a local clone of this repository. `--only work,rules,cleanup,docs` selects columns. For a folder that holds several repositories, run it with `--summary` first. The command only reads; every change follows the procedure and waits for approval.
 
 ### Answer a convention question
 
@@ -86,7 +86,8 @@ Base address: `https://raw.githubusercontent.com/ThreeLightStudio/threelight-kit
 | Procedure: work in progress | `docs/procedures/work-in-progress.md` | Available |
 | Procedure: rules | `docs/procedures/rules.md` | Available |
 | Procedure: cleanup | `docs/procedures/cleanup.md` | Available |
-| Procedures for documents against code, and versions | `docs/procedures/` | Planned |
+| Procedure: documents against code | `docs/procedures/documents-against-code.md` | Available |
+| Procedure: versions | `docs/procedures/` | Planned |
 | Verified version records | `docs/records/` | Planned |
 | How to contribute a record | `CONTRIBUTING.md` | Planned |
 | Design background | `docs/redesign.md` | Available; not needed for a task |

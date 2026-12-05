@@ -1,6 +1,6 @@
 # ThreeLight Kit redesign
 
-- Status: direction confirmed on 2026-12-05. Steps 1 to 3 of section 11 are built; the rest is not.
+- Status: direction confirmed on 2026-12-05. Steps 1 to 4 of section 11 are built; step 5 is not.
 - This document is design background. An agent doing a task reads [`START.md`](START.md) instead.
 
 ## 1. Why redesign
