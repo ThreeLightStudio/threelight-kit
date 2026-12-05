@@ -183,11 +183,11 @@ Open:
 - The values of the newly added fixed rules in section 5.
 - The conditions for protecting `main` in a private repository (to be checked on a real one).
 - Whether the CLI runs straight from the repository without installation. That fits principle 6, but needs the network on every run and means running remote code on other people's machines.
-- Whether the kit's CI writes `reproduced` records automatically. Not yet: the repository has no CI.
+- Whether the kit's CI writes `reproduced` records automatically. Not yet: the CI only runs `verify`.
 - Whether moving an Issue into a record file is automated. By hand for now.
 - Whether leaving intent at the end of a session is only a rule, or enforced by a hook.
 - Whether release automation belongs in the same skill.
-- Methods that are still only inferred: checking `peerDependencies` against a version that is not installed, the options of `ls-engines`, whether `knip` fits.
+- Methods that are still only inferred: checking `peerDependencies` against a version that is not installed, the options of `ls-engines`. (`knip` was run on 2026-12-06; what was observed is in `procedures/removal.md`.)
 
 ## 11. Order
 
