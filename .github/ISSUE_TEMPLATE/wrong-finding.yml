@@ -1,0 +1,67 @@
+name: Wrong finding
+description: Report that `kit check` said something that is not true, or missed something it should have found.
+title: 'Wrong finding: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One Issue is one kind of wrong finding. It is fixed by adding a test that builds the case, then changing the check.
+        Do not include the project's name, repository address, or anything private. Replace real names with made-up ones that keep the same shape.
+        See [CONTRIBUTING.md](https://github.com/ThreeLightStudio/threelight-kit/blob/main/CONTRIBUTING.md).
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      description: The version in the kit's `package.json`, or the commit of your clone.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: column
+    attributes:
+      label: Column
+      options:
+        - Work in progress
+        - Rules
+        - Cleanup
+        - Documents against code
+        - Versions
+        - Removal (--remove)
+        - Target (--target)
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Reported something that is fine
+        - Missed something it should have found
+        - Reported it, but the explanation is wrong
+    validations:
+      required: true
+  - type: textarea
+    id: reported
+    attributes:
+      label: What the report said
+      description: The line or lines from the report, with private names replaced.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What is true
+      description: Why the finding is wrong, or what should have been found.
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: Smallest case
+      description: The fewest files and lines that show it. A sentence from a document, a script, a branch name.
+      placeholder: |
+        README.md contains: Create `docs/plan.md` before you start.
+        docs/plan.md does not exist.
+    validations:
+      required: false

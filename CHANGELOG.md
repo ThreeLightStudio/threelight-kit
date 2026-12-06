@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- A "Wrong finding" Issue form, and a section in `CONTRIBUTING.md` on reporting one and how it is fixed: a test first.
+- `docs/field-runs/`: records of running the kit on real repositories. The first is the run on five public repositories at 0.2.0.
+
+### Changed
+
+- `docs/procedures/versions.md` says how to tell the user that no record matches: where the agent looked, that the project is not at fault, and what happens next.
+
 ### Fixed
 
 Wrong findings seen when `kit check` was run on five real repositories.
