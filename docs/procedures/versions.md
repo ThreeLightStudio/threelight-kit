@@ -8,7 +8,17 @@ The kit does not decide versions. It keeps [verified records](../records/README.
 
 1. Read [`records/README.md`](../records/README.md) and the record file for the stack.
 2. Pick a record as that document describes, and tell the user which record and level the versions come from.
-3. No record for the stack: say so. Use the versions the stack's own generator installs, and after setup passes, offer to report the combination.
+3. No record for the stack: say so, use the versions the stack's own generator installs, and after setup passes, offer to report the combination.
+
+When there is no record, the user has not seen the records and may not know what the kit is. "There is no record" alone reads as if something were wrong. Say three things, in the user's language:
+
+- **Where you looked**: the verified records of the threelight-kit skill.
+- **What you found**: the combination this project uses is not among them yet. That says nothing against the project.
+- **What happens next**: the generator's versions are used, and if verification passes, the combination can be reported so the next project finds it.
+
+For example: "I looked through the verified records of the threelight-kit skill and did not find the combination this project uses. I will go with the versions the generator installs. If everything passes, we can report it so it is there next time."
+
+The same holds for an existing project when the check report has no closest record.
 
 Do not answer a version from memory.
 

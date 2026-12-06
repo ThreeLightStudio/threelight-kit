@@ -91,6 +91,18 @@ An agent that has just set up a project, or raised a version and passed verifica
 3. Leave out everything listed under "What stays out".
 4. Check the existing records, and add a success to a matching record instead of opening a duplicate.
 
+## Report a wrong finding
+
+`kit check` reads a repository and reports what it found. It is wrong sometimes: it reports something that is fine, or misses something. Each of those is worth an Issue, because the same mistake shows up in everyone's report.
+
+Open an Issue with the "Wrong finding" form. It asks for the kit version, the column, what the report said, what is true, and the smallest case that shows it. Replace real names with made-up ones of the same shape; the project's name and address stay out.
+
+A wrong finding is fixed in this order: a test that builds the case in a throwaway repository and fails, then the change to the check, then the procedure document if what it says changed. A fix without a test is not merged, because nothing would stop the mistake from coming back.
+
+An agent that notices a wrong finding while reading a report may offer to report it, under the same rules as "For agents" above: ask first, show the full text, post only what the user approved.
+
+[`docs/field-runs/`](docs/field-runs/README.md) keeps records of running the kit on real repositories, and what each run led to.
+
 ## Other changes
 
 Bug fixes and improvements to the CLI and the documents are welcome by pull request. Run `pnpm install` and `pnpm verify` first. All documentation, comments and commit messages are in English. Conventions are in [`docs/defaults.md`](docs/defaults.md).

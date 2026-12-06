@@ -12,7 +12,7 @@ Combinations of versions that were set up and passed verification. Use one as th
 
 Each file is at `https://raw.githubusercontent.com/ThreeLightStudio/threelight-kit/main/docs/records/<file>`.
 
-A stack that is not listed has no record yet. Say so; do not invent one. After a successful setup, offer to report it, as [`CONTRIBUTING.md`](../../CONTRIBUTING.md) describes.
+A stack that is not listed has no record yet. Say so, as [`procedures/versions.md`](../procedures/versions.md) describes; do not invent one. After a successful setup, offer to report it, as [`CONTRIBUTING.md`](../../CONTRIBUTING.md) describes.
 
 ## Reading a record
 
