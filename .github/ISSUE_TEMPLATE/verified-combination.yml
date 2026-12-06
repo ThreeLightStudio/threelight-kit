@@ -18,6 +18,12 @@ body:
     validations:
       required: true
   - type: input
+    id: used-for
+    attributes:
+      label: Used for
+      description: Optional. The kind of thing built, not the project itself. Leave empty if it does not matter.
+      placeholder: web app, CLI, library, browser extension, API server
+  - type: input
     id: setup
     attributes:
       label: Set up with

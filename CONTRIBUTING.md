@@ -16,11 +16,22 @@ node <clone>/kit record <your project> --passed install,lint,typecheck,test,buil
 
 The draft holds versions and environment only. Read it before you post it.
 
+To skip copying the draft into the form field by field, add `--url`. It prints the address of a new Issue with every field filled in:
+
+```sh
+node <clone>/kit record <your project> --passed install,lint,typecheck,test,build --setup "pnpm create vite 8.4.1, template react-ts" --url
+```
+
+Open the address, read the form, tick the box at the end and submit. The command sends nothing; the Issue exists only once you submit it.
+
+When your project matches a stack that already has a record, the draft lists only the packages that stack's records name and gives the names of the others in one line. Add `--all` if one of those belongs to the combination.
+
 ### What goes in
 
 | Section | Content |
 | --- | --- |
 | Stack | What the project is, in a few words: "React with Vite", "Godot 4 game", "Python CLI with uv" |
+| Used for | Optional. The kind of thing built, in a few words: "web app", "CLI", "library", "browser extension". Not what the project is about |
 | Set up with | What created the project: a generator and its version, a kit command, or "by hand" |
 | Runtime | Language runtime and package manager, with exact versions |
 | Packages | The frameworks and tools that define the setup, with exact installed versions. Not every dependency |
@@ -31,7 +42,7 @@ The draft holds versions and environment only. Read it before you post it.
 
 ### What stays out
 
-Do not include the project's name, code, file paths, repository address, or the name of any private package. A combination is useful without them, and a public Issue is permanent.
+Do not include the project's name, code, file paths, repository address, or the name of any private package. "Used for" names a kind of program, not the product: "browser extension", not what the extension does. A combination is useful without them, and a public Issue is permanent.
 
 ### Verification conditions
 
@@ -90,6 +101,13 @@ An agent that has just set up a project, or raised a version and passed verifica
 2. Show the complete Issue text, and post only after the user approves that text.
 3. Leave out everything listed under "What stays out".
 4. Check the existing records, and add a success to a matching record instead of opening a duplicate.
+
+Do not write the report yourself. `kit record` produces it, so the cost is one command:
+
+1. Run `kit record <directory> --passed <conditions> --setup "<what created the project>"` and show the user the output as it is.
+2. After approval, either give the user the address from the same command with `--url`, for them to open and submit, or post that exact text with `gh issue create --title "Verified combination: <stack>" --label verified-combination --body-file <file>`.
+
+List under `--passed` only the conditions that ran and passed in this session. Pass `--for` when the kind of thing built is plain from the project. Do not write a reason for choosing the stack; put one in the notes only if the user stated it, in their words.
 
 ## Report a wrong finding
 

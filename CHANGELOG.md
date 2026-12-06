@@ -7,8 +7,13 @@
 - A "Wrong finding" Issue form, and a section in `CONTRIBUTING.md` on reporting one and how it is fixed: a test first.
 - `docs/field-runs/`: records of running the kit on real repositories. The first is the run on five public repositories at 0.2.0.
 
+- `kit record --url` prints the address of a new "Verified combination" Issue with the form filled in, `--setup <text>` fills "Set up with" and `--for <kind>` fills "Used for". Nothing is sent.
+- An optional "Used for" on the Issue form and `usedFor` on a record: the kind of thing built. Two records of the same stack can now be told apart, the check report shows it beside the closest record, and choosing prefers a record whose kind matches.
+
 ### Changed
 
+- `kit record` lists only the packages the matching stack's records name and gives the names of the rest in one line; `--all` lists every package. With no matching stack it lists all, as before. JSON output gains `usedFor`, `setup`, `nodeFromRunning` and `packagesLeftOut`.
+- `kit record` reports the running Node when the project does not pin one, and says so in the notes.
 - `docs/procedures/versions.md` says how to tell the user that no record matches: where the agent looked, that the project is not at fault, and what happens next.
 
 ### Fixed

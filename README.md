@@ -55,10 +55,15 @@ kit check [directory] [--only work,rules,cleanup,docs,versions] [--remove <path 
 ### `kit record`
 
 ```sh
-kit record [directory] [--passed install,lint,typecheck,test,build,run] [--json]
+kit record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--all] [--url] [--json]
 ```
 
 Prints a draft in the layout of the "Verified combination" Issue form. It holds versions and environment only: no repository name, no paths, no private packages. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+- `--url` prints one line instead: the address of a new Issue with the form already filled in. Open it, read it, submit it. The command itself sends nothing.
+- `--setup <text>` fills "Set up with", and `--for <kind>` fills "Used for": the kind of thing built, such as web app, CLI or browser extension.
+- When the project matches a stack in the records, only the packages those records name are listed, and the rest are named in one line. `--all` lists every package.
+- When the project does not pin Node, the draft reports the Node that ran the command and says so in the notes.
 
 ### `kit init` and the configuration modules
 

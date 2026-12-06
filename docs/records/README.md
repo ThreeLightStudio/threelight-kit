@@ -20,6 +20,7 @@ A stack that is not listed has no record yet. Say so, as [`procedures/versions.m
 | --- | --- |
 | `level` | `reported`, `reproduced` or `recommended`. See below |
 | `date` | When it last passed |
+| `usedFor` | Optional. The kind of thing built: web app, CLI, library, browser extension. Absent when the reporter did not say |
 | `runtime`, `packages` | Exact versions that were installed |
 | `environment` | Where it passed |
 | `verification` | Which conditions passed and which were not run. The conditions are defined in `CONTRIBUTING.md` |
@@ -36,7 +37,7 @@ A stack that is not listed has no record yet. Say so, as [`procedures/versions.m
 ## Choosing
 
 1. Prefer `recommended` when its stated situation matches the project. Otherwise prefer `reproduced`, then `reported`.
-2. Between records of the same level, prefer the newer one, then the one with more successes.
+2. Between records of the same level, prefer one whose `usedFor` matches what is being built, then the newer one, then the one with more successes.
 3. Tell the user which record the versions come from and its level. A `reported` record is a lead, not a guarantee.
 4. A record says a combination passed on its date. Newer versions may exist; raising one follows the [versions procedure](../procedures/versions.md).
 

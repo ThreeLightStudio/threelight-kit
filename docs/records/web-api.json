@@ -7,6 +7,7 @@
       "id": "web-api-2026-12-05",
       "level": "reported",
       "date": "2026-12-05",
+      "usedFor": "web app with an API server",
       "runtime": { "node": "24.21.0", "pnpm": "12.9.1" },
       "packages": {
         "@types/node": "24.19.4",
