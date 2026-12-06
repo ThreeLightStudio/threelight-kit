@@ -4,6 +4,11 @@ The most useful contribution to this kit is a **verified combination**: a set of
 
 You do not need to use TypeScript or any stack the kit already knows. A report for a new stack is how that stack comes into scope.
 
+Two things that are often assumed and are not required:
+
+- **The project does not have to be new.** A combination that an existing project runs on today is as useful as one from a fresh setup, and often more: it is known to hold up in use. Write "by hand, in an existing project" under "Set up with".
+- **The project does not have to be public.** A report holds versions and environment, and nothing that identifies the project. If the work belongs to someone else, such as an employer or a client, their rules about disclosure still apply, and they decide.
+
 ## Report a verified combination
 
 Open an Issue with the "Verified combination" form. One Issue is one combination.
@@ -33,7 +38,7 @@ When your project matches a stack that already has a record, the draft lists onl
 | Stack | What the project is, in a few words: "React with Vite", "Godot 4 game", "Python CLI with uv" |
 | Used for | Optional. The kind of thing built, in a few words: "web app", "CLI", "library", "browser extension". Not what the project is about |
 | Set up with | What created the project: a generator and its version, a kit command, or "by hand" |
-| Runtime | Language runtime and package manager, with exact versions |
+| Runtime | Language runtime and package manager, with exact versions: the ones that ran, not a range the project asks for |
 | Packages | The frameworks and tools that define the setup, with exact installed versions. Not every dependency |
 | Environment | Operating system and version, CPU architecture |
 | Verification | Which of the conditions below passed, and which were not run |

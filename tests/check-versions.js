@@ -1152,7 +1152,11 @@ check(
       'headings in order',
     );
     assertIncludes(r.stdout, '### Stack\n\nnot in the records yet\n', 'stack');
-    assertIncludes(r.stdout, '### Runtime\n\n- node: 24.21.0\n- pnpm: 12.9.1\n', 'runtime');
+    assertIncludes(
+      r.stdout,
+      `### Runtime\n\n- node: ${process.versions.node}\n- pnpm: 12.9.1\n`,
+      'runtime is the Node that ran',
+    );
     assertIncludes(
       r.stdout,
       '### Packages\n\n- react: 19.3.0\n- vite: 8.3.2\n- zeta: 1.5.0\n\n(1 declared package is not installed and left out.',
@@ -1251,6 +1255,7 @@ check('kit record --json and the stack name from the records', () => {
       'setup',
       'runtime',
       'nodeFromRunning',
+      'nodeDeclared',
       'packages',
       'environment',
       'verification',
@@ -1260,7 +1265,8 @@ check('kit record --json and the stack name from the records', () => {
     'keys',
   );
   assertEq(json.stack, ['react-vite', 'other'], 'applicable stacks');
-  assertEq(json.runtime, { node: '24.21.0', pnpm: '12.9.1' }, 'runtime');
+  assertEq(json.runtime, { node: process.versions.node, pnpm: '12.9.1' }, 'runtime');
+  assertEq(json.nodeDeclared, '24.21.0', 'what the project asks for is kept apart');
   assertEq(json.packages, { react: '19.3.0', vite: '8.3.2' }, 'only packages a record names');
   assertEq(json.packagesLeftOut, ['zeta'], 'the rest are named');
   assertEq(json.nodeFromRunning, false, 'node came from the pin');
@@ -1298,7 +1304,11 @@ check(
     );
     const kind = runKit(['record', dir, '--for', 'browser extension']).stdout;
     assertIncludes(kind, '### Used for\n\nbrowser extension\n', 'used for');
-    assertNotIncludes(pinned, 'Node is not pinned', 'no note when pinned');
+    assertNotIncludes(pinned, 'Node is not pinned', 'no such note when pinned');
+    if (process.versions.node !== '24.21.0')
+      assertIncludes(pinned, 'The project asks for Node 24.21.0. The version above', 'pin differs');
+    fs.writeFileSync(path.join(dir, '.node-version'), `${process.versions.node}\n`);
+    assertNotIncludes(runKit(['record', dir]).stdout, 'The project asks for', 'no note when equal');
     fs.rmSync(path.join(dir, '.node-version'));
     const unpinned = runKit(['record', dir]).stdout;
     assertIncludes(unpinned, `- node: ${process.versions.node}\n`, 'running node');
@@ -1348,10 +1358,10 @@ check('kit record --url: a filled-in new-Issue address that leaks nothing', () =
   assertEq(q.get('title'), 'Verified combination: not in the records yet', 'title');
   assertEq(q.get('setup'), 'by hand', 'setup');
   assertEq(q.get('used-for'), 'web app', 'used for');
-  assertEq(q.get('runtime'), '- node: 24.21.0\n- pnpm: 12.9.1', 'runtime');
+  assertEq(q.get('runtime'), `- node: ${process.versions.node}\n- pnpm: 12.9.1`, 'runtime');
   assertEq(q.get('packages'), '- react: 19.3.0\n- vite: 8.3.2\n- zeta: 1.5.0', 'packages');
   assertIncludes(q.get('verification'), '- install: passed\n- lint: not run', 'verification');
-  assertEq(q.get('notes'), null, 'empty fields are left out');
+  assertEq(q.get('measurements'), null, 'empty fields are left out');
   const text = decodeURIComponent(url.search);
   for (const secret of [path.basename(dir), os.tmpdir(), 'acme', 'secret', 'internal', 'ws-lib'])
     assertNotIncludes(text, secret, `link mentions ${secret}`);

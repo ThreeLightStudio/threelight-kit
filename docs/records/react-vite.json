@@ -43,6 +43,55 @@
       ],
       "recommendation": null,
       "notes": "Single package. The verify command checks formatting, lints, type-checks, runs the tests and builds. The development server was not started for this record."
+    },
+    {
+      "id": "react-vite-2026-12-06",
+      "level": "reported",
+      "date": "2026-12-06",
+      "usedFor": "web app (PWA)",
+      "runtime": { "node": "24.14.1", "pnpm": "10.33.2" },
+      "packages": {
+        "@types/node": "24.19.0",
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "5.2.0",
+        "oxfmt": "0.68.0",
+        "oxlint": "1.83.0",
+        "react": "19.3.0",
+        "react-dom": "19.3.0",
+        "typescript": "5.9.3",
+        "vite": "7.3.6",
+        "vite-plugin-pwa": "1.3.0",
+        "vitest": "3.2.7"
+      },
+      "environment": { "os": "macOS 26.7.3", "arch": "arm64" },
+      "verification": {
+        "install": "passed",
+        "lint": "passed",
+        "typecheck": "passed",
+        "test": "passed",
+        "build": "passed",
+        "run": "not run"
+      },
+      "successes": [
+        {
+          "date": "2026-12-06",
+          "by": "ThreeLight Studio, run by a coding agent on the maintainer's machine",
+          "with": "an existing project, set up by hand: a fresh clone, a clean install from the lockfile, then the format check, lint, type check, tests and build"
+        }
+      ],
+      "measurements": [
+        {
+          "machine": "Apple M4 Pro, 12 cores, 48 GB, macOS 26.7.3",
+          "installTime": "4 s",
+          "verifyTime": "10 s",
+          "buildTime": "2 s",
+          "installedSize": "256 MB",
+          "note": "One run each, with the package manager's store already filled."
+        }
+      ],
+      "recommendation": null,
+      "notes": "A combination in use, one Vite major behind the newest record. A pnpm workspace of two packages: the application and one library. The project asks for Node >=24.14.1 and this ran on 24.14.1. 172 tests ran. The development server was not started for this record."
     }
   ]
 }
