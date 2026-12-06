@@ -8,7 +8,7 @@ Combinations of versions that were set up and passed verification. Use one as th
 | --- | --- | --- |
 | React with Vite | [`react-vite.json`](react-vite.json) | `react`, `vite` |
 | Node with TypeScript | [`node-ts.json`](node-ts.json) | `typescript`, `tsx` |
-| React with Vite and a Node API, in a workspace | [`web-api.json`](web-api.json) | Chosen by hand |
+| React with Vite and a Node API, in a workspace | [`web-api.json`](web-api.json) | `react`, `vite`, `tsx` |
 
 Each file is at `https://raw.githubusercontent.com/ThreeLightStudio/threelight-kit/main/docs/records/<file>`.
 

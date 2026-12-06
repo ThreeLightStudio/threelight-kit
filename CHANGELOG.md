@@ -12,10 +12,12 @@
 
 - A second React with Vite record, `react-vite-2026-12-06`: a combination in use (Vite 7, Vitest 3, pnpm 10) in a PWA, verified from a fresh clone.
 - A third React with Vite record, `react-vite-extension-2026-12-06`: a combination in use (Vite 6, TypeScript 6, pnpm 11) in a Chrome extension.
+- A second workspace record, `web-api-desktop-2026-12-06`: a combination in use (Vite 7, Turborepo, Tailwind CSS 4, Electrobun) in a web application with a Node server and a desktop shell.
 - `CONTRIBUTING.md` says a report may come from an existing project and from a private one.
 
 ### Changed
 
+- The `web-api` stack is now matched automatically, by `react`, `vite` and `tsx` together. It was chosen by hand before, so `kit check` never compared a project with it.
 - `kit record` lists only the packages the matching stack's records name and gives the names of the rest in one line; `--all` lists every package. With no matching stack it lists all, as before. JSON output gains `usedFor`, `setup`, `nodeFromRunning` and `packagesLeftOut`.
 - `kit record` reports the Node that ran the command, not what the project asks for, which can be a range. The notes say what the project asks for when it differs, or that it pins none. JSON output gains `nodeDeclared`.
 - `docs/procedures/versions.md` says how to tell the user that no record matches: where the agent looked, that the project is not at fault, and what happens next.

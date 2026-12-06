@@ -1,7 +1,7 @@
 {
   "stack": "web-api",
   "title": "React with Vite and a Node API, in a workspace",
-  "identifiedBy": [],
+  "identifiedBy": ["react", "vite", "tsx"],
   "records": [
     {
       "id": "web-api-2026-12-05",
@@ -43,7 +43,61 @@
         { "machine": "Apple M4 Pro, 12 cores, 48 GB, macOS 26.7.3", "installedSize": "122 MB" }
       ],
       "recommendation": null,
-      "notes": "pnpm workspace with a web app, a Node HTTP server and a shared contracts package. Neither server was started for this record. Not matched automatically: a project that has react and vite is compared with the react-vite stack."
+      "notes": "pnpm workspace with a web app, a Node HTTP server and a shared contracts package. Neither server was started for this record."
+    },
+    {
+      "id": "web-api-desktop-2026-12-06",
+      "level": "reported",
+      "date": "2026-12-06",
+      "usedFor": "web app with a Node server and a desktop shell (Electrobun)",
+      "runtime": { "node": "24.14.1", "pnpm": "10.33.2" },
+      "packages": {
+        "@tailwindcss/vite": "4.3.3",
+        "@types/node": "24.13.3",
+        "@types/react": "19.2.18",
+        "@types/react-dom": "19.2.7",
+        "@vitejs/plugin-react": "5.2.0",
+        "electrobun": "2.0.1",
+        "esbuild": "0.28.2",
+        "oxfmt": "0.68.0",
+        "oxlint": "1.83.0",
+        "react": "19.2.8",
+        "react-dom": "19.2.8",
+        "tailwindcss": "4.3.3",
+        "tsx": "4.23.13",
+        "turbo": "2.10.13",
+        "typescript": "5.9.3",
+        "vite": "7.3.6",
+        "vitest": "3.2.7"
+      },
+      "environment": { "os": "macOS 26.7.3", "arch": "arm64" },
+      "verification": {
+        "install": "passed",
+        "lint": "passed",
+        "typecheck": "passed",
+        "test": "passed",
+        "build": "passed",
+        "run": "not run"
+      },
+      "successes": [
+        {
+          "date": "2026-12-06",
+          "by": "ThreeLight Studio, run by a coding agent on the maintainer's machine",
+          "with": "an existing project, set up by hand: a fresh clone, a clean install from the lockfile, then the format check, lint, type check, tests and build"
+        }
+      ],
+      "measurements": [
+        {
+          "machine": "Apple M4 Pro, 12 cores, 48 GB, macOS 26.7.3",
+          "installTime": "5 s",
+          "verifyTime": "36 s",
+          "buildTime": "2 s",
+          "installedSize": "410 MB",
+          "note": "One run each, with the package manager's store already filled. Each task was run directly, not through Turborepo, so nothing came from its cache."
+        }
+      ],
+      "recommendation": null,
+      "notes": "A combination in use, one Vite major behind the newest record. A pnpm workspace of four applications (web, server, desktop, landing page) and three shared packages, with Turborepo running the tasks and Tailwind CSS 4 in the web application. The project asks for Node >=24.14.1 and this ran on 24.14.1. 873 tests ran. The build produced the web, landing and server output; the desktop bundle was not built, and no server or window was started for this record."
     }
   ]
 }
