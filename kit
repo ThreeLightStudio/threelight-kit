@@ -10,7 +10,13 @@ const { readCatalog, resolveTarget } = require('./lib/catalog');
 const { planInitialization } = require('./lib/init-plan');
 const { runCheck, renderMarkdown, renderJson, parseColumns } = require('./lib/check');
 const { parseTarget } = require('./lib/check-versions');
-const { parsePassed, collectDraft, renderRecordMarkdown, renderRecordJson } = require('./lib/record');
+const {
+  parsePassed,
+  collectDraft,
+  renderRecordMarkdown,
+  renderRecordJson,
+  renderRecordUrl,
+} = require('./lib/record');
 const { selectPackageManager, runPackageCommand } = require('./lib/package-manager');
 
 const ROOT = path.resolve(__dirname);
@@ -189,14 +195,22 @@ function checkCommand(args) {
 }
 
 function recordCommand(args) {
-  const usage = 'Usage: kit record [directory] [--passed install,lint,typecheck,test,build,run] [--json]';
+  const usage =
+    'Usage: kit record [directory] [--passed install,lint,typecheck,test,build,run] [--setup <text>] [--all] [--url] [--json]';
   const options = { kitRoot: ROOT };
   let json = false;
+  let url = false;
   let passed = new Set();
   const positional = [];
   for (let i = 0; i < args.length; i++) {
     const argument = args[i];
     if (argument === '--json') json = true;
+    else if (argument === '--url') url = true;
+    else if (argument === '--all') options.all = true;
+    else if (argument === '--setup') {
+      if (i + 1 >= args.length) throw new Error(`--setup needs a value. ${usage}`);
+      options.setup = args[++i].trim();
+    } else if (argument.startsWith('--setup=')) options.setup = argument.slice('--setup='.length).trim();
     else if (argument === '--passed') {
       if (i + 1 >= args.length) throw new Error(`--passed needs a value. ${usage}`);
       passed = parsePassed(args[++i]);
@@ -204,9 +218,10 @@ function recordCommand(args) {
     else if (argument.startsWith('-')) throw new Error(`Unknown option: ${argument}`);
     else positional.push(argument);
   }
-  if (positional.length > 1) throw new Error(usage);
+  if (positional.length > 1 || (json && url)) throw new Error(usage);
   const draft = collectDraft(positional[0], passed, options);
-  process.stdout.write(json ? renderRecordJson(draft) : renderRecordMarkdown(draft));
+  if (url) process.stdout.write(renderRecordUrl(draft));
+  else process.stdout.write(json ? renderRecordJson(draft) : renderRecordMarkdown(draft));
 }
 
 const USAGE = `Usage: kit <command>
@@ -217,7 +232,7 @@ Commands:
                                                         Report work in progress, rule gaps, cleanup candidates, documents that contradict the code
                                                         and the version combination, optionally against upgrade targets such as node@26.0.0,
                                                         and whether a file, folder or package could be removed (read-only)
-  record [directory] [--passed install,lint,typecheck,test,build,run] [--json]
+  record [directory] [--passed install,lint,typecheck,test,build,run] [--setup <text>] [--all] [--url] [--json]
                                                         Print a draft record of the version combination to review and submit (never sends or writes anything)`;
 
 function main() {

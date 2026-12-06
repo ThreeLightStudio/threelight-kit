@@ -1244,16 +1244,85 @@ check('kit record --json and the stack name from the records', () => {
   const json = JSON.parse(r.stdout);
   assertEq(
     Object.keys(json),
-    ['stack', 'runtime', 'packages', 'environment', 'verification', 'omittedNotInstalled'],
+    [
+      'stack',
+      'setup',
+      'runtime',
+      'nodeFromRunning',
+      'packages',
+      'environment',
+      'verification',
+      'packagesLeftOut',
+      'omittedNotInstalled',
+    ],
     'keys',
   );
   assertEq(json.stack, ['react-vite', 'other'], 'applicable stacks');
   assertEq(json.runtime, { node: '24.21.0', pnpm: '12.9.1' }, 'runtime');
-  assertEq(json.packages, { react: '19.3.0', vite: '8.3.2', zeta: '1.5.0' }, 'packages');
+  assertEq(json.packages, { react: '19.3.0', vite: '8.3.2' }, 'only packages a record names');
+  assertEq(json.packagesLeftOut, ['zeta'], 'the rest are named');
+  assertEq(json.nodeFromRunning, false, 'node came from the pin');
   assertEq(json.verification.install, 'passed', 'verification');
   assertEq(Object.keys(json.environment), ['os', 'arch'], 'environment');
   const md = runKit(['record', dir], { env }).stdout;
   assertIncludes(md, '### Stack\n\nreact-vite, other\n', 'markdown stack line');
+});
+
+check('kit record: a matched stack narrows the packages; --all lists every one', () => {
+  const dir = recordRepo();
+  const env = { KIT_RECORDS_DIR: recordsDir({ 'a.json': stackFile([record('r1')]) }) };
+  const narrow = runKit(['record', dir], { env }).stdout;
+  assertIncludes(
+    narrow,
+    '### Packages\n\n- react: 19.3.0\n- vite: 8.3.2\n\n(1 package no record',
+    'narrowed',
+  );
+  assertIncludes(narrow, 'left out: zeta. `--all` lists them.)', 'left-out names');
+  const all = runKit(['record', dir, '--all'], { env }).stdout;
+  assertIncludes(all, '- vite: 8.3.2\n- zeta: 1.5.0\n', 'all listed');
+  assertNotIncludes(all, 'no record of this stack names', 'no left-out line');
+});
+
+check(
+  'kit record: --setup fills the line, and an unpinned Node is the running one with a note',
+  () => {
+    const dir = recordRepo();
+    const pinned = runKit(['record', dir, '--setup', 'pnpm create vite 8.4.1']).stdout;
+    assertIncludes(pinned, '### Set up with\n\npnpm create vite 8.4.1\n', 'setup');
+    assertNotIncludes(pinned, 'Node is not pinned', 'no note when pinned');
+    fs.rmSync(path.join(dir, '.node-version'));
+    const unpinned = runKit(['record', dir]).stdout;
+    assertIncludes(unpinned, `- node: ${process.versions.node}\n`, 'running node');
+    assertIncludes(unpinned, '### Notes\n\nNode is not pinned in the project.', 'note');
+  },
+);
+
+check('kit record --url: a filled-in new-Issue address that leaks nothing', () => {
+  const dir = recordRepo();
+  const r = runKit(['record', dir, '--url', '--passed', 'install,test', '--setup', 'by hand']);
+  assertEq(r.status, 0, r.stderr);
+  const lines = r.stdout.trim().split('\n');
+  assertEq(lines.length, 1, 'one line');
+  assert(!lines[0].includes('+'), 'spaces are %20');
+  const url = new URL(lines[0]);
+  assertEq(
+    url.origin + url.pathname,
+    'https://github.com/ThreeLightStudio/threelight-kit/issues/new',
+    'address',
+  );
+  const q = url.searchParams;
+  assertEq(q.get('template'), 'verified-combination.yml', 'template');
+  assertEq(q.get('title'), 'Verified combination: not in the records yet', 'title');
+  assertEq(q.get('setup'), 'by hand', 'setup');
+  assertEq(q.get('runtime'), '- node: 24.21.0\n- pnpm: 12.9.1', 'runtime');
+  assertEq(q.get('packages'), '- react: 19.3.0\n- vite: 8.3.2\n- zeta: 1.5.0', 'packages');
+  assertIncludes(q.get('verification'), '- install: passed\n- lint: not run', 'verification');
+  assertEq(q.get('notes'), null, 'empty fields are left out');
+  const text = decodeURIComponent(url.search);
+  for (const secret of [path.basename(dir), os.tmpdir(), 'acme', 'secret', 'internal', 'ws-lib'])
+    assertNotIncludes(text, secret, `link mentions ${secret}`);
+  const both = runKit(['record', dir, '--url', '--json']);
+  assert(both.status !== 0, '--url with --json is a usage error');
 });
 
 // --- cleanup ----------------------------------------------------------------
