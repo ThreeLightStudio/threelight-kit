@@ -196,7 +196,7 @@ function checkCommand(args) {
 
 function recordCommand(args) {
   const usage =
-    'Usage: kit record [directory] [--passed install,lint,typecheck,test,build,run] [--setup <text>] [--all] [--url] [--json]';
+    'Usage: kit record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--all] [--url] [--json]';
   const options = { kitRoot: ROOT };
   let json = false;
   let url = false;
@@ -207,6 +207,10 @@ function recordCommand(args) {
     if (argument === '--json') json = true;
     else if (argument === '--url') url = true;
     else if (argument === '--all') options.all = true;
+    else if (argument === '--for') {
+      if (i + 1 >= args.length) throw new Error(`--for needs a value. ${usage}`);
+      options.usedFor = args[++i].trim();
+    } else if (argument.startsWith('--for=')) options.usedFor = argument.slice('--for='.length).trim();
     else if (argument === '--setup') {
       if (i + 1 >= args.length) throw new Error(`--setup needs a value. ${usage}`);
       options.setup = args[++i].trim();
@@ -232,7 +236,7 @@ Commands:
                                                         Report work in progress, rule gaps, cleanup candidates, documents that contradict the code
                                                         and the version combination, optionally against upgrade targets such as node@26.0.0,
                                                         and whether a file, folder or package could be removed (read-only)
-  record [directory] [--passed install,lint,typecheck,test,build,run] [--setup <text>] [--all] [--url] [--json]
+  record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--all] [--url] [--json]
                                                         Print a draft record of the version combination to review and submit (never sends or writes anything)`;
 
 function main() {

@@ -31,6 +31,7 @@ When your project matches a stack that already has a record, the draft lists onl
 | Section | Content |
 | --- | --- |
 | Stack | What the project is, in a few words: "React with Vite", "Godot 4 game", "Python CLI with uv" |
+| Used for | Optional. The kind of thing built, in a few words: "web app", "CLI", "library", "browser extension". Not what the project is about |
 | Set up with | What created the project: a generator and its version, a kit command, or "by hand" |
 | Runtime | Language runtime and package manager, with exact versions |
 | Packages | The frameworks and tools that define the setup, with exact installed versions. Not every dependency |
@@ -41,7 +42,7 @@ When your project matches a stack that already has a record, the draft lists onl
 
 ### What stays out
 
-Do not include the project's name, code, file paths, repository address, or the name of any private package. A combination is useful without them, and a public Issue is permanent.
+Do not include the project's name, code, file paths, repository address, or the name of any private package. "Used for" names a kind of program, not the product: "browser extension", not what the extension does. A combination is useful without them, and a public Issue is permanent.
 
 ### Verification conditions
 
@@ -106,7 +107,7 @@ Do not write the report yourself. `kit record` produces it, so the cost is one c
 1. Run `kit record <directory> --passed <conditions> --setup "<what created the project>"` and show the user the output as it is.
 2. After approval, either give the user the address from the same command with `--url`, for them to open and submit, or post that exact text with `gh issue create --title "Verified combination: <stack>" --label verified-combination --body-file <file>`.
 
-List under `--passed` only the conditions that ran and passed in this session.
+List under `--passed` only the conditions that ran and passed in this session. Pass `--for` when the kind of thing built is plain from the project. Do not write a reason for choosing the stack; put one in the notes only if the user stated it, in their words.
 
 ## Report a wrong finding
 

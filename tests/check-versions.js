@@ -1140,6 +1140,7 @@ check(
       headings,
       [
         '### Stack',
+        '### Used for',
         '### Set up with',
         '### Runtime',
         '### Packages',
@@ -1246,6 +1247,7 @@ check('kit record --json and the stack name from the records', () => {
     Object.keys(json),
     [
       'stack',
+      'usedFor',
       'setup',
       'runtime',
       'nodeFromRunning',
@@ -1289,6 +1291,13 @@ check(
     const dir = recordRepo();
     const pinned = runKit(['record', dir, '--setup', 'pnpm create vite 8.4.1']).stdout;
     assertIncludes(pinned, '### Set up with\n\npnpm create vite 8.4.1\n', 'setup');
+    assertIncludes(
+      pinned,
+      '### Used for\n\n(optional: the kind of thing built',
+      'used for is a hint when not given',
+    );
+    const kind = runKit(['record', dir, '--for', 'browser extension']).stdout;
+    assertIncludes(kind, '### Used for\n\nbrowser extension\n', 'used for');
     assertNotIncludes(pinned, 'Node is not pinned', 'no note when pinned');
     fs.rmSync(path.join(dir, '.node-version'));
     const unpinned = runKit(['record', dir]).stdout;
@@ -1297,9 +1306,33 @@ check(
   },
 );
 
+check('a record with usedFor: the report shows it; one that is not text is skipped', () => {
+  const dir = recordRepo();
+  const good = {
+    KIT_RECORDS_DIR: recordsDir({ 'a.json': stackFile([record('r1', { usedFor: 'web app' })]) }),
+  };
+  const md = runKit(['check', dir, '--only', 'versions'], { env: good }).stdout;
+  assertIncludes(md, '1 success, used for web app):', 'shown beside the closest record');
+  const v = matchWith(flatRepo('usedfor'), { 'a.json': stackFile([record('r1', { usedFor: 3 })]) });
+  assert(
+    v.notes.some((n) => n.includes('record file a.json skipped') && n.includes('"usedFor"')),
+    'a usedFor that is not text skips the file with a note',
+  );
+});
+
 check('kit record --url: a filled-in new-Issue address that leaks nothing', () => {
   const dir = recordRepo();
-  const r = runKit(['record', dir, '--url', '--passed', 'install,test', '--setup', 'by hand']);
+  const r = runKit([
+    'record',
+    dir,
+    '--url',
+    '--passed',
+    'install,test',
+    '--setup',
+    'by hand',
+    '--for',
+    'web app',
+  ]);
   assertEq(r.status, 0, r.stderr);
   const lines = r.stdout.trim().split('\n');
   assertEq(lines.length, 1, 'one line');
@@ -1314,6 +1347,7 @@ check('kit record --url: a filled-in new-Issue address that leaks nothing', () =
   assertEq(q.get('template'), 'verified-combination.yml', 'template');
   assertEq(q.get('title'), 'Verified combination: not in the records yet', 'title');
   assertEq(q.get('setup'), 'by hand', 'setup');
+  assertEq(q.get('used-for'), 'web app', 'used for');
   assertEq(q.get('runtime'), '- node: 24.21.0\n- pnpm: 12.9.1', 'runtime');
   assertEq(q.get('packages'), '- react: 19.3.0\n- vite: 8.3.2\n- zeta: 1.5.0', 'packages');
   assertIncludes(q.get('verification'), '- install: passed\n- lint: not run', 'verification');
