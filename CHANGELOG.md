@@ -11,6 +11,7 @@
 - An optional "Used for" on the Issue form and `usedFor` on a record: the kind of thing built. Two records of the same stack can now be told apart, the check report shows it beside the closest record, and choosing prefers a record whose kind matches.
 
 - A second React with Vite record, `react-vite-2026-12-06`: a combination in use (Vite 7, Vitest 3, pnpm 10) in a PWA, verified from a fresh clone.
+- A third React with Vite record, `react-vite-extension-2026-12-06`: a combination in use (Vite 6, TypeScript 6, pnpm 11) in a Chrome extension.
 - `CONTRIBUTING.md` says a report may come from an existing project and from a private one.
 
 ### Changed
