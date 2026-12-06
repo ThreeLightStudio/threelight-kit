@@ -92,6 +92,53 @@
       ],
       "recommendation": null,
       "notes": "A combination in use, one Vite major behind the newest record. A pnpm workspace of two packages: the application and one library. The project asks for Node >=24.14.1 and this ran on 24.14.1. 172 tests ran. The development server was not started for this record."
+    },
+    {
+      "id": "react-vite-extension-2026-12-06",
+      "level": "reported",
+      "date": "2026-12-06",
+      "usedFor": "browser extension (Chrome, Manifest V3)",
+      "runtime": { "node": "24.14.1", "pnpm": "11.21.0" },
+      "packages": {
+        "@types/chrome": "0.0.287",
+        "@types/node": "22.20.7",
+        "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "4.7.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "typescript": "6.0.3",
+        "vite": "6.4.6",
+        "vitest": "3.2.7"
+      },
+      "environment": { "os": "macOS 26.7.3", "arch": "arm64" },
+      "verification": {
+        "install": "passed",
+        "lint": "not run",
+        "typecheck": "passed",
+        "test": "passed",
+        "build": "passed",
+        "run": "not run"
+      },
+      "successes": [
+        {
+          "date": "2026-12-06",
+          "by": "ThreeLight Studio, run by a coding agent on the maintainer's machine",
+          "with": "an existing project, set up by hand: a fresh clone, a clean install from the lockfile, then the type check, tests and build"
+        }
+      ],
+      "measurements": [
+        {
+          "machine": "Apple M4 Pro, 12 cores, 48 GB, macOS 26.7.3",
+          "installTime": "under 1 s",
+          "verifyTime": "5 s",
+          "buildTime": "1 s",
+          "installedSize": "128 MB",
+          "note": "One run each, with the package manager's store already filled. The verify time includes the build."
+        }
+      ],
+      "recommendation": null,
+      "notes": "A combination in use, two Vite majors behind the newest record. Single package, with no extension plugin: the manifest is a static file and Vite builds a side panel, an options page and a background script. The project has no formatter or linter, so lint was not run, and it does not pin Node. 137 tests ran. The built extension was not loaded into a browser for this record."
     }
   ]
 }
