@@ -63,7 +63,7 @@ Prints a draft in the layout of the "Verified combination" Issue form. It holds 
 - `--url` prints one line instead: the address of a new Issue with the form already filled in. Open it, read it, submit it. The command itself sends nothing.
 - `--setup <text>` fills "Set up with", and `--for <kind>` fills "Used for": the kind of thing built, such as web app, CLI or browser extension.
 - When the project matches a stack in the records, only the packages those records name are listed, and the rest are named in one line. `--all` lists every package.
-- When the project does not pin Node, the draft reports the Node that ran the command and says so in the notes.
+- The Node version in the draft is the one that ran the command, because a record holds what ran. When the project asks for another version or a range, or pins none, the notes say so.
 
 ### `kit init` and the configuration modules
 
