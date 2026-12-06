@@ -225,6 +225,145 @@ check('paths: missing path flagged only when the first segment exists at the roo
   );
 });
 
+check('paths: a sentence that says to create the path is not listed, and is counted', () => {
+  const dir = repoWith('creation', {
+    'README.md':
+      [
+        'Create `src/new-file.ts` first.',
+        'It will be `src/later.ts`, planned.',
+        '다음에 `src/korean.ts` 만들 예정.',
+        'The file `src/really-missing.ts` is documented here.',
+        'The `src/address.ts` file holds an address book (newsletter).',
+      ].join('\n') + '\n',
+    'src/real.ts': 'x\n',
+  });
+  const docs = docsOf(dir);
+  assertEq(
+    docs.missingPaths.map((p) => p.path).join(','),
+    'src/really-missing.ts,src/address.ts',
+    'only paths without a cue (address and newsletter are not cues)',
+  );
+  assertEq(docs.skippedCreationPaths, 3, 'counted');
+  assertIncludes(
+    report(dir, ['--only', 'docs']),
+    '3 missing paths were not listed because the sentence says to create them.',
+    'report says so',
+  );
+});
+
+check('paths: an existing path next to a creation cue is not counted as skipped', () => {
+  const dir = repoWith('creation2', {
+    'README.md': 'Add `src/real.ts` here.\n',
+    'src/real.ts': 'x\n',
+  });
+  assertEq(docsOf(dir).skippedCreationPaths, 0, 'nothing skipped');
+});
+
+check('plan documents are treated like point-in-time records', () => {
+  const dir = repoWith('plans', {
+    'src/a.js': 'x\n',
+    'README.md': 'See `src/gone.js`.\n',
+    'TODO.md': 'See `src/gone.js`.\n',
+    'docs/ROADMAP.md': 'See `src/gone.js`.\n',
+    'docs/backlog.md': 'See `src/gone.js`.\n',
+    'docs/plan.md': 'See `src/gone.js`.\n',
+    'docs/auth-plan.md': 'See `src/gone.js`.\n',
+    'docs/db_todo.md': 'See `src/gone.js`.\n',
+    'docs/v2-roadmap.md': 'See `src/gone.js`.\n',
+    'docs/planning.md': 'See `src/gone.js`.\n',
+  });
+  const docs = docsOf(dir);
+  assertEq(
+    docs.missingPaths[0].mentions.map((m) => m.file).join(','),
+    'README.md,docs/planning.md',
+    'only living documents are read (a name that merely contains plan is read)',
+  );
+  assertEq(docs.skippedRecords, 7, 'seven plan documents counted');
+});
+
+check('repeated missing paths and links are listed once with a mention count', () => {
+  const dir = repoWith('group', {
+    'README.md': 'A `src/gone.ts` and [x](docs/none.md).\nAgain `src/gone.ts`.\n',
+    'docs/a.md': 'See `src/gone.ts` and [y](none.md) and `src/once.ts`.\n',
+    'src/real.ts': 'x\n',
+  });
+  const docs = docsOf(dir);
+  assertEq(docs.missingPaths.length, 2, 'distinct targets');
+  const gone = docs.missingPaths.find((p) => p.path === 'src/gone.ts');
+  assertEq(`${gone.doc}:${gone.line}`, 'README.md:1', 'first location');
+  assertEq(
+    gone.mentions.map((m) => `${m.file}:${m.line}`).join(','),
+    'README.md:1,README.md:2,docs/a.md:1',
+    'mentions',
+  );
+  assertEq(docs.brokenLinks.length, 1, 'link grouped by resolved target');
+  assertEq(docs.brokenLinks[0].mentions.length, 2, 'link mentions');
+  assertEq(docs.brokenLinks[0].key, undefined, 'no internal key leaks');
+  const md = report(dir, ['--only', 'docs']);
+  assertIncludes(md, '`README.md:1` → `src/gone.ts` (3 mentions in 2 documents)', 'path line');
+  assertIncludes(md, '`README.md:1` → `docs/none.md` (2 mentions in 2 documents)', 'link line');
+  assertIncludes(md, '`docs/a.md:1` → `src/once.ts`\n', 'single mention has no suffix');
+  assertIncludes(md, '(3 to look at)', 'count is by distinct target');
+});
+
+check('paths: a path relative to a workspace package is not missing', () => {
+  const dir = repoWith('wspath', {
+    'package.json': pkgJson(),
+    'packages/web/package.json': JSON.stringify({ name: 'web' }),
+    'packages/web/src/app.ts': 'x\n',
+    'packages/web/docs/guide.md': 'x\n',
+    'packages/other/package.json': JSON.stringify({ name: 'other' }),
+    'packages/other/src/o.ts': 'x\n',
+    'README.md':
+      [
+        'Edit `packages/web/src/app.ts` and `src/app.ts`.',
+        'See [guide](docs/guide.md) and `packages/other/src/o.ts` next to `src/o.ts`.',
+        'But `packages/web/src/nope.ts` and `packages/zzz/x.ts` are gone.',
+      ].join('\n') + '\n',
+  });
+  const docs = docsOf(dir);
+  assertEq(
+    docs.missingPaths.map((p) => p.path).join(','),
+    'packages/web/src/nope.ts,packages/zzz/x.ts',
+    'only really missing paths',
+  );
+  assertEq(docs.brokenLinks.length, 0, 'link found under a package');
+});
+
+check('paths: a path no workspace package has is still missing', () => {
+  const dir = repoWith('wspath2', {
+    'package.json': pkgJson(),
+    'packages/web/package.json': JSON.stringify({ name: 'web' }),
+    'packages/web/src/app.ts': 'x\n',
+    'src/keep.ts': 'x\n',
+    'README.md': 'Edit `src/nowhere.ts` in `packages/web/src/app.ts`.\n',
+  });
+  assertEq(docsOf(dir).missingPaths.length, 1, 'still listed');
+});
+
+check(
+  'env vars: a variable the document assigns and expands is its own, an assigned-only one is not',
+  () => {
+    const dir = repoWith('env-own', {
+      'README.md':
+        [
+          '```sh',
+          'export OWN_VAR=1',
+          'echo "$OWN_VAR" ${BRACED_VAR}',
+          'BRACED_VAR=2',
+          '```',
+          'Set `export ONLY_ASSIGNED=1` before running.',
+          'Or `inline`: `LOCAL_VAR=3` then `echo $LOCAL_VAR`.',
+        ].join('\n') + '\n',
+      'docs/other.md': 'Use `$OWN_VAR` here.\n',
+    });
+    const names = docsOf(dir)
+      .unknownEnvVars.map((e) => `${e.doc}:${e.name}`)
+      .sort();
+    assertEq(names.join(','), 'README.md:ONLY_ASSIGNED,docs/other.md:OWN_VAR', 'reported');
+  },
+);
+
 console.log('\nC. Commands');
 
 check('commands: unknown script flagged, known and built-in ones are not', () => {
@@ -316,11 +455,21 @@ check('env vars: documented and read, doc only, code only', () => {
 
 check('env vars: a doc-only name is reported once at its first line', () => {
   const dir = repoWith('env-once', {
-    'README.md': 'x\n`GHOST_VAR=1` and `$GHOST_VAR`\n`export GHOST_VAR=2`\n',
+    'README.md': 'x\n`GHOST_VAR=1` and `env.GHOST_VAR`\n`export GHOST_VAR=2`\n',
   });
   const list = docsOf(dir).unknownEnvVars;
   assertEq(list.length, 1, 'once');
   assertEq(list[0].line, 2, 'first line');
+});
+
+check('env vars: a name set from a command output is the document own variable', () => {
+  const dir = repoWith('env-computed', {
+    'README.md':
+      '```sh\nREQ_BODY=$(jq -Rs . < input.txt)\ncurl -d @- http://localhost\nexport REAL_TOKEN=$(pass show token)\n```\n',
+  });
+  const names = docsOf(dir).unknownEnvVars.map((e) => e.name);
+  assert(!names.includes('REQ_BODY'), 'computed shell variable is skipped');
+  assert(names.includes('REAL_TOKEN'), 'an exported one is still reported');
 });
 
 check('env vars: an upper-case word that is not used as a variable is not flagged', () => {
@@ -523,7 +672,7 @@ check('--only docs: section, summary column and JSON shape', () => {
   const docs = json.repositories.find((r) => r.name === 'broken').docs;
   assertEq(
     Object.keys(docs).join(','),
-    'brokenLinks,missingPaths,missingCommands,unknownEnvVars,undocumentedEnvVars,versionMismatches,staleDocuments,notes,skippedRecords',
+    'brokenLinks,missingPaths,missingCommands,unknownEnvVars,undocumentedEnvVars,versionMismatches,staleDocuments,notes,skippedRecords,skippedCreationPaths',
     'keys',
   );
   assertEq(docs.brokenLinks[0].target, 'nope.md', 'entry');

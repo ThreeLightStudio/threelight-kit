@@ -26,10 +26,16 @@ The command only reads. It lists seven kinds of finding.
 
 Some documents are left out on purpose.
 
-- **Point-in-time records** describe the state on the day they were written: changelogs, decision records, archives, and files in an issue, log, draft, snapshot, research, plan or report folder, or with a date in the name. The report says how many were not read.
+- **Point-in-time records** describe the state on the day they were written: changelogs, decision records, archives, and files in an issue, log, draft, snapshot, research, plan or report folder, or with a date in the name, and files named as a to-do list, roadmap, backlog or plan. The report says how many were not read.
 - **Template and example documents**, under a `templates`, `examples` or `fixtures` folder, describe another project.
 
-An upper-case name counts as an environment variable only where a document uses it as one: assigned, exported, expanded with `$`, or read from the environment.
+An upper-case name counts as an environment variable only where a document uses it as one: assigned, exported, expanded with `$`, or read from the environment. A name the document sets and then expands itself, or sets from a command's output without `export`, is the document's own shell variable and is not reported.
+
+Missing paths are filtered and grouped before they are listed.
+
+- A path that is missing at the repository root is also looked for under each workspace package, so `tests/a.test.ts` written next to `packages/core/src/a.ts` is found.
+- A missing path is not listed when its sentence tells the reader to create it ("add a `docs/CNAME` file"). The report says how many were left out for this reason. This can hide a real mistake, so when that number is not small, read those sentences.
+- The same missing target is listed once, with the number of mentions and documents.
 
 Without a local clone, check links and commands by hand in the documents a newcomer reads first: the README, `AGENTS.md`, and setup guides.
 

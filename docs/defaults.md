@@ -15,7 +15,7 @@ A repository's own `AGENTS.md` wins over this file. When the user decides to dif
 | Formatter and linter | Oxfmt and Oxlint, with the settings in [`modules/quality/files`](../modules/quality/files) |
 | Verify command | `pnpm verify` runs format check, lint, typecheck and tests |
 | CI | On push and pull request: `pnpm install --frozen-lockfile`, then `pnpm verify` |
-| Branch names | `feat/`, `fix/`, `docs/`, `chore/` or `refactor/`, then a short lowercase slug with hyphens, for example `fix/login-redirect` |
+| Branch names | `feat/`, `fix/`, `docs/`, `chore/` or `refactor/`, then a short lowercase slug with hyphens, for example `fix/login-redirect`. A branch a tool names under its own prefix, such as `codex/` or `dependabot/`, is left as the tool named it |
 | Commit messages | [Conventional Commits](https://www.conventionalcommits.org/), in English |
 | Merged branches | Deleted after merge. Turn on "Automatically delete head branches" |
 | Version | [Semantic Versioning](https://semver.org/). A new project starts at `0.1.0`. The version lives only in the manifest |

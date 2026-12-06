@@ -393,7 +393,7 @@ check('commit-messages counts nonconforming subjects, ignores merges, n/a withou
   commit(dir, 'chore: fine');
   const rule = rulesOf(dir)['commit-messages'];
   assertEq(rule.state, 'different', 'state');
-  assertIncludes(rule.detail, '3 of 6:', 'count');
+  assertIncludes(rule.detail, '3 of 5:', 'count (the first commit is not judged)');
   assertIncludes(rule.detail, '"Update stuff"', 'example');
   const good = makeRepo(path.join(tempDir('cm2'), 'repo'));
   commit(good, 'docs: a');
@@ -402,6 +402,39 @@ check('commit-messages counts nonconforming subjects, ignores merges, n/a withou
   fs.mkdirSync(empty);
   git(empty, 'init', '-q');
   expectState(rulesOf(empty), 'commit-messages', 'n/a');
+});
+
+check('branch-names does not judge branches made by a tool', () => {
+  const dir = makeRepo(path.join(tempDir('bn-tool'), 'repo'));
+  for (const b of ['codex/Fix_Thing', 'claude/anything', 'dependabot/npm_and_yarn/x', 'feat/ok'])
+    git(dir, 'branch', b);
+  const rule = rulesOf(dir)['branch-names'];
+  assertEq(rule.state, 'ok', 'state');
+  assertEq(
+    rule.detail,
+    '1 checked; 3 made by a tool (claude/, codex/, dependabot/) not judged',
+    'detail',
+  );
+  git(dir, 'branch', 'my-feature');
+  const mixed = rulesOf(dir)['branch-names'];
+  assertEq(mixed.state, 'different', 'a hand-made name is still judged');
+  assertIncludes(mixed.detail, '1 of 2: my-feature', 'only the hand-made one');
+  assertIncludes(mixed.detail, '3 made by a tool', 'tools noted');
+  const only = makeRepo(path.join(tempDir('bn-tool2'), 'repo'));
+  git(only, 'branch', 'renovate/lock');
+  expectState(rulesOf(only), 'branch-names', 'ok', '1 made by a tool (renovate/) not judged');
+});
+
+check('commit-messages does not judge the first commit, but still the others', () => {
+  const first = makeRepo(path.join(tempDir('cm-root'), 'repo'), undefined, 'Initial commit');
+  expectState(rulesOf(first), 'commit-messages', 'ok');
+  commit(first, 'feat: second');
+  expectState(rulesOf(first), 'commit-messages', 'ok', '1 checked');
+  commit(first, 'Add stuff');
+  const rule = rulesOf(first)['commit-messages'];
+  assertEq(rule.state, 'different', 'a later bad commit is reported');
+  assertIncludes(rule.detail, '1 of 2:', 'count');
+  assertNotIncludes(rule.detail, 'Initial commit', 'the first commit is not listed');
 });
 
 check('a malformed package.json becomes a note, not a crash', () => {
@@ -535,6 +568,65 @@ check('unused dependencies: bin name falls back to the package name without node
   });
   const names = cleanupOf(dir).unusedDependencies.map((d) => d.name);
   assertEq(names.join(','), '@scope/tool', 'oxfmt referenced via script');
+});
+
+check('unused dependencies: a test environment named in a comment or config is referenced', () => {
+  const dir = makeRepo(path.join(tempDir('envs'), 'repo'), {
+    'package.json': JSON.stringify({
+      name: 'x',
+      devDependencies: {
+        jsdom: '1',
+        'happy-dom': '1',
+        '@edge-runtime/vm': '1',
+        'unmentioned-env': '1',
+      },
+    }),
+    'tests/a.setup': '// @vitest-environment jsdom\n',
+    'config/env.cfg': "test: { environment: 'happy-dom' }\n",
+    'tests/edge.test.sh': '// @jest-environment edge-runtime\n',
+  });
+  assertEq(
+    cleanupOf(dir)
+      .unusedDependencies.map((d) => d.name)
+      .join(','),
+    'unmentioned-env',
+    'only the unmentioned one',
+  );
+});
+
+check('unused dependencies: a test environment nobody names is still unused', () => {
+  const dir = makeRepo(path.join(tempDir('envs2'), 'repo'), {
+    'package.json': JSON.stringify({
+      name: 'x',
+      devDependencies: { jsdom: '1', 'happy-dom': '1', '@edge-runtime/vm': '1' },
+    }),
+    'tests/a.ts': "// @vitest-environment node\nenvironment: 'node'\n",
+  });
+  assertEq(
+    cleanupOf(dir)
+      .unusedDependencies.map((d) => d.name)
+      .sort()
+      .join(','),
+    '@edge-runtime/vm,happy-dom,jsdom',
+    'all unused',
+  );
+});
+
+check('unused dependencies: a test environment is looked for per manifest scope', () => {
+  const dir = makeRepo(path.join(tempDir('envs3'), 'repo'), {
+    'package.json': JSON.stringify({ name: 'root' }),
+    'packages/a/package.json': JSON.stringify({ name: 'a', devDependencies: { jsdom: '1' } }),
+    'packages/a/x.cfg': "environment: 'jsdom'\n",
+    'packages/b/package.json': JSON.stringify({ name: 'b', devDependencies: { jsdom: '1' } }),
+    'packages/b/x.cfg': 'nothing\n',
+  });
+  assertEq(
+    cleanupOf(dir)
+      .unusedDependencies.map((d) => `${d.manifest}:${d.name}`)
+      .join(','),
+    'packages/b/package.json:jsdom',
+    'only package b',
+  );
 });
 
 check('workspace packages are checked against the files under their own directory', () => {

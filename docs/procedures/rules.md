@@ -35,7 +35,7 @@ Read the repository's `AGENTS.md`. Anything it records as a deliberate exception
 ## 3. Judge what the command cannot
 
 - **Pull request template**: the command only sees that a template exists. Check that it has the three sections.
-- **Commit messages and branch names**: old history does not change. Report the count, and treat it as a rule for new work, not a task.
+- **Commit messages and branch names**: old history does not change. Report the count, and treat it as a rule for new work, not a task. The first commit of a repository is not judged. Branches named by a tool under its own prefix (`codex/`, `claude/`, `cursor/`, `copilot/`, `devin/`, `dependabot/`, `renovate/`) are not judged either; the report says how many.
 - **`n/a`**: decide whether the rule should apply. A repository with no `package.json` may still need a license and a pull request template.
 - **Protection of `main`**: without `--remote` the command says nothing about it. Either run with `--remote` or say it was not checked.
 
