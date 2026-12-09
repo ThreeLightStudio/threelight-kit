@@ -1,0 +1,222 @@
+# Design canvas in the repository
+
+- Status: **draft for discussion**, written on 2026-12-10. Nothing here is confirmed or built.
+- This document is design background, like [`redesign.md`](redesign.md). An agent doing a task does not read it yet, and [`START.md`](START.md) does not point to it.
+
+## 1. Why
+
+The owner settles how a screen looks on a design canvas before any code is written: values, then components, then screens, with undecided drafts on a separate page. The canvas is a decision ledger. It says what is confirmed, what is still a draft, who decided, and which code it matches.
+
+Today that canvas lives in a hosted design tool. The owner only views it; an agent makes almost every edit. In that use the hosted tool costs more than it gives.
+
+| Symptom, seen while tidying three canvases on 2026-12-09 | Cause |
+| --- | --- |
+| A working copy went stale after every upload | Editing is download, change, upload |
+| Decision records cited board names the canvas no longer had | The canvas and the repository change separately |
+| The note saying which commit a canvas matches was missing or old | The match is written by hand |
+| The method works only where that tool's connector is installed | The format and the viewer belong to the tool |
+
+Keeping the canvas as files in the product's repository removes the first three and makes the fourth a question of one small viewer.
+
+## 2. Scope
+
+In:
+
+- A file layout and a structure file for a canvas kept in a repository.
+- A rule for what a board file is.
+- A read-only viewer that opens on the owner's computer.
+- A read-only check.
+- How the canvas ties to commits and decision records.
+- How to move an existing hosted canvas over.
+
+Out, decided on 2026-12-10 (the owner views only, on one computer):
+
+- Editing in the viewer. Boards and notes are changed by editing files.
+- Hosting, sign-in, sharing by link, comments.
+- Narrow or touch layouts for the viewer itself. (Boards that draw a narrow screen are content and stay.)
+- Importing from other design tools.
+
+## 3. What was actually used
+
+Counted from the files of three existing canvases: 211 boards and 139 notes in all (56, 39 and 116 boards). How the owner pans, zooms or reads is not in the files and was not measured.
+
+| Feature | Use |
+| --- | --- |
+| Pages | 4 to 6 per canvas. The page a board is on is its state: confirmed or draft |
+| Boards | Position, size, title, page |
+| Board that fills its frame height | 73 boards |
+| Board that can be clicked inside the canvas | 5 boards |
+| Notes | Position, width, text, page |
+| Heading notes (row titles) | 59 |
+| Note color | Orange 55, blue 10, yellow 1, none 73 |
+| Page shown on opening | Set on two canvases |
+| Links from one board to another | Some boards |
+| One board drawn inside another (shared parts such as a header) | Two canvases |
+| Shared style sheets | 2 files |
+| Web fonts fetched from a font service | Most boards |
+| Version history | Only as a way back |
+
+Present in the format and empty on all three: attachments, design-system links.
+
+## 4. Layout
+
+One folder at the root of the product's repository.
+
+```text
+design/
+  canvas.json      structure: pages, boards, notes
+  index.html       the viewer, one self-contained file
+  boards/          one HTML file per board
+  shared/          style sheets used by more than one board
+  assets/          fonts and images
+```
+
+Proposed: the viewer is copied into the repository as one file with a version marker, and the kit holds the original. The canvas then opens with any static file server and does not need the kit installed. (Open, section 12.)
+
+## 5. Structure file
+
+`canvas.json` keeps the field names the existing canvases already use, so an existing file moves over almost unchanged and the existing check script keeps working. The meanings below are this document's; they are not taken from the hosted tool's own specification, which was not read.
+
+```json
+{
+  "format": 1,
+  "title": "Product design",
+  "launch": { "page": "screens" },
+  "pages": [{ "id": "screens", "name": "Screens" }],
+  "boards": {
+    "Report-Share.html": {
+      "page": "screens",
+      "x": 0,
+      "y": 240,
+      "w": 1180,
+      "h": 900,
+      "title": "Report · confirming before sharing",
+      "expand": "fill",
+      "is_interactive": false
+    }
+  },
+  "order": ["Report-Share.html"],
+  "notes": {
+    "basis": { "page": "screens", "x": 0, "y": 0, "w": 520, "text": "…", "fill": "blue", "kind": "title1" }
+  }
+}
+```
+
+- `format` is new. The viewer and the check refuse a number they do not know.
+- A board's key is its file name under `boards/`. Every key has a file and every file has a key.
+- `x`, `y`, `w`, `h` are in canvas units, one unit to one CSS pixel at 100% zoom. Frames on one page do not overlap.
+- `expand: "fill"`: the board's content is stretched to the frame height. Without it the board is shown at its natural height inside the frame.
+- `is_interactive: true`: clicks go into the board. On every other board a drag pans the canvas.
+- `order` is the drawing and reading order of boards.
+- A note has `text`, a position and a width; its height follows the text. `fill` is `blue`, `orange` or `yellow`, or absent. `kind: "title1"` marks a heading.
+- Dropped from the existing files: attachments, design-system links, creation stamps, a separate note order.
+
+## 6. Board files
+
+A board is an ordinary, complete HTML document.
+
+- It opens by itself in a browser, straight from disk, and looks the same as in the viewer.
+- It needs no script to draw. Scripts are allowed only in boards marked `is_interactive`.
+- It loads nothing from the network. Fonts and images come from `assets/`, shared styles from `shared/`, both by relative path. (This is stricter than today, when most boards fetch web fonts. Open, section 12.)
+- It links to another board by relative file name.
+- It is drawn for the width in `w`.
+
+The existing boards do not meet this: every one of 262 board files read depends on the hosted tool's runtime script and its wrapper elements. That code is not copied. Section 10 covers moving them.
+
+## 7. Shared parts
+
+Two canvases draw one board inside another, for a header or a footer, with attributes that choose a variant. Options:
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. Copy the part's markup into each board between marker comments; the check fails when a copy differs from its source, and a script refreshes the copies | Boards stay plain and open alone. No runtime | Duplicated markup. Variants must be expressible as marked blocks |
+| B. A small script in each board fetches and inserts the part | One source | Boards no longer draw without script, and do not open from disk |
+| C. A build step writes the boards from sources | One source, plain output | Two sets of files, and a step to forget |
+
+Proposed: A, provisionally. An agent makes the edits, so duplication costs little, and the check is what keeps copies honest. This is decided only when the first canvas that uses shared parts is moved; the pilot canvas has none.
+
+## 8. Viewer
+
+One HTML file, no dependencies, read-only.
+
+- Reads `canvas.json` from its own folder and draws each board of the current page as a frame at its position and size, with the title above it.
+- Draws notes in place: color, heading size for `title1`, line breaks kept.
+- Switches pages. Opens on `launch.page`.
+- Pans by dragging or scrolling and zooms toward the pointer. Fits the page on opening.
+- Loads a board only when its frame comes near the view. The largest page seen holds dozens of boards.
+- Opens a board alone in a new tab from its title.
+- Follows a link between boards by moving to the target board, on whichever page it is.
+- Keeps the page and the board in the address (`#page=screens&board=Report-Share`), so a decision record or a chat message can point at one board.
+- Shows a plain message when `canvas.json` cannot be read or its `format` is unknown.
+
+Opening: a browser does not let a page opened from disk read a neighboring JSON file, so the canvas is served by a local static server bound to this computer. Each repository documents one command for it. Which command is open (section 12).
+
+## 9. Check
+
+Read-only, like `kit check`. It reports and changes nothing.
+
+From the existing script:
+
+- A draft-named board outside the draft page, and a confirmed group left on the draft page.
+- A note without a date. A missing basis note.
+- A narrow-screen board placed away from its wide counterpart.
+- Old values or words given on the command line that are still present.
+
+Added for files in a repository:
+
+- `canvas.json` does not match section 5, or `format` is unknown.
+- A board key without a file, or a file without a key.
+- Overlapping frames on one page.
+- A link to a board that does not exist.
+- A copied shared part that differs from its source (option A).
+- A network address in a board.
+- Leftovers of the hosted tool's runtime in a board.
+- A board name cited in the repository's documents that does not exist. This is the mismatch that had to be fixed by hand on 2026-12-09.
+
+## 10. Ties to the repository
+
+- **History is Git.** A removed draft is found by commit. There is no separate version list.
+- **A change to a screen and its canvas go in one pull request.** Then renaming a board and fixing the decision records that cite it is one change.
+- **The basis note stays, and gets smaller.** Being in the same commit does not make the canvas match the code. The note lists only the differences: what the canvas is ahead on (confirmed, not built) and what it is behind on. When there is none it says so, with the date it was compared.
+- **A decision record cites a board by path**, which the check can follow.
+- **Merged and deployed stay separate words**, as now.
+
+Visibility is a real consequence. A canvas in a public repository publishes its drafts, its undecided options and its notes. Of the three existing canvases, one belongs to a public repository. (Open, section 12.)
+
+## 11. Moving an existing canvas
+
+Per canvas:
+
+1. Download the structure file and every board.
+2. Rewrite each board as a plain document: unwrap the tool's elements, move head content into the head, drop the runtime script, and fix links to the new file names.
+3. Download the assets the boards point at into `assets/` and repoint them. Check each font's license before committing it. Whether every hosted asset can be downloaded with the tools at hand is not yet known.
+4. Replace boards drawn inside other boards as section 7 decides.
+5. Compare each moved board with the hosted one by screenshot at the board's width.
+6. Run the check until it is clean.
+
+What the runtime script does beyond wrapping is not known; the script was not read. The pilot is where that is found out.
+
+Pilot: the smallest canvas, 56 boards, which draws no board inside another. It passes when all 56 boards open in the viewer and alone, the check is clean, the screenshots of step 5 show no difference the owner cares about, and one real change has gone through the whole loop in the repository: draft, confirmation, move to the confirmed page, code.
+
+The hosted canvases stay as they are until all three have moved. Closing them is a separate decision.
+
+## 12. Open
+
+Each needs the owner's decision. Proposals are marked.
+
+1. **Public repositories.** Keep the canvas in the public repository as it is (proposed for the pilot only if the owner is comfortable with drafts being public), keep only confirmed pages there, or keep the whole canvas elsewhere. This decides whether the pilot can be the public one.
+2. **Where the viewer lives.** One file copied into each repository (proposed), or a command of the kit that serves any canvas folder. The first works anywhere; the second has one copy to update.
+3. **The command that serves it.** A package script per repository (proposed), or a `kit` subcommand. The kit's CLI must keep having no runtime dependencies either way.
+4. **No network in boards.** Proposed. It needs every font to be committed, which depends on licenses.
+5. **Shared parts.** Option A is proposed; decided at the first canvas that needs it.
+6. **File name ending.** Plain `.html` (proposed). Existing boards and at least one decision record use a longer, tool-specific ending.
+7. **Where the rules live.** The working rules are now a personal skill tied to the hosted tool. Proposed: the rules that anyone could follow become a procedure document here, the owner's own choices (page names, note voice, naming) go to the defaults side, and the installed skill shrinks to a pointer, as the kit's distribution principles ask.
+8. **Whether this belongs in the kit at all, or in its own repository.** Proposed: in the kit, as an optional procedure, once the pilot has passed. Until then this document is the only trace.
+
+## 13. Order
+
+1. This document, discussed and corrected.
+2. The viewer and the extended check, tried on the pilot canvas.
+3. The pilot canvas moved, and one real change taken through it.
+4. Shared parts decided, and the other two canvases moved.
+5. The rules rewritten for files, and the skill reduced to a pointer.
