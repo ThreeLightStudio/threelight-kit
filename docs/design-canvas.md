@@ -226,6 +226,7 @@ Decided by the owner on 2026-12-10:
 - **Public repositories.** The whole canvas is tracked in the product's repository, drafts included, under the conditions in section 10. The pilot is the canvas of the public repository.
 - **Where the tooling lives.** In this kit, as a `design` module: the viewer original, the empty canvas, the check and the procedure. Not in the UI library, which is product code. If the viewer grows into an editor it is split out then.
 - **Where the viewer lives.** One file copied into each repository from the module (section 4).
+- **Memos inside a board.** Kept as section 6 describes: a rail on the left, each memo at the height of its spot, a numbered pin on the screen's edge. The viewer hides and shows the rails and counts the memos. Confirmed on the hosted canvas draft. How a memo is placed is still open.
 - **Until the tooling works,** the design of the viewer itself is kept on a hosted canvas, the same way the product canvases are today. It moves into this repository with the others.
 
 Open. Each needs the owner's decision; proposals are marked.
