@@ -130,8 +130,8 @@ A board may carry memos about single spots on the screen it draws. One canvas al
 
 - A rail down the left side of the board holds the memos. The screen is drawn to its right at its real width, so the board is wider than the screen by the rail.
 - Each memo sits at the height of the spot it is about, and a numbered pin marks that spot on the screen's edge.
-- The rail is annotation, not design. It is marked so that the viewer can hide it and the check can tell it from the screen.
-  The marking is by attribute: the rail element carries `data-canvas-rail`, each memo `data-canvas-memo`, and each numbered pin on the screen `data-canvas-pin`. To hide memos the viewer sets `data-canvas-memos="hidden"` on the board's `<html>` element and injects a style that hides the rail and the pins; the memo count is the number of `data-canvas-memo` elements.
+- The rail is annotation, not design. It is marked so that the viewer can count the memos and the check can tell the rail from the screen.
+  The marking is by attribute: the rail element carries `data-canvas-rail`, each memo `data-canvas-memo`, and each numbered pin on the screen `data-canvas-pin`. The memo count is the number of `data-canvas-memo` elements. The viewer always shows the rail: a control that hid it was built and removed on 2026-12-10, because every board changed shape when it was pressed.
 - A sticky note on the canvas speaks about a group of boards; a memo in the rail speaks about one spot.
 
 The existing boards place a memo with CSS anchor positioning and fall back to a plain numbered list where a browser lacks it. Whether to keep that or fix positions when the board is written is open (section 12).
@@ -161,7 +161,7 @@ One HTML file, no dependencies, read-only.
 - A drag with the primary button does not pan. It is left to the browser so text can be selected, and so a three-finger drag, which the system sends as a primary-button drag, does nothing to the canvas.
 - Loads a board only when its frame comes near the view. The largest page seen holds dozens of boards.
 - Opens a board alone in a new tab from its title.
-- Hides and shows the memo rails of all boards with one control, and says under a board's title how many memos it has.
+- Says under a board's title how many memos it has. Memo rails are always shown.
 - Follows a link between boards by moving to the target board, on whichever page it is.
 - Keeps the page and the board in the address (`#page=screens&board=Report-Share`), so a decision record or a chat message can point at one board.
 - Shows a plain message when `canvas.json` cannot be read or its `format` is unknown.
@@ -228,7 +228,7 @@ Decided by the owner on 2026-12-10:
 - **Public repositories.** The whole canvas is tracked in the product's repository, drafts included, under the conditions in section 10. The pilot is the canvas of the public repository.
 - **Where the tooling lives.** In this kit, as a `design` module: the viewer original, the empty canvas, the check and the procedure. Not in the UI library, which is product code. If the viewer grows into an editor it is split out then.
 - **Where the viewer lives.** One file copied into each repository from the module (section 4).
-- **Memos inside a board.** Kept as section 6 describes: a rail on the left, each memo at the height of its spot, a numbered pin on the screen's edge. The viewer hides and shows the rails and counts the memos. Confirmed on the hosted canvas draft. How a memo is placed is still open.
+- **Memos inside a board.** Kept as section 6 describes: a rail on the left, each memo at the height of its spot, a numbered pin on the screen's edge. The viewer counts the memos and always shows the rails; the control that hid them was removed after the owner tried it. Confirmed on the hosted canvas draft. How a memo is placed is still open.
 - **Applying the module again.** `kit init design` copies the empty `canvas.json` only when the repository has none, and never overwrites one that exists. The viewer file is replaced each time. A module names such files in the `keep` list of its `module.json`.
 - **Until the tooling works,** the design of the viewer itself is kept on a hosted canvas, the same way the product canvases are today. It moves into this repository with the others.
 

@@ -310,7 +310,6 @@
       <nav id="tabs" aria-label="Pages"></nav>
       <div id="spacer"></div>
       <span id="path"></span>
-      <button type="button" id="memos">Hide memos</button>
       <div id="zoom-group">
         <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
         <span id="zoom-level">100%</span>
@@ -335,8 +334,6 @@
         var STEP = 1.25;
         var MARGIN = 48;
         var WIDE_AT = 320;
-        var MEMO_STYLE_ID = 'canvas-viewer-memo-style';
-        var MEMO_CSS = '[data-canvas-rail],[data-canvas-pin]{display:none !important}';
 
         var $ = function (id) {
           return document.getElementById(id);
@@ -353,7 +350,6 @@
         var z = 1;
         var tx = 0;
         var ty = 0;
-        var memosHidden = false;
         var items = []; // board records of the current page
         var scheduled = false;
 
@@ -540,23 +536,6 @@
           });
         }
 
-        function applyMemoState(doc) {
-          var root = doc.documentElement;
-          var style = doc.getElementById(MEMO_STYLE_ID);
-          if (memosHidden) {
-            root.setAttribute('data-canvas-memos', 'hidden');
-            if (!style) {
-              style = doc.createElement('style');
-              style.id = MEMO_STYLE_ID;
-              style.textContent = MEMO_CSS;
-              (doc.head || root).appendChild(style);
-            }
-          } else {
-            root.removeAttribute('data-canvas-memos');
-            if (style) style.remove();
-          }
-        }
-
         function targetKey(href, from) {
           var url;
           try {
@@ -586,7 +565,6 @@
           item.doc = doc;
           item.memos = doc.querySelectorAll('[data-canvas-memo]').length;
           updateMeta(item);
-          applyMemoState(doc);
           if (item.entry.is_interactive) {
             doc.addEventListener('click', function (event) {
               var a = event.target && event.target.closest ? event.target.closest('a[href]') : null;
@@ -798,13 +776,6 @@
           zoomAt(view.clientWidth / 2, view.clientHeight / 2, 1 / STEP);
         });
         $('fit').addEventListener('click', fit);
-        $('memos').addEventListener('click', function () {
-          memosHidden = !memosHidden;
-          $('memos').textContent = memosHidden ? 'Show memos' : 'Hide memos';
-          items.forEach(function (item) {
-            if (item.doc) applyMemoState(item.doc);
-          });
-        });
         window.addEventListener('resize', apply);
         window.addEventListener('hashchange', route);
 
