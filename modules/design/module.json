@@ -1,1 +1,1 @@
-{ "requires": [] }
+{ "requires": [], "keep": ["design/canvas.json"] }

@@ -326,6 +326,41 @@ check('init agents: docs-only module, no snippet fields merged', () => {
   }
 });
 
+check('init design twice: replaces the viewer, keeps the canvas the project owns', () => {
+  const dir = makeTempProject('design');
+  let stubDir = null;
+  try {
+    const env = stubbedEnv(path.join(dir, 'pnpm-log.txt'));
+    stubDir = env.KIT_SMOKE_STUB_DIR;
+
+    const first = runKit(['init', 'design'], { cwd: dir, env });
+    assertEq(first.status, 0, `exit status (stderr: ${first.stderr.slice(0, 200)})`);
+    assertIncludes(first.stdout, 'copied: design/canvas.json', 'first run seeds the canvas');
+    const canvasPath = path.join(dir, 'design', 'canvas.json');
+    const viewerPath = path.join(dir, 'design', 'index.html');
+    assertFileExists(canvasPath, 'empty canvas copied');
+    assertFileExists(viewerPath, 'viewer copied');
+
+    const owned = '{"format":1,"title":"Owned by the project"}\n';
+    fs.writeFileSync(canvasPath, owned);
+    fs.writeFileSync(viewerPath, 'stale viewer');
+
+    const plan = runKit(['init', 'design', '--dry-run'], { cwd: dir });
+    assertEq(plan.status, 0, 'dry run exit status');
+    assert(!plan.stdout.includes('design/canvas.json'), 'dry run leaves the kept canvas out');
+    assertIncludes(plan.stdout, 'design/index.html', 'dry run lists the viewer');
+
+    const second = runKit(['init', 'design'], { cwd: dir, env });
+    assertEq(second.status, 0, `exit status (stderr: ${second.stderr.slice(0, 200)})`);
+    assertIncludes(second.stdout, 'kept: design/canvas.json', 'second run reports the kept canvas');
+    assertEq(fs.readFileSync(canvasPath, 'utf8'), owned, 'canvas untouched');
+    assert(fs.readFileSync(viewerPath, 'utf8') !== 'stale viewer', 'viewer replaced');
+  } finally {
+    cleanupDir(dir);
+    cleanupDir(stubDir);
+  }
+});
+
 check('init typescript --dry-run changes nothing and prints the plan', () => {
   const dir = makeTempProject('dry');
   try {

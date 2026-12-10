@@ -228,6 +228,7 @@ Decided by the owner on 2026-12-10:
 - **Where the tooling lives.** In this kit, as a `design` module: the viewer original, the empty canvas, the check and the procedure. Not in the UI library, which is product code. If the viewer grows into an editor it is split out then.
 - **Where the viewer lives.** One file copied into each repository from the module (section 4).
 - **Memos inside a board.** Kept as section 6 describes: a rail on the left, each memo at the height of its spot, a numbered pin on the screen's edge. The viewer hides and shows the rails and counts the memos. Confirmed on the hosted canvas draft. How a memo is placed is still open.
+- **Applying the module again.** `kit init design` copies the empty `canvas.json` only when the repository has none, and never overwrites one that exists. The viewer file is replaced each time. A module names such files in the `keep` list of its `module.json`.
 - **Until the tooling works,** the design of the viewer itself is kept on a hosted canvas, the same way the product canvases are today. It moves into this repository with the others.
 
 Open. Each needs the owner's decision; proposals are marked.
@@ -238,8 +239,7 @@ Open. Each needs the owner's decision; proposals are marked.
 4. **File name ending.** Plain `.html` (proposed). Existing boards and at least one decision record use a longer, tool-specific ending.
 5. **How a memo is placed beside its spot.** CSS anchor positioning with a list fallback, as the existing boards do (proposed), or positions written into the board.
 6. **Where the rules live.** The working rules are now a personal skill tied to the hosted tool. Proposed: the rules that anyone could follow become a procedure document here, the owner's own choices (page names, note voice, naming) go to the defaults side, and the installed skill shrinks to a pointer, as the kit's distribution principles ask.
-7. **Applying the module to a repository that already has a canvas.** `kit init` overwrites every file it copies, so running it again would replace the product's `canvas.json` with the empty one. Proposed: `kit init` does not overwrite a `canvas.json` that exists. Until that is settled, update a viewer by copying `index.html` alone.
-8. **Formatters in the product repository.** A formatter that rewrites `design/index.html` breaks the rule that the copy is never edited. Proposed: the product's formatter ignores `design/index.html`; whether boards are formatted is the product's choice.
+7. **Formatters in the product repository.** A formatter that rewrites `design/index.html` breaks the rule that the copy is never edited. Proposed: the product's formatter ignores `design/index.html`; whether boards are formatted is the product's choice.
 
 ## 13. Order
 

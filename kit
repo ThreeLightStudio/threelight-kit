@@ -21,17 +21,22 @@ const { selectPackageManager, runPackageCommand } = require('./lib/package-manag
 
 const ROOT = path.resolve(__dirname);
 
-function copyFiles(srcDir, destDir) {
+// `keep` lists files, relative to the project root, that are copied only when
+// missing: the project owns them once they exist.
+function copyFiles(srcDir, destDir, keep = [], relative = '') {
   if (!fs.existsSync(srcDir)) return;
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
     const src = path.join(srcDir, entry.name);
     const dest = path.join(destDir, entry.name);
+    const name = relative ? `${relative}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
       fs.mkdirSync(dest, { recursive: true });
-      copyFiles(src, dest);
+      copyFiles(src, dest, keep, name);
+    } else if (keep.includes(name) && fs.existsSync(dest)) {
+      console.log(`  kept: ${name} (already exists)`);
     } else {
       fs.copyFileSync(src, dest);
-      console.log(`  copied: ${path.relative(destDir, dest)}`);
+      console.log(`  copied: ${name}`);
     }
   }
 }
@@ -116,12 +121,12 @@ function initCommand(args) {
   // Apply each module
   for (const mod of modules) {
     console.log(`\nApplying module: ${mod}`);
-    const modDir = catalog.modules.get(mod).directory;
+    const { directory: modDir, keep } = catalog.modules.get(mod);
     const filesDir = path.join(modDir, 'files');
     const snippetPath = path.join(modDir, 'package.json.snippet');
 
     if (fs.existsSync(filesDir)) {
-      copyFiles(filesDir, projectRoot);
+      copyFiles(filesDir, projectRoot, keep);
     }
     if (fs.existsSync(snippetPath)) {
       mergePackageJson(projectRoot, snippetPath);
