@@ -1,6 +1,6 @@
 # Design canvas in the repository
 
-- Status: **draft for discussion**, written on 2026-12-10. Nothing here is confirmed or built.
+- Status: **draft for discussion**, written on 2026-12-10. Section 12 lists what the owner has decided; nothing is built.
 - This document is design background, like [`redesign.md`](redesign.md). An agent doing a task does not read it yet, and [`START.md`](START.md) does not point to it.
 
 ## 1. Why
@@ -71,7 +71,11 @@ design/
   assets/          fonts and images
 ```
 
-Proposed: the viewer is copied into the repository as one file with a version marker, and the kit holds the original. The canvas then opens with any static file server and does not need the kit installed. (Open, section 12.)
+The viewer is copied into the repository as one file with a version marker. The kit holds the original in a new `design` module, beside an empty `canvas.json` with the standard pages. The canvas then opens with any static file server and does not need the kit installed.
+
+- The copy in a product repository is never edited there. A fix goes into the kit, and the file is copied again.
+- `kit check` reports a repository whose viewer is older than the kit's.
+- `canvas.json`, `boards/`, `shared/` and `assets/` belong to the product repository. Nothing from the kit overwrites them.
 
 ## 5. Structure file
 
@@ -181,7 +185,11 @@ Added for files in a repository:
 - **A decision record cites a board by path**, which the check can follow.
 - **Merged and deployed stay separate words**, as now.
 
-Visibility is a real consequence. A canvas in a public repository publishes its drafts, its undecided options and its notes. Of the three existing canvases, one belongs to a public repository. (Open, section 12.)
+Visibility is a real consequence. A canvas in a public repository publishes its drafts, its undecided options and its notes. Of the three existing canvases, one belongs to a public repository.
+
+- Everything is tracked, drafts included. An untracked draft has no history, no backup, and does not appear in another worktree.
+- Before the first commit of a canvas into a public repository, its notes and boards are read once for anything that must not be public: words quoted in notes, plans not yet announced, screenshots of other people's products.
+- A draft that must not be public is not drawn on a public repository's canvas. Where it goes instead is decided when the first one appears.
 
 ## 11. Moving an existing canvas
 
@@ -200,23 +208,27 @@ Pilot: the smallest canvas, 56 boards, which draws no board inside another. It p
 
 The hosted canvases stay as they are until all three have moved. Closing them is a separate decision.
 
-## 12. Open
+## 12. Decided and open
 
-Each needs the owner's decision. Proposals are marked.
+Decided by the owner on 2026-12-10:
 
-1. **Public repositories.** Keep the canvas in the public repository as it is (proposed for the pilot only if the owner is comfortable with drafts being public), keep only confirmed pages there, or keep the whole canvas elsewhere. This decides whether the pilot can be the public one.
-2. **Where the viewer lives.** One file copied into each repository (proposed), or a command of the kit that serves any canvas folder. The first works anywhere; the second has one copy to update.
-3. **The command that serves it.** A package script per repository (proposed), or a `kit` subcommand. The kit's CLI must keep having no runtime dependencies either way.
-4. **No network in boards.** Proposed. It needs every font to be committed, which depends on licenses.
-5. **Shared parts.** Option A is proposed; decided at the first canvas that needs it.
-6. **File name ending.** Plain `.html` (proposed). Existing boards and at least one decision record use a longer, tool-specific ending.
-7. **Where the rules live.** The working rules are now a personal skill tied to the hosted tool. Proposed: the rules that anyone could follow become a procedure document here, the owner's own choices (page names, note voice, naming) go to the defaults side, and the installed skill shrinks to a pointer, as the kit's distribution principles ask.
-8. **Whether this belongs in the kit at all, or in its own repository.** Proposed: in the kit, as an optional procedure, once the pilot has passed. Until then this document is the only trace.
+- **Public repositories.** The whole canvas is tracked in the product's repository, drafts included, under the conditions in section 10. The pilot is the canvas of the public repository.
+- **Where the tooling lives.** In this kit, as a `design` module: the viewer original, the empty canvas, the check and the procedure. Not in the UI library, which is product code. If the viewer grows into an editor it is split out then.
+- **Where the viewer lives.** One file copied into each repository from the module (section 4).
+- **Until the tooling works,** the design of the viewer itself is kept on a hosted canvas, the same way the product canvases are today. It moves into this repository with the others.
+
+Open. Each needs the owner's decision; proposals are marked.
+
+1. **The command that serves it.** A package script per repository (proposed), or a `kit` subcommand. The kit's CLI must keep having no runtime dependencies either way.
+2. **No network in boards.** Proposed. It needs every font to be committed, which depends on licenses.
+3. **Shared parts.** Option A is proposed; decided at the first canvas that needs it.
+4. **File name ending.** Plain `.html` (proposed). Existing boards and at least one decision record use a longer, tool-specific ending.
+5. **Where the rules live.** The working rules are now a personal skill tied to the hosted tool. Proposed: the rules that anyone could follow become a procedure document here, the owner's own choices (page names, note voice, naming) go to the defaults side, and the installed skill shrinks to a pointer, as the kit's distribution principles ask.
 
 ## 13. Order
 
 1. This document, discussed and corrected.
-2. The viewer and the extended check, tried on the pilot canvas.
+2. The viewer drawn on a hosted canvas and confirmed by the owner, then built, with the extended check, and tried on the pilot canvas.
 3. The pilot canvas moved, and one real change taken through it.
 4. Shared parts decided, and the other two canvases moved.
 5. The rules rewritten for files, and the skill reduced to a pointer.
