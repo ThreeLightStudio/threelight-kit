@@ -117,6 +117,15 @@
         overflow: hidden;
         cursor: grab;
         touch-action: none;
+        /* A drag pans. It must not select titles, headings or frames on the way. */
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      /* Sticky text stays selectable so it can be copied; a drag that starts on it selects. */
+      #view .note.sticky {
+        cursor: text;
+        user-select: text;
+        -webkit-user-select: text;
       }
       #view.panning {
         cursor: grabbing;
@@ -740,7 +749,8 @@
         var drag = null;
         view.addEventListener('pointerdown', function (event) {
           if (event.button !== 0) return;
-          if (event.target.closest('a, button, #banner')) return;
+          if (event.target.closest('a, button, #banner, .note.sticky')) return;
+          event.preventDefault();
           drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
           view.setPointerCapture(event.pointerId);
           view.classList.add('panning');

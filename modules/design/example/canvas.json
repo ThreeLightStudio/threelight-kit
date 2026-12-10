@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "title": "Jotter design",
+  "title": "Leaf design",
   "launch": { "page": "screens" },
   "pages": [
     { "id": "elements", "name": "Elements" },
