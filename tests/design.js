@@ -278,11 +278,41 @@ check(
   },
 );
 
+check("check: a viewer that is not the kit's is reported; a folder without one is not", () => {
+  inTemp((dir) => {
+    const canvas = { format: 1, title: 'V', pages: [], boards: {}, order: [], notes: {} };
+    fs.writeFileSync(path.join(dir, 'canvas.json'), JSON.stringify(canvas));
+    assert(checkCanvas(dir).findings.length === 0, 'no viewer, nothing reported');
+    fs.writeFileSync(path.join(dir, 'index.html'), viewer);
+    assert(checkCanvas(dir).findings.length === 0, 'the shipped viewer is clean');
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      viewer.replace(/(name="canvas-viewer" content=")[^"]*/, '$10.0.1'),
+    );
+    const older = checkCanvas(dir).findings;
+    assert(older.length === 1 && older[0].title.startsWith('The viewer is not'), 'one finding');
+    assert(
+      older[0].rows[0].includes('is viewer 0.0.1') && older[0].rows[0].includes('kit init design'),
+      older[0].rows[0],
+    );
+    fs.writeFileSync(path.join(dir, 'index.html'), `${viewer}\n`);
+    assert(
+      checkCanvas(dir).findings[0].rows[0].includes('edited or formatted'),
+      'same version, other bytes',
+    );
+  });
+});
+
+check('viewer carries a version', () => {
+  assert(/<meta name="canvas-viewer" content="\d+\.\d+\.\d+"/.test(viewer), 'canvas-viewer meta');
+});
+
 check('check: refuses a format it does not know', () => {
   inTemp((dir) => {
     fs.writeFileSync(path.join(dir, 'canvas.json'), JSON.stringify({ format: 2, title: 'Later' }));
     const { findings } = checkCanvas(dir);
     assert(findings.length === 1 && findings[0].title === 'Unknown format', 'one finding');
+    assert(findings[0].rows[0].includes('newer kit'), 'a newer format points at the kit');
   });
 });
 

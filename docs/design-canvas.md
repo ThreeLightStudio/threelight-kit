@@ -156,6 +156,16 @@ Opening: a browser does not let a page opened from disk read a neighboring JSON 
 
 Read-only, like `kit check`. It reports and changes nothing. It is `kit design check`.
 
+The viewer: `index.html` in the folder is compared with the one the kit ships. A different version line, or the same version with other bytes, is reported with the command that replaces it.
+
+Formats. There is one check and it reads the latest format only. It does not keep code for older formats. When the format changes:
+
+1. `FORMAT` goes up by one, and the checks are rewritten for the new format.
+2. One entry is added to the list of changes in the check: what to change in a canvas of the previous format, in words an agent can follow.
+3. The viewer is changed to read the new format, and its version line goes up.
+
+A canvas in an older format is then not read. The check prints the entries from its format up to the latest, and ends with "set `format` and run the check again". Whoever runs the check makes those changes in the repository, in one commit with the new viewer. A canvas in a newer format than the check knows is told that it needs a newer kit. Nothing updates a repository on its own.
+
 Wording, only when `copy` is set: text shown on a board outside the draft page that is nearly one of the product's strings but not the same. The product's files are the source; the board is what has gone stale. Text with no near string is taken for sample content and is not reported, and draft boards are not read. The files are read as text for their string literals, in any layout (message catalog, constants file), so a message built from pieces can be missed. The check never proposes that a repository reorganize its strings.
 
 Not built yet: the checks that depend on the owner's wording (a note without a date, a missing basis note, a confirmed group left on the draft page), a copied shared part that differs from its source, and a board name cited in the repository's documents. These checks are not built.
