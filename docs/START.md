@@ -53,6 +53,7 @@ How to apply it:
 
 - Create the project with the stack's own generator. The kit has no application skeletons.
 - Configuration files come from this repository's [`modules/`](../modules) (`quality`, `typescript`, `git`, `agents`), applied with the CLI from a local clone. Run `kit init <module> --dry-run` first: `init` replaces files that already exist. For a stack the modules do not fit, apply the defaults by hand.
+- The `design` module (a design canvas kept in the repository) is not part of setting up a repository and is not offered unasked. Follow it where a repository already has the canvas folder; apply it only when the user asks for it.
 - What the modules do not cover comes from the defaults: license, pull request template, protection of `main`, runtime pin.
 
 ### Check a repository

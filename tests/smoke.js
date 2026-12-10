@@ -24,7 +24,7 @@ const { execFileSync } = require('child_process');
 const KIT = path.resolve(__dirname, '..', 'kit');
 const FULL = process.env.SMOKE_FULL === '1' || process.argv.includes('--full');
 
-const MODULES = ['agents', 'git', 'quality', 'typescript'];
+const MODULES = ['agents', 'design', 'git', 'quality', 'typescript'];
 
 // --- tiny harness -----------------------------------------------------------
 
@@ -177,7 +177,7 @@ check('create is gone: fails like an unknown command', () => {
   assertIncludes(r.stderr, 'Usage: kit', 'stderr');
 });
 
-check('list shows exactly the four modules, no presets', () => {
+check('list shows exactly the five modules, no presets', () => {
   const r = runKit(['list']);
   assertEq(r.status, 0, 'exit status');
   assert(!r.stdout.includes('Presets'), 'no preset section');
@@ -320,6 +320,47 @@ check('init agents: docs-only module, no snippet fields merged', () => {
       'format/verify skipped, install still ran',
     );
     assertIncludes(r.stdout, '✅', 'stdout');
+  } finally {
+    cleanupDir(dir);
+    cleanupDir(stubDir);
+  }
+});
+
+check('init design twice: replaces the viewer, keeps the canvas the project owns', () => {
+  const dir = makeTempProject('design');
+  let stubDir = null;
+  try {
+    const env = stubbedEnv(path.join(dir, 'pnpm-log.txt'));
+    stubDir = env.KIT_SMOKE_STUB_DIR;
+
+    const first = runKit(['init', 'design'], { cwd: dir, env });
+    assertEq(first.status, 0, `exit status (stderr: ${first.stderr.slice(0, 200)})`);
+    assertIncludes(
+      first.stdout,
+      'install, format and verify skipped',
+      'a files-only module installs nothing',
+    );
+    assert(!fs.existsSync(path.join(dir, 'pnpm-log.txt')), 'pnpm was not run');
+    assertIncludes(first.stdout, 'copied: design/canvas.json', 'first run seeds the canvas');
+    const canvasPath = path.join(dir, 'design', 'canvas.json');
+    const viewerPath = path.join(dir, 'design', 'index.html');
+    assertFileExists(canvasPath, 'empty canvas copied');
+    assertFileExists(viewerPath, 'viewer copied');
+
+    const owned = '{"format":1,"title":"Owned by the project"}\n';
+    fs.writeFileSync(canvasPath, owned);
+    fs.writeFileSync(viewerPath, 'stale viewer');
+
+    const plan = runKit(['init', 'design', '--dry-run'], { cwd: dir });
+    assertEq(plan.status, 0, 'dry run exit status');
+    assert(!plan.stdout.includes('design/canvas.json'), 'dry run leaves the kept canvas out');
+    assertIncludes(plan.stdout, 'design/index.html', 'dry run lists the viewer');
+
+    const second = runKit(['init', 'design'], { cwd: dir, env });
+    assertEq(second.status, 0, `exit status (stderr: ${second.stderr.slice(0, 200)})`);
+    assertIncludes(second.stdout, 'kept: design/canvas.json', 'second run reports the kept canvas');
+    assertEq(fs.readFileSync(canvasPath, 'utf8'), owned, 'canvas untouched');
+    assert(fs.readFileSync(viewerPath, 'utf8') !== 'stale viewer', 'viewer replaced');
   } finally {
     cleanupDir(dir);
     cleanupDir(stubDir);

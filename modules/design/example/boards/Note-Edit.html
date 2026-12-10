@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Leaf note editor with memos</title>
+    <link rel="stylesheet" href="../shared/base.css" />
+    <style>
+      .wrap {
+        display: flex;
+        width: 720px;
+        height: 640px;
+      }
+      aside {
+        position: relative;
+        flex: none;
+        width: 300px;
+        background: #fff8e8;
+        border-right: 1px dashed #b26a00;
+        color: #5c3a00;
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: right;
+      }
+      aside p {
+        position: absolute;
+        right: 20px;
+        left: 16px;
+        margin: 0;
+      }
+      .screen {
+        position: relative;
+        flex: none;
+        width: 420px;
+        height: 640px;
+      }
+      .pin {
+        position: absolute;
+        left: -11px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #b26a00;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 22px;
+        text-align: center;
+      }
+      h1 {
+        margin: 0;
+        padding: 8px 16px 0;
+        font-size: 24px;
+      }
+      .body {
+        padding: 16px;
+        color: var(--sub);
+      }
+      .tools {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        gap: 16px;
+        height: 56px;
+        align-items: center;
+        padding: 0 16px;
+        border-top: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <aside data-canvas-rail>
+        <p data-canvas-memo style="top: 60px">
+          The title is the first line of the note. No separate title field.
+        </p>
+        <p data-canvas-memo style="top: 200px">
+          The body saves as you type. There is no save button.
+        </p>
+        <p data-canvas-memo style="top: 588px">
+          Formatting stays in this bar until the keyboard closes.
+        </p>
+      </aside>
+      <div class="screen">
+        <span class="pin" data-canvas-pin style="top: 60px">1</span>
+        <span class="pin" data-canvas-pin style="top: 200px">2</span>
+        <span class="pin" data-canvas-pin style="top: 588px">3</span>
+        <div class="bar"><a href="Home.html">Back</a><span>Edit</span><span>Done</span></div>
+        <h1>Trip ideas</h1>
+        <div class="body">Lake house in April. Check the ferry times, then ask about the dog.</div>
+        <div class="tools mono"><span>B</span><span>I</span><span>List</span></div>
+      </div>
+    </div>
+  </body>
+</html>

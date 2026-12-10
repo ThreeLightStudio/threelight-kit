@@ -18,20 +18,26 @@ const {
   renderRecordUrl,
 } = require('./lib/record');
 const { selectPackageManager, runPackageCommand } = require('./lib/package-manager');
+const { checkCanvas } = require('./lib/design');
 
 const ROOT = path.resolve(__dirname);
 
-function copyFiles(srcDir, destDir) {
+// `keep` lists files, relative to the project root, that are copied only when
+// missing: the project owns them once they exist.
+function copyFiles(srcDir, destDir, keep = [], relative = '') {
   if (!fs.existsSync(srcDir)) return;
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
     const src = path.join(srcDir, entry.name);
     const dest = path.join(destDir, entry.name);
+    const name = relative ? `${relative}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
       fs.mkdirSync(dest, { recursive: true });
-      copyFiles(src, dest);
+      copyFiles(src, dest, keep, name);
+    } else if (keep.includes(name) && fs.existsSync(dest)) {
+      console.log(`  kept: ${name} (already exists)`);
     } else {
       fs.copyFileSync(src, dest);
-      console.log(`  copied: ${path.relative(destDir, dest)}`);
+      console.log(`  copied: ${name}`);
     }
   }
 }
@@ -95,37 +101,51 @@ function initCommand(args) {
     console.log('Files to copy or merge:');
     for (const file of plan.files) console.log(`  ${file}`);
     console.log(`Contributed package fields: ${plan.fields.join(', ') || '(none)'}`);
-    console.log('Resulting package settings:');
-    console.log(JSON.stringify(plan.packageJson, null, 2));
-    console.log('Steps:');
-    console.log('  pnpm install --no-frozen-lockfile');
-    if (plan.packageJson.scripts?.format) console.log('  pnpm run format');
-    if (plan.packageJson.scripts?.verify) console.log('  pnpm run verify');
+    if (plan.changesPackage) {
+      console.log('Resulting package settings:');
+      console.log(JSON.stringify(plan.packageJson, null, 2));
+      console.log('Steps:');
+      console.log('  pnpm install --no-frozen-lockfile');
+      if (plan.packageJson.scripts?.format) console.log('  pnpm run format');
+      if (plan.packageJson.scripts?.verify) console.log('  pnpm run verify');
+    } else {
+      console.log('Steps: none. These modules only copy files: no install, format or verify.');
+    }
     console.log('No files, downloads, or project scripts were changed.');
     return;
   }
 
   console.log(`Initializing ${target} with modules: ${modules.join(', ')}`);
 
+  // Modules marked filesOnly only copy files. When every module is one,
+  // package.json is not created, nothing is installed and the project's scripts are not run.
+  const changesPackage = !modules.every((mod) => catalog.modules.get(mod).filesOnly);
+
   // Ensure package.json exists
   const pkgPath = path.join(projectRoot, 'package.json');
-  if (!fs.existsSync(pkgPath)) {
+  if (changesPackage && !fs.existsSync(pkgPath)) {
     fs.writeFileSync(pkgPath, JSON.stringify({ name: path.basename(projectRoot), private: true }, null, 2) + '\n');
   }
 
   // Apply each module
   for (const mod of modules) {
     console.log(`\nApplying module: ${mod}`);
-    const modDir = catalog.modules.get(mod).directory;
+    const { directory: modDir, keep } = catalog.modules.get(mod);
     const filesDir = path.join(modDir, 'files');
     const snippetPath = path.join(modDir, 'package.json.snippet');
 
     if (fs.existsSync(filesDir)) {
-      copyFiles(filesDir, projectRoot);
+      copyFiles(filesDir, projectRoot, keep);
     }
     if (fs.existsSync(snippetPath)) {
       mergePackageJson(projectRoot, snippetPath);
     }
+  }
+
+  if (!changesPackage) {
+    console.log('\nNo package changes in these modules: install, format and verify skipped.');
+    console.log('\n✅ Project initialized!');
+    return;
   }
 
   // Install deps
@@ -237,7 +257,39 @@ Commands:
                                                         and the version combination, optionally against upgrade targets such as node@26.0.0,
                                                         and whether a file, folder or package could be removed (read-only)
   record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--all] [--url] [--json]
-                                                        Print a draft record of the version combination to review and submit (never sends or writes anything)`;
+                                                        Print a draft record of the version combination to review and submit (never sends or writes anything)
+  design check [directory] [--find <text>]...           Report where a design canvas folder breaks its format (read-only)`;
+
+function designCommand(args) {
+  const usage = 'Usage: kit design check [directory] [--find <text>]...';
+  const [action, ...rest] = args;
+  const positional = [];
+  const find = [];
+  for (let i = 0; i < rest.length; i++) {
+    if (rest[i] === '--find') {
+      const value = rest[++i];
+      if (value === undefined) throw new Error(usage);
+      find.push(value);
+    } else if (rest[i].startsWith('--')) throw new Error(usage);
+    else positional.push(rest[i]);
+  }
+  if (action === 'check') {
+    if (positional.length > 1) throw new Error(usage);
+    const { summary, findings } = checkCanvas(path.resolve(positional[0] || 'design'), { find });
+    console.log(summary);
+    if (!findings.length) {
+      console.log('Nothing found.');
+      return;
+    }
+    for (const { title, rows } of findings) {
+      console.log(`\n${title} (${rows.length})`);
+      for (const row of rows) console.log(`  - ${row}`);
+    }
+    process.exitCode = 1;
+    return;
+  }
+  throw new Error(usage);
+}
 
 function main() {
   const [,, cmd, ...args] = process.argv;
@@ -246,6 +298,7 @@ function main() {
     case 'list': listCommand(args); break;
     case 'check': checkCommand(args); break;
     case 'record': recordCommand(args); break;
+    case 'design': designCommand(args); break;
     case undefined: console.log(USAGE); break;
     default:
       console.error(USAGE);

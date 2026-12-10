@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Leaf home</title>
+    <link rel="stylesheet" href="../shared/base.css" />
+    <style>
+      .card.pinned {
+        border-color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar"><span>Leaf</span><a href="Note-Edit.html">New note</a></div>
+    <div class="card"><b>Groceries</b><span>Oats, lemons, coffee beans</span></div>
+    <div class="card"><b>Trip ideas</b><span>Lake house in April</span></div>
+    <div class="card"><b>Reading list</b><span>Three books to finish</span></div>
+    <p class="card mono">Click a card to pin it.</p>
+    <script>
+      document.querySelectorAll('.card b').forEach(function (b) {
+        b.parentNode.addEventListener('click', function () {
+          this.classList.toggle('pinned');
+        });
+      });
+    </script>
+  </body>
+</html>

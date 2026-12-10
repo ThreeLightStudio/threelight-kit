@@ -23,7 +23,7 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint .",
-    "test": "node tests/smoke.js && node tests/check.js && node tests/check-columns.js && node tests/check-docs.js && node tests/semver.js && node tests/check-versions.js && node tests/check-remove.js",
+    "test": "node tests/smoke.js && node tests/check.js && node tests/check-columns.js && node tests/check-docs.js && node tests/semver.js && node tests/check-versions.js && node tests/check-remove.js && node tests/design.js",
     "verify": "pnpm run format:check && pnpm run lint && pnpm run test"
   },
   "devDependencies": {

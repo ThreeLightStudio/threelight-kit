@@ -31,6 +31,7 @@ node /path/to/threelight-kit/kit
 | `kit record [directory]` | Prints a draft report of the project's version combination. Sends nothing |
 | `kit init <module>` | Applies a configuration module to the current project |
 | `kit list` | Lists the configuration modules |
+| `kit design check [directory]` | A read-only report of where a design canvas folder breaks its format |
 
 ### `kit check`
 
@@ -81,6 +82,7 @@ kit init <module>
 | [typescript](modules/typescript/) | A root `tsconfig` and a Vitest config that resolves aliases from it | Vitest, which quality supplies |
 | [git](modules/git/) | An ignore file and a GitHub Actions workflow that runs a frozen install and `verify` | `.node-version`, a `packageManager` field, and quality's `verify` |
 | [agents](modules/agents/) | An `AGENTS.md` and a decision-record template | Nothing |
+| [design](modules/design/) | A read-only design canvas viewer and an empty canvas, kept in the repository. Copies files only: no install, and the project's scripts are not run. Not offered unasked | Nothing |
 
 Each module's README describes how to apply it by hand. A module carries no application code: entry points and tests belong to the project.
 
