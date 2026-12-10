@@ -72,6 +72,7 @@ The meanings below are this document's.
   "format": 1,
   "title": "Product design",
   "launch": { "page": "screens" },
+  "copy": ["../src/messages"],
   "pages": [{ "id": "screens", "name": "Screens" }],
   "boards": {
     "Report-Share.html": {
@@ -98,6 +99,7 @@ The meanings below are this document's.
 - `expand`: optional. The viewer draws every board at `w`×`h` and ignores it. Content that does not fit the frame is cut off without scroll bars.
 - `is_interactive: true`: clicks go into the board. Every other board ignores the pointer. A scroll or a middle-button drag over a board that takes clicks still moves the canvas, so such a board does not scroll inside the viewer.
 - `order` is the drawing and reading order of boards.
+- `copy` is optional: the files or folders that hold the product's own strings, relative to the canvas folder. It turns on the wording check of section 8. A repository that does not keep its strings in one place leaves it out.
 - A note has `text`, a position and a width; its height follows the text. `fill` is `blue`, `orange` or `yellow`, or absent. `kind: "title1"` marks a heading.
 
 ## 5. Board files
@@ -153,6 +155,8 @@ Opening: a browser does not let a page opened from disk read a neighboring JSON 
 ## 8. Check
 
 Read-only, like `kit check`. It reports and changes nothing. It is `kit design check`.
+
+Wording, only when `copy` is set: text shown on a board outside the draft page that is nearly one of the product's strings but not the same. The product's files are the source; the board is what has gone stale. Text with no near string is taken for sample content and is not reported, and draft boards are not read. The files are read as text for their string literals, in any layout (message catalog, constants file), so a message built from pieces can be missed. The check never proposes that a repository reorganize its strings.
 
 Not built yet: the checks that depend on the owner's wording (a note without a date, a missing basis note, a confirmed group left on the draft page), a copied shared part that differs from its source, and a board name cited in the repository's documents. These checks are not built.
 

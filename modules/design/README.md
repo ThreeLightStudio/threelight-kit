@@ -33,6 +33,8 @@ kit design check [directory] [--find <text>]...
 
 `check` reads the folder (default `design`) and changes nothing. It reports a board without a file and a file without a board, `order` that differs from `boards`, a page that does not exist, overlapping frames, a draft-named board (`Trial-`) outside the `trials` page, a narrow board apart from its wide counterpart, a network address a board would load, a link to a board that does not exist, and any text given with `--find` that is still present. It exits with 1 when it reports anything.
 
+When `canvas.json` has a `copy` field, `check` also compares wording. `copy` lists the files or folders that hold the product's own strings, relative to the canvas folder: `"copy": ["../src/i18n"]`. Text shown on a board that is nearly one of those strings, but not the same, is reported: the usual cause is that the wording changed in the code and the board still shows the old one. Text with no near string is taken for sample content and left alone, and boards on the `trials` page are not read, since a draft may show wording the code does not have yet. The files are read as text for their string literals, so a message built from pieces can be missed. Without `copy` this part is skipped; the check never asks a repository to gather its strings.
+
 ## Rules
 
 - The viewer is never edited in a product repository. A fix goes into the kit and the file is copied again.

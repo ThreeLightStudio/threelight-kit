@@ -197,6 +197,87 @@ check('check: reports what breaks the format', () => {
   });
 });
 
+check(
+  "check: wording close to the product's is reported; sample content and drafts are not",
+  () => {
+    inTemp((dir) => {
+      const design = path.join(dir, 'design');
+      fs.mkdirSync(path.join(design, 'boards'), { recursive: true });
+      fs.mkdirSync(path.join(dir, 'src'));
+      fs.writeFileSync(
+        path.join(dir, 'src', 'messages.ts'),
+        [
+          'export const ko = {',
+          "  'save': 'Save this note to the device',",
+          "  'count': '{count} notes on this page',",
+          "  'hint': 'Press [[Enter]] to save the note',",
+          "  'empty': `Nothing has been written here yet`,",
+          '}',
+        ].join('\n'),
+      );
+      fs.writeFileSync(
+        path.join(dir, 'src', 'messages.test.ts'),
+        "const x = 'Save this note to a device'",
+      );
+      const board = (body) =>
+        `<!doctype html><html><head><title>Save this note to the divice</title><style>.a{content:'Save this note to the devise'}</style></head><body>${body}</body></html>`;
+      fs.writeFileSync(
+        path.join(design, 'boards', 'A.html'),
+        board(
+          '<button>Save this note to the device</button><p>12 notes on this page</p><p>Press Enter to save the note</p>' +
+            '<p>Nothing has been written here yet</p><p>A sample sentence somebody wrote about ferries.</p>' +
+            '<input placeholder="Save this note on the device"><p>Nothing was written here yet</p>',
+        ),
+      );
+      fs.writeFileSync(
+        path.join(design, 'boards', 'Trial-B.html'),
+        board('<p>Save the note to this device</p>'),
+      );
+      const canvas = {
+        format: 1,
+        title: 'Copy',
+        launch: { page: 'screens' },
+        copy: ['../src', '../gone'],
+        pages: [
+          { id: 'screens', name: 'Screens' },
+          { id: 'trials', name: 'Trials' },
+        ],
+        boards: {
+          'A.html': { page: 'screens', x: 0, y: 0, w: 100, h: 100, title: 'A' },
+          'Trial-B.html': { page: 'trials', x: 0, y: 0, w: 100, h: 100, title: 'B' },
+        },
+        order: ['A.html', 'Trial-B.html'],
+        notes: {},
+      };
+      fs.writeFileSync(path.join(design, 'canvas.json'), JSON.stringify(canvas));
+      const { findings } = checkCanvas(design);
+      const missing = findings.find((f) => f.title.startsWith('A `copy` path'));
+      assert(
+        missing && JSON.stringify(missing.rows) === '["../gone"]',
+        'a copy path that is not there is reported',
+      );
+      const drift = findings.find((f) => f.title.startsWith('Wording on a confirmed board'));
+      assert(drift, `no drift finding: ${findings.map((f) => f.title).join(' | ')}`);
+      assert(drift.rows.length === 2, `rows: ${drift.rows.join(' || ')}`);
+      assert(
+        drift.rows.some(
+          (r) => r.includes('"Save this note on the device"') && r.includes('A.html'),
+        ),
+        'the placeholder',
+      );
+      assert(
+        drift.rows.some((r) => r.includes('"Nothing was written here yet"')),
+        'the changed sentence',
+      );
+      assert(findings.length === 2, 'nothing else');
+
+      delete canvas.copy;
+      fs.writeFileSync(path.join(design, 'canvas.json'), JSON.stringify(canvas));
+      assert(checkCanvas(design).findings.length === 0, 'without `copy` the wording is not read');
+    });
+  },
+);
+
 check('check: refuses a format it does not know', () => {
   inTemp((dir) => {
     fs.writeFileSync(path.join(dir, 'canvas.json'), JSON.stringify({ format: 2, title: 'Later' }));
