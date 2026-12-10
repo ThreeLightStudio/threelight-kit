@@ -110,7 +110,7 @@ The viewer is copied into the repository as one file with a version marker. The 
 - `format` is new. The viewer and the check refuse a number they do not know.
 - A board's key is its file name under `boards/`. Every key has a file and every file has a key.
 - `x`, `y`, `w`, `h` are in canvas units, one unit to one CSS pixel at 100% zoom. Frames on one page do not overlap.
-- `expand`: kept for compatibility with the existing files. The viewer draws every board at `w`×`h` and ignores the field.
+- `expand`: kept for compatibility with the existing files. The viewer draws every board at `w`×`h` and ignores the field. Content that does not fit the frame is cut off without scroll bars.
 - `is_interactive: true`: clicks go into the board. Every other board ignores the pointer. A scroll or a middle-button drag over a board that takes clicks still moves the canvas, so such a board does not scroll inside the viewer.
 - `order` is the drawing and reading order of boards.
 - A note has `text`, a position and a width; its height follows the text. `fill` is `blue`, `orange` or `yellow`, or absent. `kind: "title1"` marks a heading.

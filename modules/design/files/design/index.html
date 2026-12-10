@@ -594,6 +594,8 @@
                 'sandbox',
                 item.entry.is_interactive ? 'allow-same-origin allow-scripts' : 'allow-same-origin',
               );
+              // A board is drawn at its frame's size. What does not fit is cut off, not scrolled.
+              iframe.setAttribute('scrolling', 'no');
               iframe.addEventListener('load', function () {
                 onBoardLoaded(item, iframe);
               });
