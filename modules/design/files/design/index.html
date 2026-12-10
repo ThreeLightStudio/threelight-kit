@@ -566,6 +566,7 @@
           item.memos = doc.querySelectorAll('[data-canvas-memo]').length;
           updateMeta(item);
           if (item.entry.is_interactive) {
+            bindPan(doc, doc.documentElement, iframe);
             doc.addEventListener('click', function (event) {
               var a = event.target && event.target.closest ? event.target.closest('a[href]') : null;
               if (!a) return;
@@ -717,57 +718,83 @@
 
         // ---- input ----
 
-        var drag = null;
-        view.addEventListener('pointerdown', function (event) {
-          // Only the middle button pans. The primary button (and a three-finger
-          // drag, which the system sends as one) selects text as on any page.
-          if (event.button !== 1) return;
-          event.preventDefault();
-          drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-          view.setPointerCapture(event.pointerId);
-          view.classList.add('panning');
-        });
-        view.addEventListener('pointermove', function (event) {
-          if (!drag || drag.id !== event.pointerId) return;
-          tx += event.clientX - drag.x;
-          ty += event.clientY - drag.y;
-          drag.x = event.clientX;
-          drag.y = event.clientY;
-          apply();
-        });
-        function endDrag(event) {
-          if (!drag || drag.id !== event.pointerId) return;
-          drag = null;
-          view.classList.remove('panning');
+        // Where an event is, in the window's own coordinates. An event from inside
+        // a board is in that board's coordinates, which the plane has scaled.
+        function pointOf(event, iframe) {
+          if (!iframe) return { x: event.clientX, y: event.clientY };
+          var rect = iframe.getBoundingClientRect();
+          return { x: rect.left + event.clientX * z, y: rect.top + event.clientY * z };
         }
-        // Keep the middle button from starting the browser's own autoscroll or opening a link.
-        view.addEventListener('mousedown', function (event) {
-          if (event.button === 1) event.preventDefault();
-        });
-        view.addEventListener('auxclick', function (event) {
-          if (event.button === 1) event.preventDefault();
-        });
-        view.addEventListener('pointerup', endDrag);
-        view.addEventListener('pointercancel', endDrag);
 
-        view.addEventListener(
-          'wheel',
-          function (event) {
+        function onWheel(event, iframe) {
+          event.preventDefault();
+          var unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.clientHeight : 1;
+          var dx = event.deltaX * unit;
+          var dy = event.deltaY * unit;
+          if (event.ctrlKey || event.metaKey) {
+            var at = pointOf(event, iframe);
+            var rect = view.getBoundingClientRect();
+            zoomAt(at.x - rect.left, at.y - rect.top, Math.exp(-dy * 0.0025));
+          } else {
+            tx -= dx;
+            ty -= dy;
+            apply();
+          }
+        }
+
+        // Panning and zooming are bound to the view and, again, to the document of
+        // every board that takes the pointer: such a board would otherwise keep
+        // the scroll and the middle button to itself.
+        var drag = null;
+        function bindPan(target, captureOn, iframe) {
+          target.addEventListener(
+            'wheel',
+            function (event) {
+              onWheel(event, iframe);
+            },
+            { passive: false },
+          );
+          target.addEventListener('pointerdown', function (event) {
+            // Only the middle button pans. The primary button (and a three-finger
+            // drag, which the system sends as one) selects text as on any page.
+            if (event.button !== 1) return;
             event.preventDefault();
-            var unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.clientHeight : 1;
-            var dx = event.deltaX * unit;
-            var dy = event.deltaY * unit;
-            if (event.ctrlKey || event.metaKey) {
-              var rect = view.getBoundingClientRect();
-              zoomAt(event.clientX - rect.left, event.clientY - rect.top, Math.exp(-dy * 0.0025));
-            } else {
-              tx -= dx;
-              ty -= dy;
-              apply();
+            var at = pointOf(event, iframe);
+            drag = { id: event.pointerId, x: at.x, y: at.y };
+            try {
+              captureOn.setPointerCapture(event.pointerId);
+            } catch (error) {
+              // The pan still follows the pointer while it stays over the target.
             }
-          },
-          { passive: false },
-        );
+            view.classList.add('panning');
+          });
+          target.addEventListener('pointermove', function (event) {
+            if (!drag || drag.id !== event.pointerId) return;
+            var at = pointOf(event, iframe);
+            var dx = at.x - drag.x;
+            var dy = at.y - drag.y;
+            tx += dx;
+            ty += dy;
+            drag.x = at.x;
+            drag.y = at.y;
+            apply();
+          });
+          function endDrag(event) {
+            if (!drag || drag.id !== event.pointerId) return;
+            drag = null;
+            view.classList.remove('panning');
+          }
+          // Keep the middle button from starting the browser's own autoscroll or opening a link.
+          target.addEventListener('mousedown', function (event) {
+            if (event.button === 1) event.preventDefault();
+          });
+          target.addEventListener('auxclick', function (event) {
+            if (event.button === 1) event.preventDefault();
+          });
+          target.addEventListener('pointerup', endDrag);
+          target.addEventListener('pointercancel', endDrag);
+        }
+        bindPan(view, view, null);
 
         $('zoom-in').addEventListener('click', function () {
           zoomAt(view.clientWidth / 2, view.clientHeight / 2, STEP);
