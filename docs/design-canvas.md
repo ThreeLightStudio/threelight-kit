@@ -238,6 +238,8 @@ Open. Each needs the owner's decision; proposals are marked.
 4. **File name ending.** Plain `.html` (proposed). Existing boards and at least one decision record use a longer, tool-specific ending.
 5. **How a memo is placed beside its spot.** CSS anchor positioning with a list fallback, as the existing boards do (proposed), or positions written into the board.
 6. **Where the rules live.** The working rules are now a personal skill tied to the hosted tool. Proposed: the rules that anyone could follow become a procedure document here, the owner's own choices (page names, note voice, naming) go to the defaults side, and the installed skill shrinks to a pointer, as the kit's distribution principles ask.
+7. **Applying the module to a repository that already has a canvas.** `kit init` overwrites every file it copies, so running it again would replace the product's `canvas.json` with the empty one. Proposed: `kit init` does not overwrite a `canvas.json` that exists. Until that is settled, update a viewer by copying `index.html` alone.
+8. **Formatters in the product repository.** A formatter that rewrites `design/index.html` breaks the rule that the copy is never edited. Proposed: the product's formatter ignores `design/index.html`; whether boards are formatted is the product's choice.
 
 ## 13. Order
 

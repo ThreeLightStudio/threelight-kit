@@ -28,5 +28,6 @@ python3 -m http.server --bind 127.0.0.1 4173 --directory modules/design
 ## Rules
 
 - The viewer is never edited in a product repository. A fix goes into the kit and the file is copied again.
-- `canvas.json`, `boards/`, `shared/` and `assets/` belong to the product repository. The kit does not overwrite them.
+- `canvas.json`, `boards/`, `shared/` and `assets/` belong to the product repository.
+- Apply the module once. `kit init` overwrites what it copies, so applying it again would replace the product's `canvas.json` with the empty one. To update the viewer, copy `index.html` alone.
 - Boards are plain HTML files named in `canvas.json`. Memos inside a board are marked with `data-canvas-rail`, `data-canvas-memo` and `data-canvas-pin` so the viewer can hide and count them.
