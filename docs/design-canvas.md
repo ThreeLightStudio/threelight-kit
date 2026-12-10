@@ -231,6 +231,7 @@ Decided by the owner on 2026-12-10:
 - **Memos inside a board.** Kept as section 6 describes: a rail on the left, each memo at the height of its spot, a numbered pin on the screen's edge. The viewer counts the memos and always shows the rails; the control that hid them was removed after the owner tried it. Confirmed on the hosted canvas draft. How a memo is placed is still open.
 - **Applying the module again.** `kit init design` copies the empty `canvas.json` only when the repository has none, and never overwrites one that exists. The viewer file is replaced each time. A module names such files in the `keep` list of its `module.json`.
 - **Until the tooling works,** the design of the viewer itself is kept on a hosted canvas, the same way the product canvases are today. It moves into this repository with the others.
+- **Not offered unasked.** An agent does not bring the design module up on its own. A repository that has the canvas folder uses it; one that does not is left alone unless its owner asks. `kit check` may name the module among what a repository could add, since running the check is asking that question. No refusal is recorded anywhere: not in the product repository, not in the skill, not in a file of the kit's own.
 
 Open. Each needs the owner's decision; proposals are marked.
 
