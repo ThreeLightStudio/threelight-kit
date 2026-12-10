@@ -335,6 +335,12 @@ check('init design twice: replaces the viewer, keeps the canvas the project owns
 
     const first = runKit(['init', 'design'], { cwd: dir, env });
     assertEq(first.status, 0, `exit status (stderr: ${first.stderr.slice(0, 200)})`);
+    assertIncludes(
+      first.stdout,
+      'install, format and verify skipped',
+      'a files-only module installs nothing',
+    );
+    assert(!fs.existsSync(path.join(dir, 'pnpm-log.txt')), 'pnpm was not run');
     assertIncludes(first.stdout, 'copied: design/canvas.json', 'first run seeds the canvas');
     const canvasPath = path.join(dir, 'design', 'canvas.json');
     const viewerPath = path.join(dir, 'design', 'index.html');

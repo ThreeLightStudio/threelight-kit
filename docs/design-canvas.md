@@ -170,7 +170,9 @@ Opening: a browser does not let a page opened from disk read a neighboring JSON 
 
 ## 9. Check
 
-Read-only, like `kit check`. It reports and changes nothing.
+Read-only, like `kit check`. It reports and changes nothing. It is `kit design check`.
+
+Not built yet: the checks that depend on the owner's wording (a note without a date, a missing basis note, a confirmed group left on the draft page), a copied shared part that differs from its source, and a board name cited in the repository's documents. The first group stays in the owner's own script until the wording is settled as a default.
 
 From the existing script:
 
@@ -214,6 +216,8 @@ Per canvas:
 4. Replace boards drawn inside other boards as section 7 decides.
 5. Compare each moved board with the hosted one by screenshot at the board's width.
 6. Run the check until it is clean.
+
+Steps 2 and 3, for fonts embedded in a board, are done by `kit design move`; step 6 is `kit design check`. Step 1 is outside the kit, because it needs the hosted tool's account and tools. The pilot (2026-12-10) moved all 56 boards with no board needing a look by hand; a second run from fresh clones of the kit and the product gave the same files, and the product's own verify passed with the folder in place. Five boards were compared with the hosted canvas by eye; the one difference, scroll bars on a board wider than its frame, was fixed in the viewer.
 
 What the runtime script does beyond wrapping is not known; the script was not read. The pilot is where that is found out.
 
