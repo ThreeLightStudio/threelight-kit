@@ -31,7 +31,6 @@ node /path/to/threelight-kit/kit
 | `kit record [directory]` | Prints a draft report of the project's version combination. Sends nothing |
 | `kit init <module>` | Applies a configuration module to the current project |
 | `kit list` | Lists the configuration modules |
-| `kit design move <folder>` | Moves a downloaded hosted design canvas into the repository's `design/` folder |
 | `kit design check [directory]` | A read-only report of where a design canvas folder breaks its format |
 
 ### `kit check`

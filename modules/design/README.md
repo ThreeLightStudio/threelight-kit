@@ -29,12 +29,9 @@ python3 -m http.server --bind 127.0.0.1 4173 --directory modules/design
 
 ```sh
 kit design check [directory] [--find <text>]...
-kit design move <downloaded folder> [--to <directory>]
 ```
 
-`check` reads the folder (default `design`) and changes nothing. It reports a board without a file and a file without a board, `order` that differs from `boards`, a page that does not exist, overlapping frames, a draft-named board (`Trial-`) outside the `trials` page, a narrow board apart from its wide counterpart, leftovers of the hosted tool's runtime, a network address a board would load, a link to a board that does not exist, and any text given with `--find` that is still present. It exits with 1 when it reports anything.
-
-`move` takes a folder that holds a hosted canvas's `canvas.json` and its board files, and writes `boards/`, `assets/fonts/` and `canvas.json` into the canvas folder. It refuses a canvas that already has boards. Downloading the hosted canvas is outside the kit: it needs the hosted tool's own account and tools. Boards that have logic of their own, use template values or draw another board inside them are still moved, and are listed for a look by hand.
+`check` reads the folder (default `design`) and changes nothing. It reports a board without a file and a file without a board, `order` that differs from `boards`, a page that does not exist, overlapping frames, a draft-named board (`Trial-`) outside the `trials` page, a narrow board apart from its wide counterpart, a network address a board would load, a link to a board that does not exist, and any text given with `--find` that is still present. It exits with 1 when it reports anything.
 
 ## Rules
 

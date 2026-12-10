@@ -120,60 +120,10 @@ check('example: no two frames on one page overlap', () => {
   }
 });
 
-// ---- kit design move / check ----
+// ---- kit design check ----
 
 const os = require('os');
-const { moveCanvas, checkCanvas } = require('../lib/design');
-
-function hostedBoard(body, { head = '<style>body{margin:0}</style>', logic = '' } = {}) {
-  return (
-    '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<title>A board</title>\n' +
-    '<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n' +
-    head +
-    '\n</helmet>\n' +
-    body +
-    '\n</x-dc>\n<script type="text/x-dc" data-dc-script>\nclass Component extends DCLogic {\nrenderVals() {\nreturn {};\n}\n' +
-    logic +
-    '}\n</script>\n</body>\n</html>'
-  );
-}
-
-function hostedCanvas(dir) {
-  const font = Buffer.from('not a real font').toString('base64');
-  fs.writeFileSync(
-    path.join(dir, 'canvas.json'),
-    JSON.stringify({
-      v: 3,
-      title: 'Moved',
-      launch: { page: 'screens', view: 'canvas' },
-      pages: [
-        { id: 'screens', name: 'Screens' },
-        { id: 'trials', name: 'Trials' },
-      ],
-      boards: {
-        'Home.dc.html': { x: 0, y: 0, w: 400, h: 300, page: 'screens', title: 'Home' },
-        'Trial-Home.dc.html': { x: 0, y: 0, w: 400, h: 300, page: 'trials', title: 'Draft' },
-      },
-      order: ['Home.dc.html', 'Trial-Home.dc.html'],
-      notes: {
-        b: { page: 'screens', x: 0, y: -200, w: 300, text: 'Old', maxW: 900 },
-        a: { page: 'trials', x: 0, y: -200, w: 300, text: 'Draft', fill: 'orange' },
-      },
-      noteOrder: ['a', 'b'],
-      attachments: {},
-    }),
-  );
-  fs.writeFileSync(
-    path.join(dir, 'Home.dc.html'),
-    hostedBoard('<div style="width:400px;height:300px">Home</div>', {
-      head: `<style>@font-face{font-family:'My Face';src:url(data:font/woff2;base64,${font})}body{margin:0}</style>`,
-    }),
-  );
-  fs.writeFileSync(
-    path.join(dir, 'Trial-Home.dc.html'),
-    hostedBoard('<div>Draft</div>', { logic: 'extra() {}\n' }),
-  );
-}
+const { checkCanvas } = require('../lib/design');
 
 function inTemp(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-design-'));
@@ -183,97 +133,6 @@ function inTemp(fn) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
-
-check(
-  'move: boards become plain documents, fonts become files, the structure file becomes format 1',
-  () => {
-    inTemp((dir) => {
-      const source = path.join(dir, 'download');
-      const dest = path.join(dir, 'design');
-      fs.mkdirSync(source);
-      hostedCanvas(source);
-      const report = moveCanvas(source, dest);
-      assert(report.boards.length === 2, 'two boards moved');
-      const home = fs.readFileSync(path.join(dest, 'boards', 'Home.html'), 'utf8');
-      for (const left of ['<x-dc', '<helmet', 'support.js', 'text/x-dc', 'data:font'])
-        assert(!home.includes(left), `Home.html still has ${left}`);
-      assert(home.includes('<div style="width:400px;height:300px">Home</div>'), 'the body is kept');
-      assert(
-        /<head>[\s\S]*body\{margin:0\}[\s\S]*<\/head>/.test(home),
-        'head content moved into the head',
-      );
-      const fontRef = /url\(\.\.\/assets\/fonts\/(My-Face-[0-9a-f]{8}\.woff2)\)/.exec(home);
-      assert(fontRef, 'the font is referenced by path');
-      assert(
-        fs.readFileSync(path.join(dest, 'assets', 'fonts', fontRef[1]), 'utf8') ===
-          'not a real font',
-        'the font file holds the bytes',
-      );
-      const canvas = JSON.parse(fs.readFileSync(path.join(dest, 'canvas.json'), 'utf8'));
-      assert(
-        canvas.format === 1 && !('v' in canvas) && !('attachments' in canvas),
-        'format 1 without the dropped fields',
-      );
-      assert(
-        JSON.stringify(canvas.order) === '["Home.html","Trial-Home.html"]',
-        'order uses the new names',
-      );
-      assert(
-        JSON.stringify(Object.keys(canvas.notes)) === '["a","b"]',
-        'notes follow the note order',
-      );
-      assert(
-        !('maxW' in canvas.notes.b) && report.dropped.includes('maxW'),
-        'an unknown note field is dropped and reported',
-      );
-      assert(JSON.stringify(canvas.launch) === '{"page":"screens"}', 'launch keeps the page only');
-      assert(
-        report.odd.length === 1 && report.odd[0].board === 'Trial-Home.html',
-        'a board with logic of its own is reported for a look by hand',
-      );
-      assert(checkCanvas(dest).findings.length === 0, 'the moved canvas passes the check');
-    });
-  },
-);
-
-check('move: refuses a canvas that already has boards, and a folder that is not a download', () => {
-  inTemp((dir) => {
-    const source = path.join(dir, 'download');
-    const dest = path.join(dir, 'design');
-    fs.mkdirSync(source);
-    hostedCanvas(source);
-    moveCanvas(source, dest);
-    let message = '';
-    try {
-      moveCanvas(source, dest);
-    } catch (error) {
-      message = error.message;
-    }
-    assert(message.includes('already has boards'), `second move: ${message}`);
-    message = '';
-    try {
-      moveCanvas(EXAMPLE, path.join(dir, 'other'));
-    } catch (error) {
-      message = error.message;
-    }
-    assert(
-      message.includes('already in the repository format'),
-      `moving a moved canvas: ${message}`,
-    );
-  });
-});
-
-check('move: into the empty canvas that init copies', () => {
-  inTemp((dir) => {
-    const source = path.join(dir, 'download');
-    const dest = path.join(dir, 'design');
-    fs.mkdirSync(source);
-    fs.mkdirSync(dest);
-    hostedCanvas(source);
-    fs.copyFileSync(EMPTY, path.join(dest, 'canvas.json'));
-    assert(moveCanvas(source, dest).boards.length === 2, 'moved over the empty canvas');
-  });
-});
 
 check('check: the example is clean but for the board left out on purpose', () => {
   const { findings } = checkCanvas(EXAMPLE);
@@ -297,7 +156,7 @@ check('check: reports what breaks the format', () => {
       path.join(dir, 'boards', 'B.html'),
       board('<img src="https://example.com/a.png">'),
     );
-    fs.writeFileSync(path.join(dir, 'boards', 'Trial-C.html'), board('<x-dc></x-dc>'));
+    fs.writeFileSync(path.join(dir, 'boards', 'Trial-C.html'), board());
     fs.writeFileSync(path.join(dir, 'boards', 'Stray.html'), board());
     fs.writeFileSync(
       path.join(dir, 'canvas.json'),
@@ -329,13 +188,12 @@ check('check: reports what breaks the format', () => {
       'A page that does not exist (1)',
       'Overlapping frames on one page (1)',
       'A board named Trial- outside the draft page (1)',
-      "Leftovers of the hosted tool's runtime in a board (1)",
       'A network address a board would load (1)',
       'A link to a board that does not exist (1)',
       '"old word" is still present (2)',
     ])
       assert(titles.includes(expected), `missing "${expected}" in: ${titles.join(' | ')}`);
-    assert(checkCanvas(dir).findings.length === 9, 'nothing else is reported');
+    assert(checkCanvas(dir).findings.length === 8, 'nothing else is reported');
   });
 });
 
