@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "title": "Canvas title",
+  "launch": { "page": "screens" },
+  "pages": [
+    { "id": "elements", "name": "Elements" },
+    { "id": "components", "name": "Components" },
+    { "id": "screens", "name": "Screens" },
+    { "id": "trials", "name": "Trials" }
+  ],
+  "boards": {},
+  "order": [],
+  "notes": {}
+}

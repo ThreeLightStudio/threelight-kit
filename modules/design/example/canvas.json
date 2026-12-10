@@ -1,0 +1,155 @@
+{
+  "format": 1,
+  "title": "Jotter design",
+  "launch": { "page": "screens" },
+  "pages": [
+    { "id": "elements", "name": "Elements" },
+    { "id": "screens", "name": "Screens" },
+    { "id": "trials", "name": "Trials" }
+  ],
+  "boards": {
+    "Colors.html": {
+      "page": "elements",
+      "x": 0,
+      "y": 160,
+      "w": 480,
+      "h": 320,
+      "title": "Colors",
+      "expand": "fill",
+      "is_interactive": false
+    },
+    "Type.html": {
+      "page": "elements",
+      "x": 580,
+      "y": 160,
+      "w": 480,
+      "h": 320,
+      "title": "Type",
+      "expand": "fill",
+      "is_interactive": false
+    },
+    "Home.html": {
+      "page": "screens",
+      "x": 0,
+      "y": 160,
+      "w": 420,
+      "h": 640,
+      "title": "Home \u00b7 pin a note",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Note-Edit.html": {
+      "page": "screens",
+      "x": 520,
+      "y": 160,
+      "w": 720,
+      "h": 640,
+      "title": "Note \u00b7 editing with memos",
+      "expand": "fill",
+      "is_interactive": false
+    },
+    "Search.html": {
+      "page": "screens",
+      "x": 1340,
+      "y": 160,
+      "w": 420,
+      "h": 640,
+      "title": "Search",
+      "expand": "fill",
+      "is_interactive": false
+    },
+    "Settings.html": {
+      "page": "screens",
+      "x": 0,
+      "y": 1060,
+      "w": 420,
+      "h": 640,
+      "title": "Settings",
+      "expand": "fill",
+      "is_interactive": false
+    },
+    "Empty-State.html": {
+      "page": "screens",
+      "x": 520,
+      "y": 1060,
+      "w": 420,
+      "h": 640,
+      "title": "Empty state",
+      "expand": "fill",
+      "is_interactive": false
+    },
+    "Trash.html": {
+      "page": "screens",
+      "x": 1040,
+      "y": 1060,
+      "w": 420,
+      "h": 640,
+      "expand": "fill",
+      "is_interactive": false
+    },
+    "Archive.html": {
+      "page": "screens",
+      "x": 1560,
+      "y": 1060,
+      "w": 420,
+      "h": 640,
+      "title": "Archive \u00b7 file not drawn yet",
+      "expand": "fill",
+      "is_interactive": false
+    }
+  },
+  "order": [
+    "Colors.html",
+    "Type.html",
+    "Home.html",
+    "Note-Edit.html",
+    "Search.html",
+    "Settings.html",
+    "Empty-State.html",
+    "Trash.html",
+    "Archive.html"
+  ],
+  "notes": {
+    "e-title": { "page": "elements", "x": 0, "y": 0, "w": 900, "text": "Values", "kind": "title1" },
+    "s-row1": { "page": "screens", "x": 0, "y": 0, "w": 900, "text": "Everyday", "kind": "title1" },
+    "s-row2": {
+      "page": "screens",
+      "x": 0,
+      "y": 900,
+      "w": 900,
+      "text": "Housekeeping",
+      "kind": "title1"
+    },
+    "n-blue": {
+      "page": "screens",
+      "x": 1860,
+      "y": 160,
+      "w": 320,
+      "text": "Confirmed: the home list.\n\nPinned notes keep a green border.",
+      "fill": "blue"
+    },
+    "n-orange": {
+      "page": "screens",
+      "x": 1860,
+      "y": 400,
+      "w": 320,
+      "text": "Open: should search look inside the trash?",
+      "fill": "orange"
+    },
+    "n-yellow": {
+      "page": "screens",
+      "x": 1860,
+      "y": 640,
+      "w": 320,
+      "text": "Idea: show the note count under each title.",
+      "fill": "yellow"
+    },
+    "n-plain": {
+      "page": "screens",
+      "x": 1860,
+      "y": 880,
+      "w": 320,
+      "text": "Plain note with no fill."
+    }
+  }
+}

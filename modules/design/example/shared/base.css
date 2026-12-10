@@ -1,0 +1,58 @@
+/* Shared by the example boards: system fonts, one palette, no network. */
+:root {
+  --ink: #1f2430;
+  --sub: #5d6575;
+  --line: #dde1e8;
+  --paper: #ffffff;
+  --accent: #2f6f4f;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.bar a {
+  color: var(--accent);
+  font-weight: 400;
+  text-decoration: none;
+}
+.card {
+  margin: 12px 16px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.card b {
+  display: block;
+}
+.card span {
+  color: var(--sub);
+  font-size: 13px;
+}
+.empty {
+  padding: 120px 40px;
+  text-align: center;
+  color: var(--sub);
+}
+.mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 13px;
+}

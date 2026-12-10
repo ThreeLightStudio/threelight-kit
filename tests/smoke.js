@@ -24,7 +24,7 @@ const { execFileSync } = require('child_process');
 const KIT = path.resolve(__dirname, '..', 'kit');
 const FULL = process.env.SMOKE_FULL === '1' || process.argv.includes('--full');
 
-const MODULES = ['agents', 'git', 'quality', 'typescript'];
+const MODULES = ['agents', 'design', 'git', 'quality', 'typescript'];
 
 // --- tiny harness -----------------------------------------------------------
 
@@ -177,7 +177,7 @@ check('create is gone: fails like an unknown command', () => {
   assertIncludes(r.stderr, 'Usage: kit', 'stderr');
 });
 
-check('list shows exactly the four modules, no presets', () => {
+check('list shows exactly the five modules, no presets', () => {
   const r = runKit(['list']);
   assertEq(r.status, 0, 'exit status');
   assert(!r.stdout.includes('Presets'), 'no preset section');

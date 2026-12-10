@@ -110,7 +110,7 @@ The viewer is copied into the repository as one file with a version marker. The 
 - `format` is new. The viewer and the check refuse a number they do not know.
 - A board's key is its file name under `boards/`. Every key has a file and every file has a key.
 - `x`, `y`, `w`, `h` are in canvas units, one unit to one CSS pixel at 100% zoom. Frames on one page do not overlap.
-- `expand: "fill"`: the board's content is stretched to the frame height. Without it the board is shown at its natural height inside the frame.
+- `expand`: kept for compatibility with the existing files. The viewer draws every board at `w`×`h` and ignores the field.
 - `is_interactive: true`: clicks go into the board. On every other board a drag pans the canvas.
 - `order` is the drawing and reading order of boards.
 - A note has `text`, a position and a width; its height follows the text. `fill` is `blue`, `orange` or `yellow`, or absent. `kind: "title1"` marks a heading.
@@ -131,6 +131,7 @@ A board may carry memos about single spots on the screen it draws. One canvas al
 - A rail down the left side of the board holds the memos. The screen is drawn to its right at its real width, so the board is wider than the screen by the rail.
 - Each memo sits at the height of the spot it is about, and a numbered pin marks that spot on the screen's edge.
 - The rail is annotation, not design. It is marked so that the viewer can hide it and the check can tell it from the screen.
+  The marking is by attribute: the rail element carries `data-canvas-rail`, each memo `data-canvas-memo`, and each numbered pin on the screen `data-canvas-pin`. To hide memos the viewer sets `data-canvas-memos="hidden"` on the board's `<html>` element and injects a style that hides the rail and the pins; the memo count is the number of `data-canvas-memo` elements.
 - A sticky note on the canvas speaks about a group of boards; a memo in the rail speaks about one spot.
 
 The existing boards place a memo with CSS anchor positioning and fall back to a plain numbered list where a browser lacks it. Whether to keep that or fix positions when the board is written is open (section 12).
