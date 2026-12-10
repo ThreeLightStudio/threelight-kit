@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="canvas-viewer" content="0.1.0" />
+    <title>Design canvas</title>
+    <style>
+      :root {
+        --ink: #1b1b1a;
+        --sub: #55554f;
+        --line: #d5d5cf;
+        --ground: #f1f1ee;
+        --surface: #ffffff;
+        --accent: #1b4fcc;
+        --accent-hover: #163fa3;
+        --missing: #8a8a84;
+        --note-blue: #e3ecff;
+        --note-orange: #ffe9d2;
+        --note-yellow: #fff4b8;
+        --font: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif;
+        --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+        --bar-h: 48px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--ground);
+        color: var(--ink);
+        font: 14px/1.6 var(--font);
+      }
+      a {
+        color: var(--accent);
+      }
+      a:hover {
+        color: var(--accent-hover);
+      }
+      #bar {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: var(--bar-h);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        z-index: 10;
+      }
+      #title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      #tabs {
+        display: flex;
+        align-self: stretch;
+        gap: 16px;
+      }
+      #tabs a {
+        display: flex;
+        align-items: center;
+        color: var(--sub);
+        text-decoration: none;
+        font-size: 13px;
+        border-bottom: 2px solid transparent;
+        padding-top: 2px;
+      }
+      #tabs a[aria-current='page'] {
+        color: var(--ink);
+        font-weight: 600;
+        border-bottom-color: var(--accent);
+      }
+      #spacer {
+        flex: 1;
+      }
+      #path {
+        font: 12px/1 var(--mono);
+        color: var(--sub);
+        white-space: nowrap;
+      }
+      #bar button {
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font: 13px var(--font);
+        cursor: pointer;
+      }
+      #bar button:hover {
+        border-color: var(--sub);
+      }
+      #zoom-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      #zoom-level {
+        width: 48px;
+        text-align: center;
+        font-size: 13px;
+      }
+      #view {
+        position: fixed;
+        inset: var(--bar-h) 0 0 0;
+        overflow: hidden;
+        touch-action: none;
+      }
+      /* Panning is the middle button or a scroll. A plain drag is left to the browser, so text can be selected. */
+      #view.panning {
+        cursor: grabbing;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #plane {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      #banner {
+        position: absolute;
+        inset: 0 0 auto 0;
+        padding: 10px 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        line-height: 1.5;
+        z-index: 5;
+      }
+      #banner code {
+        font-family: var(--mono);
+      }
+      #message {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 24px;
+        pointer-events: none;
+        z-index: 4;
+      }
+      #message h2 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      #message p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--sub);
+      }
+      .frame {
+        position: absolute;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-sizing: content-box;
+      }
+      .frame iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: var(--surface);
+      }
+      .frame.quiet iframe {
+        pointer-events: none;
+      }
+      .frame.linked {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .frame.missing {
+        border: 1px dashed var(--missing);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 16px;
+      }
+      .frame.missing strong {
+        font-weight: 600;
+        color: var(--ink);
+        font-size: 16px;
+      }
+      .frame.missing code {
+        font: 12px/1.5 var(--mono);
+        color: var(--sub);
+        margin-top: 4px;
+        word-break: break-all;
+      }
+      .head {
+        position: absolute;
+        width: 0;
+        height: 0;
+      }
+      .head-inner {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: calc(var(--w) * var(--z) * 1px);
+        padding-bottom: 4px;
+        transform-origin: 0 100%;
+        transform: scale(var(--iz));
+      }
+      .head .t {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 11px;
+        line-height: 18px;
+        color: var(--sub);
+      }
+      .head .row {
+        display: none;
+        align-items: baseline;
+        gap: 12px;
+        height: 24px;
+        font-size: 12px;
+        line-height: 24px;
+      }
+      .head .row .t {
+        flex: 1;
+        min-width: 0;
+        font-size: 12px;
+        line-height: 24px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .head .row a {
+        flex: none;
+        font-size: 12px;
+        text-decoration: none;
+      }
+      .head .row a:hover {
+        text-decoration: underline;
+      }
+      .head .meta {
+        display: none;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font: 11px/18px var(--mono);
+        color: var(--sub);
+      }
+      .head.wide .row {
+        display: flex;
+      }
+      .head.wide .meta {
+        display: block;
+      }
+      .head.wide .compact {
+        display: none;
+      }
+      .note {
+        position: absolute;
+        margin: 0;
+        color: var(--ink);
+      }
+      .note.sticky {
+        padding: 20px;
+        font-size: 15px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+      .note.sticky.blue {
+        background: var(--note-blue);
+        border-color: transparent;
+      }
+      .note.sticky.orange {
+        background: var(--note-orange);
+        border-color: transparent;
+      }
+      .note.sticky.yellow {
+        background: var(--note-yellow);
+        border-color: transparent;
+      }
+      .note.title1 {
+        font-size: 72px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <header id="bar">
+      <h1 id="title">Design canvas</h1>
+      <nav id="tabs" aria-label="Pages"></nav>
+      <div id="spacer"></div>
+      <span id="path"></span>
+      <div id="zoom-group">
+        <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+        <span id="zoom-level">100%</span>
+        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="fit">Fit</button>
+      </div>
+    </header>
+    <main id="view">
+      <div id="plane"></div>
+      <div id="banner" hidden></div>
+      <div id="message" hidden>
+        <h2></h2>
+        <p></p>
+      </div>
+    </main>
+    <script>
+      (function () {
+        'use strict';
+
+        var MIN_Z = 0.05;
+        var MAX_Z = 4;
+        var STEP = 1.25;
+        var MARGIN = 48;
+        var WIDE_AT = 320;
+
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var view = $('view');
+        var plane = $('plane');
+        var banner = $('banner');
+        var message = $('message');
+
+        var canvas = null;
+        var base = null; // URL of the folder that holds canvas.json
+        var page = null;
+        var linkedKey = null;
+        var z = 1;
+        var tx = 0;
+        var ty = 0;
+        var items = []; // board records of the current page
+        var scheduled = false;
+
+        function showMessage(heading, body) {
+          message.querySelector('h2').textContent = heading;
+          message.querySelector('p').textContent = body;
+          message.hidden = false;
+        }
+
+        function stemOf(key) {
+          return key.replace(/\.html$/, '');
+        }
+
+        function boardUrl(key) {
+          return new URL('boards/' + encodeURIComponent(key), base).href;
+        }
+
+        function clamp(v) {
+          return Math.min(MAX_Z, Math.max(MIN_Z, v));
+        }
+
+        function readHash() {
+          return new URLSearchParams(location.hash.replace(/^#/, ''));
+        }
+
+        function canvasTarget() {
+          var param = new URLSearchParams(location.search).get('canvas');
+          if (param === null || param === '') {
+            var folder = location.pathname.split('/').filter(Boolean);
+            folder.pop();
+            var name = folder.length ? folder[folder.length - 1] + '/' : '';
+            return { url: new URL('canvas.json', location.href), shown: name + 'canvas.json' };
+          }
+          if (/^[\\/]/.test(param) || /^[a-z][a-z0-9+.-]*:/i.test(param) || /[\\]/.test(param)) {
+            return null;
+          }
+          return { url: new URL(param, location.href), shown: param };
+        }
+
+        // ---- page, tabs, drawing ----
+
+        function renderTabs() {
+          var nav = $('tabs');
+          nav.textContent = '';
+          canvas.pages.forEach(function (p) {
+            var a = document.createElement('a');
+            a.href = '#page=' + encodeURIComponent(p.id);
+            a.textContent = p.name || p.id;
+            if (p.id === page) a.setAttribute('aria-current', 'page');
+            nav.appendChild(a);
+          });
+        }
+
+        function makeHead(key, entry) {
+          var head = document.createElement('div');
+          head.className = 'head';
+          head.style.left = entry.x + 'px';
+          head.style.top = entry.y - 1 + 'px';
+          var inner = document.createElement('div');
+          inner.className = 'head-inner';
+          inner.style.setProperty('--w', String(entry.w));
+          var title = entry.title || stemOf(key);
+          var compact = document.createElement('span');
+          compact.className = 't compact';
+          compact.textContent = title;
+          var row = document.createElement('div');
+          row.className = 'row';
+          var rowTitle = document.createElement('span');
+          rowTitle.className = 't';
+          rowTitle.textContent = title;
+          var open = document.createElement('a');
+          open.href = boardUrl(key);
+          open.target = '_blank';
+          open.rel = 'noopener';
+          open.textContent = 'Open ↗';
+          row.appendChild(rowTitle);
+          row.appendChild(open);
+          var meta = document.createElement('div');
+          meta.className = 'meta';
+          inner.appendChild(compact);
+          inner.appendChild(row);
+          inner.appendChild(meta);
+          head.appendChild(inner);
+          return { el: head, meta: meta };
+        }
+
+        function updateMeta(item) {
+          var text = stemOf(item.key);
+          if (item.key === linkedKey) text += ' · linked';
+          if (item.memos) text += ' · ' + item.memos + (item.memos === 1 ? ' memo' : ' memos');
+          item.meta.textContent = text;
+        }
+
+        function drawPage() {
+          plane.textContent = '';
+          items = [];
+          message.hidden = true;
+          var count = 0;
+          canvas.order.forEach(function (key) {
+            var entry = canvas.boards[key];
+            if (!entry || entry.page !== page) return;
+            count++;
+            var frame = document.createElement('div');
+            frame.className = 'frame' + (entry.is_interactive ? '' : ' quiet');
+            frame.style.left = entry.x - 1 + 'px';
+            frame.style.top = entry.y - 1 + 'px';
+            frame.style.width = entry.w + 'px';
+            frame.style.height = entry.h + 'px';
+            var head = makeHead(key, entry);
+            var item = {
+              key: key,
+              entry: entry,
+              frame: frame,
+              head: head.el,
+              meta: head.meta,
+              state: 'idle',
+              doc: null,
+              memos: 0,
+            };
+            updateMeta(item);
+            plane.appendChild(frame);
+            plane.appendChild(head.el);
+            items.push(item);
+          });
+          Object.keys(canvas.notes).forEach(function (id) {
+            var n = canvas.notes[id];
+            if (!n || n.page !== page) return;
+            var el = document.createElement('div');
+            var fill = ['blue', 'orange', 'yellow'].indexOf(n.fill) >= 0 ? n.fill : '';
+            el.className = n.kind === 'title1' ? 'note title1' : 'note sticky ' + fill;
+            el.style.left = n.x + 'px';
+            el.style.top = n.y + 'px';
+            if (n.kind !== 'title1') el.style.width = n.w + 'px';
+            el.textContent = String(n.text == null ? '' : n.text);
+            el.dataset.noteId = id;
+            plane.appendChild(el);
+          });
+          if (count === 0) {
+            showMessage('No boards on this page', 'Notes on this page, if any, are still shown.');
+          }
+          renderTabs();
+          applyLinked();
+        }
+
+        function applyLinked() {
+          items.forEach(function (item) {
+            var on = item.key === linkedKey;
+            item.frame.classList.toggle('linked', on);
+            updateMeta(item);
+          });
+        }
+
+        // ---- transform, lazy loading ----
+
+        function apply() {
+          plane.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
+          plane.style.setProperty('--z', String(z));
+          plane.style.setProperty('--iz', String(1 / z));
+          $('zoom-level').textContent = Math.round(z * 100) + '%';
+          items.forEach(function (item) {
+            item.head.classList.toggle('wide', item.entry.w * z >= WIDE_AT);
+          });
+          if (!scheduled) {
+            scheduled = true;
+            requestAnimationFrame(function () {
+              scheduled = false;
+              loadNear();
+            });
+          }
+        }
+
+        function loadNear() {
+          var vw = view.clientWidth;
+          var vh = view.clientHeight;
+          var left = (-tx - vw) / z;
+          var right = (-tx + 2 * vw) / z;
+          var top = (-ty - vh) / z;
+          var bottom = (-ty + 2 * vh) / z;
+          items.forEach(function (item) {
+            if (item.state !== 'idle') return;
+            var e = item.entry;
+            if (e.x + e.w < left || e.x > right || e.y + e.h < top || e.y > bottom) return;
+            loadBoard(item);
+          });
+        }
+
+        function targetKey(href, from) {
+          var url;
+          try {
+            url = new URL(href, from);
+          } catch (error) {
+            return null;
+          }
+          var prefix = new URL('boards/', base).href;
+          if (url.origin !== new URL(base).origin || url.href.indexOf(prefix) !== 0) return null;
+          var rest = url.pathname.slice(new URL(prefix).pathname.length);
+          try {
+            rest = decodeURIComponent(rest);
+          } catch (error) {
+            return null;
+          }
+          return Object.prototype.hasOwnProperty.call(canvas.boards, rest) ? rest : null;
+        }
+
+        function onBoardLoaded(item, iframe) {
+          var doc;
+          try {
+            doc = iframe.contentDocument;
+          } catch (error) {
+            doc = null;
+          }
+          if (!doc) return;
+          item.doc = doc;
+          item.memos = doc.querySelectorAll('[data-canvas-memo]').length;
+          updateMeta(item);
+          if (item.entry.is_interactive) {
+            bindPan(doc, doc.documentElement, iframe);
+            doc.addEventListener('click', function (event) {
+              var a = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+              if (!a) return;
+              var key = targetKey(a.getAttribute('href'), doc.location.href);
+              if (!key) return;
+              event.preventDefault();
+              location.hash =
+                'page=' +
+                encodeURIComponent(canvas.boards[key].page) +
+                '&board=' +
+                encodeURIComponent(stemOf(key));
+            });
+          }
+        }
+
+        function loadBoard(item) {
+          item.state = 'loading';
+          var url = boardUrl(item.key);
+          fetch(url, { method: 'HEAD' })
+            .then(function (res) {
+              if (!res.ok) throw new Error('missing');
+              var iframe = document.createElement('iframe');
+              iframe.title = item.entry.title || stemOf(item.key);
+              iframe.setAttribute(
+                'sandbox',
+                item.entry.is_interactive ? 'allow-same-origin allow-scripts' : 'allow-same-origin',
+              );
+              // A board is drawn at its frame's size. What does not fit is cut off, not scrolled.
+              iframe.setAttribute('scrolling', 'no');
+              iframe.addEventListener('load', function () {
+                onBoardLoaded(item, iframe);
+              });
+              iframe.src = url;
+              item.frame.appendChild(iframe);
+              item.state = 'loaded';
+            })
+            .catch(function () {
+              item.state = 'missing';
+              item.frame.classList.add('missing');
+              var strong = document.createElement('strong');
+              strong.textContent = 'File not found';
+              var code = document.createElement('code');
+              code.textContent = 'boards/' + item.key;
+              item.frame.appendChild(strong);
+              item.frame.appendChild(code);
+            });
+        }
+
+        // ---- navigation ----
+
+        function zoomAt(px, py, factor) {
+          var next = clamp(z * factor);
+          tx = px - ((px - tx) * next) / z;
+          ty = py - ((py - ty) * next) / z;
+          z = next;
+          apply();
+        }
+
+        function fit() {
+          var minX = Infinity;
+          var minY = Infinity;
+          var maxX = -Infinity;
+          var maxY = -Infinity;
+          function add(x0, y0, x1, y1) {
+            minX = Math.min(minX, x0);
+            minY = Math.min(minY, y0);
+            maxX = Math.max(maxX, x1);
+            maxY = Math.max(maxY, y1);
+          }
+          items.forEach(function (item) {
+            var e = item.entry;
+            add(e.x, e.y - 50, e.x + e.w, e.y + e.h);
+          });
+          plane.querySelectorAll('.note').forEach(function (el) {
+            var x = parseFloat(el.style.left);
+            var y = parseFloat(el.style.top);
+            add(x, y, x + Math.max(el.offsetWidth, el.scrollWidth), y + el.offsetHeight);
+          });
+          var vw = view.clientWidth;
+          var vh = view.clientHeight;
+          if (minX === Infinity) {
+            z = 1;
+            tx = MARGIN;
+            ty = MARGIN;
+            apply();
+            return;
+          }
+          var bw = Math.max(1, maxX - minX);
+          var bh = Math.max(1, maxY - minY);
+          z = clamp(Math.min(1, (vw - 2 * MARGIN) / bw, (vh - 2 * MARGIN) / bh));
+          tx = (vw - bw * z) / 2 - minX * z;
+          ty = (vh - bh * z) / 2 - minY * z;
+          apply();
+        }
+
+        function focusBoard(key) {
+          var e = canvas.boards[key];
+          var vw = view.clientWidth;
+          var vh = view.clientHeight;
+          z = clamp(Math.min(1, (vw - 2 * MARGIN) / e.w, (vh - 2 * MARGIN - 28) / e.h));
+          tx = MARGIN - e.x * z;
+          ty = MARGIN + 28 - e.y * z;
+          apply();
+        }
+
+        function validPage(id) {
+          return canvas.pages.some(function (p) {
+            return p.id === id;
+          });
+        }
+
+        function route() {
+          var params = readHash();
+          var stem = params.get('board');
+          var wantPage = params.get('page');
+          var key = null;
+          if (stem) {
+            key =
+              Object.keys(canvas.boards).find(function (k) {
+                return stemOf(k) === stem;
+              }) || null;
+          }
+          banner.hidden = true;
+          if (key) {
+            wantPage = canvas.boards[key].page;
+          } else if (stem) {
+            banner.textContent = '';
+            banner.appendChild(document.createTextNode('No board named '));
+            var code = document.createElement('code');
+            code.textContent = stem;
+            banner.appendChild(code);
+            banner.appendChild(
+              document.createTextNode(' on any page. It may have been renamed.'),
+            );
+            banner.hidden = false;
+          }
+          if (!validPage(wantPage)) wantPage = null;
+          if (!wantPage) {
+            wantPage = validPage(canvas.launch && canvas.launch.page)
+              ? canvas.launch.page
+              : canvas.pages[0].id;
+          }
+          var changed = wantPage !== page || !plane.firstChild;
+          page = wantPage;
+          linkedKey = key;
+          if (changed) drawPage();
+          else applyLinked();
+          if (key) focusBoard(key);
+          else if (changed) fit();
+        }
+
+        // ---- input ----
+
+        // Where an event is, in the window's own coordinates. An event from inside
+        // a board is in that board's coordinates, which the plane has scaled.
+        function pointOf(event, iframe) {
+          if (!iframe) return { x: event.clientX, y: event.clientY };
+          var rect = iframe.getBoundingClientRect();
+          return { x: rect.left + event.clientX * z, y: rect.top + event.clientY * z };
+        }
+
+        function onWheel(event, iframe) {
+          event.preventDefault();
+          var unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.clientHeight : 1;
+          var dx = event.deltaX * unit;
+          var dy = event.deltaY * unit;
+          if (event.ctrlKey || event.metaKey) {
+            var at = pointOf(event, iframe);
+            var rect = view.getBoundingClientRect();
+            zoomAt(at.x - rect.left, at.y - rect.top, Math.exp(-dy * 0.0025));
+          } else {
+            tx -= dx;
+            ty -= dy;
+            apply();
+          }
+        }
+
+        // Panning and zooming are bound to the view and, again, to the document of
+        // every board that takes the pointer: such a board would otherwise keep
+        // the scroll and the middle button to itself.
+        var drag = null;
+        function bindPan(target, captureOn, iframe) {
+          target.addEventListener(
+            'wheel',
+            function (event) {
+              onWheel(event, iframe);
+            },
+            { passive: false },
+          );
+          target.addEventListener('pointerdown', function (event) {
+            // Only the middle button pans. The primary button (and a three-finger
+            // drag, which the system sends as one) selects text as on any page.
+            if (event.button !== 1) return;
+            event.preventDefault();
+            var at = pointOf(event, iframe);
+            drag = { id: event.pointerId, x: at.x, y: at.y };
+            try {
+              captureOn.setPointerCapture(event.pointerId);
+            } catch (error) {
+              // The pan still follows the pointer while it stays over the target.
+            }
+            view.classList.add('panning');
+          });
+          target.addEventListener('pointermove', function (event) {
+            if (!drag || drag.id !== event.pointerId) return;
+            var at = pointOf(event, iframe);
+            var dx = at.x - drag.x;
+            var dy = at.y - drag.y;
+            tx += dx;
+            ty += dy;
+            drag.x = at.x;
+            drag.y = at.y;
+            apply();
+          });
+          function endDrag(event) {
+            if (!drag || drag.id !== event.pointerId) return;
+            drag = null;
+            view.classList.remove('panning');
+          }
+          // Keep the middle button from starting the browser's own autoscroll or opening a link.
+          target.addEventListener('mousedown', function (event) {
+            if (event.button === 1) event.preventDefault();
+          });
+          target.addEventListener('auxclick', function (event) {
+            if (event.button === 1) event.preventDefault();
+          });
+          target.addEventListener('pointerup', endDrag);
+          target.addEventListener('pointercancel', endDrag);
+        }
+        bindPan(view, view, null);
+
+        $('zoom-in').addEventListener('click', function () {
+          zoomAt(view.clientWidth / 2, view.clientHeight / 2, STEP);
+        });
+        $('zoom-out').addEventListener('click', function () {
+          zoomAt(view.clientWidth / 2, view.clientHeight / 2, 1 / STEP);
+        });
+        $('fit').addEventListener('click', fit);
+        window.addEventListener('resize', apply);
+        window.addEventListener('hashchange', route);
+
+        // ---- start ----
+
+        function normalize(data) {
+          data.pages = Array.isArray(data.pages) ? data.pages : [];
+          data.boards = data.boards && typeof data.boards === 'object' ? data.boards : {};
+          data.notes = data.notes && typeof data.notes === 'object' ? data.notes : {};
+          data.order = Array.isArray(data.order) ? data.order : Object.keys(data.boards);
+          if (!data.pages.length) data.pages = [{ id: 'main', name: 'Main' }];
+          return data;
+        }
+
+        var target = canvasTarget();
+        if (!target) {
+          showMessage(
+            "Can't read canvas.json",
+            'The canvas parameter must be a relative path, with no scheme.',
+          );
+        } else {
+          $('path').textContent = target.shown;
+          fetch(target.url.href)
+            .then(function (res) {
+              if (!res.ok) throw new Error('status ' + res.status);
+              return res.json();
+            })
+            .then(
+              function (data) {
+                $('path').textContent = target.shown + ' · format ' + data.format;
+                $('title').textContent = data.title || 'Design canvas';
+                document.title = data.title || 'Design canvas';
+                if (data.format !== 1) {
+                  showMessage(
+                    'This canvas uses format ' + data.format,
+                    'This viewer reads format 1. Copy the newer viewer from the kit, then reload.',
+                  );
+                  return;
+                }
+                canvas = normalize(data);
+                base = new URL('./', target.url).href;
+                route();
+              },
+              function () {
+                showMessage(
+                  "Can't read canvas.json",
+                  'If this page was opened straight from disk, serve the folder with a local server and reload.',
+                );
+              },
+            );
+        }
+      })();
+    </script>
+  </body>
+</html>
