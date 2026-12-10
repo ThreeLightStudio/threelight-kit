@@ -111,7 +111,7 @@ The viewer is copied into the repository as one file with a version marker. The 
 - A board's key is its file name under `boards/`. Every key has a file and every file has a key.
 - `x`, `y`, `w`, `h` are in canvas units, one unit to one CSS pixel at 100% zoom. Frames on one page do not overlap.
 - `expand`: kept for compatibility with the existing files. The viewer draws every board at `w`×`h` and ignores the field.
-- `is_interactive: true`: clicks go into the board. On every other board a drag pans the canvas.
+- `is_interactive: true`: clicks go into the board. Every other board ignores the pointer.
 - `order` is the drawing and reading order of boards.
 - A note has `text`, a position and a width; its height follows the text. `fill` is `blue`, `orange` or `yellow`, or absent. `kind: "title1"` marks a heading.
 - Dropped from the existing files: attachments, design-system links, creation stamps, a separate note order.
@@ -157,7 +157,8 @@ One HTML file, no dependencies, read-only.
 - Reads `canvas.json` from its own folder and draws each board of the current page as a frame at its position and size, with the title above it.
 - Draws notes in place: color, heading size for `title1`, line breaks kept.
 - Switches pages. Opens on `launch.page`.
-- Pans by dragging or scrolling and zooms toward the pointer. Fits the page on opening.
+- Pans with a scroll (two fingers on a trackpad, or the wheel) and with a drag of the middle mouse button. Zooms toward the pointer with a pinch or the wheel held with Ctrl or Cmd. Fits the page on opening.
+- A drag with the primary button does not pan. It is left to the browser so text can be selected, and so a three-finger drag, which the system sends as a primary-button drag, does nothing to the canvas.
 - Loads a board only when its frame comes near the view. The largest page seen holds dozens of boards.
 - Opens a board alone in a new tab from its title.
 - Hides and shows the memo rails of all boards with one control, and says under a board's title how many memos it has.

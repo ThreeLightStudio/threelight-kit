@@ -115,20 +115,13 @@
         position: fixed;
         inset: var(--bar-h) 0 0 0;
         overflow: hidden;
-        cursor: grab;
         touch-action: none;
-        /* A drag pans. It must not select titles, headings or frames on the way. */
-        user-select: none;
-        -webkit-user-select: none;
       }
-      /* Sticky text stays selectable so it can be copied; a drag that starts on it selects. */
-      #view .note.sticky {
-        cursor: text;
-        user-select: text;
-        -webkit-user-select: text;
-      }
+      /* Panning is the middle button or a scroll. A plain drag is left to the browser, so text can be selected. */
       #view.panning {
         cursor: grabbing;
+        user-select: none;
+        -webkit-user-select: none;
       }
       #plane {
         position: absolute;
@@ -748,8 +741,9 @@
 
         var drag = null;
         view.addEventListener('pointerdown', function (event) {
-          if (event.button !== 0) return;
-          if (event.target.closest('a, button, #banner, .note.sticky')) return;
+          // Only the middle button pans. The primary button (and a three-finger
+          // drag, which the system sends as one) selects text as on any page.
+          if (event.button !== 1) return;
           event.preventDefault();
           drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
           view.setPointerCapture(event.pointerId);
@@ -768,6 +762,13 @@
           drag = null;
           view.classList.remove('panning');
         }
+        // Keep the middle button from starting the browser's own autoscroll or opening a link.
+        view.addEventListener('mousedown', function (event) {
+          if (event.button === 1) event.preventDefault();
+        });
+        view.addEventListener('auxclick', function (event) {
+          if (event.button === 1) event.preventDefault();
+        });
         view.addEventListener('pointerup', endDrag);
         view.addEventListener('pointercancel', endDrag);
 
