@@ -19,6 +19,8 @@ If the skill file that sent you here states a lower version, or none, tell the u
 
 Continue with the task whether or not the file was updated.
 
+The local clone that the CLI runs from is not checked this way, and it can be older than this document. When `kit` answers a command named here with its usage text, or says a module does not exist, the clone is out of date, not the command: tell the user, and with their approval update the clone to the latest `main` (`git pull --ff-only` on a clean `main`), then run the command again. Do not work around a missing command by hand.
+
 ## 2. Rules for every task
 
 1. **Use a record as written.** If a document here settles something, apply it. Do not weigh alternatives and do not ask the user to choose again.
