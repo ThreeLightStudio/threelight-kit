@@ -52,6 +52,7 @@ Counted from the files of three existing canvases: 211 boards and 139 notes in a
 | Page shown on opening | Set on two canvases |
 | Links from one board to another | Some boards |
 | One board drawn inside another (shared parts such as a header) | Two canvases |
+| Memos inside a board, each pinned beside the spot it is about | One canvas, about half of its boards |
 | Shared style sheets | 2 files |
 | Web fonts fetched from a font service | Most boards |
 | Version history | Only as a way back |
@@ -125,6 +126,15 @@ A board is an ordinary, complete HTML document.
 - It links to another board by relative file name.
 - It is drawn for the width in `w`.
 
+A board may carry memos about single spots on the screen it draws. One canvas already does this on about half of its boards, and the owner wants to keep it (2026-12-10):
+
+- A rail down the left side of the board holds the memos. The screen is drawn to its right at its real width, so the board is wider than the screen by the rail.
+- Each memo sits at the height of the spot it is about, and a numbered pin marks that spot on the screen's edge.
+- The rail is annotation, not design. It is marked so that the viewer can hide it and the check can tell it from the screen.
+- A sticky note on the canvas speaks about a group of boards; a memo in the rail speaks about one spot.
+
+The existing boards place a memo with CSS anchor positioning and fall back to a plain numbered list where a browser lacks it. Whether to keep that or fix positions when the board is written is open (section 12).
+
 The existing boards do not meet this: every one of 262 board files read depends on the hosted tool's runtime script and its wrapper elements. That code is not copied. Section 10 covers moving them.
 
 ## 7. Shared parts
@@ -149,6 +159,7 @@ One HTML file, no dependencies, read-only.
 - Pans by dragging or scrolling and zooms toward the pointer. Fits the page on opening.
 - Loads a board only when its frame comes near the view. The largest page seen holds dozens of boards.
 - Opens a board alone in a new tab from its title.
+- Hides and shows the memo rails of all boards with one control, and says under a board's title how many memos it has.
 - Follows a link between boards by moving to the target board, on whichever page it is.
 - Keeps the page and the board in the address (`#page=screens&board=Report-Share`), so a decision record or a chat message can point at one board.
 - Shows a plain message when `canvas.json` cannot be read or its `format` is unknown.
@@ -223,7 +234,8 @@ Open. Each needs the owner's decision; proposals are marked.
 2. **No network in boards.** Proposed. It needs every font to be committed, which depends on licenses.
 3. **Shared parts.** Option A is proposed; decided at the first canvas that needs it.
 4. **File name ending.** Plain `.html` (proposed). Existing boards and at least one decision record use a longer, tool-specific ending.
-5. **Where the rules live.** The working rules are now a personal skill tied to the hosted tool. Proposed: the rules that anyone could follow become a procedure document here, the owner's own choices (page names, note voice, naming) go to the defaults side, and the installed skill shrinks to a pointer, as the kit's distribution principles ask.
+5. **How a memo is placed beside its spot.** CSS anchor positioning with a list fallback, as the existing boards do (proposed), or positions written into the board.
+6. **Where the rules live.** The working rules are now a personal skill tied to the hosted tool. Proposed: the rules that anyone could follow become a procedure document here, the owner's own choices (page names, note voice, naming) go to the defaults side, and the installed skill shrinks to a pointer, as the kit's distribution principles ask.
 
 ## 13. Order
 
