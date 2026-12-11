@@ -7,4 +7,5 @@
 - Use the checked-in Oxfmt and Oxlint settings. Do not add broad disables or skip tests to pass checks.
 - Run `pnpm verify` before handoff and report any failure. Treat `pnpm-lock.yaml` as pnpm-owned output.
 - Records in `docs/records/` state only what was run, by whom, when and with what. A record starts at the `reported` level.
+- The kit's own design canvas is `design/` (moved in on 2026-12-11). It is content, not the module: `design/index.html` is a copy of `modules/design/files/design/index.html`, refreshed with `node kit init design`, and is never edited in place. Run `node kit design check` after changing it.
 - Conventions not written here follow [`docs/defaults.md`](docs/defaults.md).
