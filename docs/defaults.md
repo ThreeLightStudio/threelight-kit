@@ -18,7 +18,7 @@ A repository's own `AGENTS.md` wins over this file. When the user decides to dif
 | Branch names | `feat/`, `fix/`, `docs/`, `chore/` or `refactor/`, then a short lowercase slug with hyphens, for example `fix/login-redirect`. A branch a tool names under its own prefix, such as `codex/` or `dependabot/`, is left as the tool named it |
 | Commit messages | [Conventional Commits](https://www.conventionalcommits.org/), in English |
 | Default branch | Whatever the repository's default branch is. `main` for a new repository. This file says "default branch" for it |
-| Merge method | Squash. Allow only squash merging in the repository settings and turn off merge commits and rebase merging. The pull request title becomes the commit message, so the title follows Conventional Commits |
+| Merge method | Squash. Allow only squash merging in the repository settings and turn off merge commits and rebase merging. Set the default squash commit message to the pull request title, so it is used even when the pull request has one commit. The title follows Conventional Commits |
 | Auto-merge | Turn on "Allow auto-merge" in the repository settings. Whether a pull request uses it is the owner's choice for that pull request: `gh pr merge --auto --squash` merges it once the required checks pass. It needs the protection below; without a required check it merges at once |
 | Merged branches | Deleted after merge. Turn on "Automatically delete head branches" |
 | Version | [Semantic Versioning](https://semver.org/). A new project starts at `0.1.0`. The version lives only in the manifest |
