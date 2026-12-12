@@ -27,6 +27,9 @@ A stack that is not listed has no record yet. Say so, as [`procedures/versions.m
 | `successes` | Each time it passed: `by` (who), `date` (when), `with` (what set it up). More successes, in more environments, mean more trust |
 | `measurements` | Optional timings and sizes, each with the machine. Compare only values from the same machine |
 | `recommendation` | Present only at level `recommended`: the situation it is recommended for, and why |
+| `status` | Optional. `current` (the same as absent) or `superseded`. See "Defects and replacement" |
+| `supersededBy` | Present only when `superseded`: the id of the record that replaces it |
+| `reason` | Present only when `superseded`: why, as a fact someone can check |
 
 | Level | Meaning |
 | --- | --- |
@@ -34,11 +37,33 @@ A stack that is not listed has no record yet. Say so, as [`procedures/versions.m
 | `reproduced` | The maintainer set up the same combination again, separately from the report, and it passed |
 | `recommended` | The maintainer judges it better in the stated situation |
 
+## Defects and replacement
+
+A record says a combination passed on its date. It stays true, and a record is not deleted or edited because a defect turns up later. Two things are kept apart:
+
+**A defect belongs to a package and a version range, not to a record.** It is looked up when records are read, so one defect marks every record that uses a matching version.
+
+- Advisory databases (the GitHub advisory database, as `npm audit` reads it) are asked for each record's packages when a command runs with `--remote`. Without it nothing is fetched.
+- [`defects.json`](defects.json) holds what those lookups do not find for a record's own packages: an advisory on a package that one of them always installs, or a defect no database lists. Each entry has `package`, `range`, `severity` (`low`, `moderate`, `high`, `critical`), `reason`, `evidence` (one or more links) and, when there are any, `advisories` (GHSA ids). Record files are not edited for a defect.
+
+**Replacement belongs to a record.** A record is marked `superseded`, with `supersededBy` and `reason`, only when a successor combination was set up and verified. A defect alone leaves the record `current`, and the commands warn that it has no successor yet.
+
+A `reason` is a fact someone can check: an advisory id, a step that failed and its error, an end-of-support date. "Newer" is not a reason. Only the maintainer sets `superseded`, as with levels; a report can propose it under "Replaces".
+
 ## Choosing
 
-1. Prefer `recommended` when its stated situation matches the project. Otherwise prefer `reproduced`, then `reported`.
-2. Between records of the same level, prefer one whose `usedFor` matches what is being built, then the newer one, then the one with more successes.
-3. Tell the user which record the versions come from and its level. A `reported` record is a lead, not a guarantee.
-4. A record says a combination passed on its date. Newer versions may exist; raising one follows the [versions procedure](../procedures/versions.md).
+`node <clone>/kit records [--stack <id>] [--for <kind>] [--remote]` lists the records of each stack in this order. Use it rather than ordering them by hand.
 
-`node <clone>/kit check <directory> --only versions` compares a project with these records.
+1. Superseded records are not candidates. They are listed apart, with what replaced them and why.
+2. A record with a known critical defect comes after every record without one, whatever the levels.
+3. Prefer `recommended` when its stated situation matches the project. Otherwise prefer `reproduced`, then `reported`.
+4. Between records of the same level, prefer one whose `usedFor` matches what is being built, then the newer one, then the one with more successes.
+5. Tell the user which record the versions come from, its level, and any known defect. A `reported` record is a lead, not a guarantee. When every candidate has a known defect, say so, and raise the affected packages as the [versions procedure](../procedures/versions.md) describes.
+6. A record says a combination passed on its date. Newer versions may exist; raising one follows the [versions procedure](../procedures/versions.md).
+
+## Comparing
+
+`node <clone>/kit check <directory> --only versions` compares a project with these records. Every record is a candidate here, superseded ones included, because the closest record is the one the project resembles.
+
+- When the closest record is superseded, the report follows `supersededBy` to the end of the chain, gives each reason, and compares the project with the last record too.
+- When the closest record has a known defect and no successor, the report lists the defect and warns.

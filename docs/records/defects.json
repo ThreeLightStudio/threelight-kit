@@ -1,0 +1,23 @@
+{
+  "defects": [
+    {
+      "package": "vitest",
+      "range": "<4.0.0",
+      "severity": "critical",
+      "reason": "Always installs tinypool below 2.1.2 (0.x or 1.x), which the advisories cover. Vitest 4.0.0 no longer uses tinypool.",
+      "advisories": ["GHSA-5gmw-xhrv-c9v3", "GHSA-85c8-ppgw-ccpr"],
+      "evidence": [
+        "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3",
+        "https://github.com/advisories/GHSA-85c8-ppgw-ccpr"
+      ]
+    },
+    {
+      "package": "vitest",
+      "range": ">=2.1.0 <4.1.12",
+      "severity": "moderate",
+      "reason": "Always installs @vitest/mocker at its own version, and @vitest/mocker below 4.1.12 is covered by the advisory.",
+      "advisories": ["GHSA-qxg6-89mg-rqv8"],
+      "evidence": ["https://github.com/advisories/GHSA-qxg6-89mg-rqv8"]
+    }
+  ]
+}

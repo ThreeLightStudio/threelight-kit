@@ -81,6 +81,13 @@ body:
       label: Measurements
       description: Optional. Install, verify and build time in seconds, installed size, and the machine they were taken on.
   - type: textarea
+    id: replaces
+    attributes:
+      label: Replaces
+      description: |
+        Optional. The id of a record this combination should replace, and why, as a fact someone can check: an advisory id, a step that failed and its error, an end-of-support date. "Newer" is not a reason. This is a proposal; the maintainer decides whether the old record is marked superseded.
+      placeholder: 'react-vite-2026-12-06: vitest 3.2.7 is covered by GHSA-5gmw-xhrv-c9v3'
+  - type: textarea
     id: notes
     attributes:
       label: Notes

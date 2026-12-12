@@ -29,6 +29,7 @@ node /path/to/threelight-kit/kit
 | --- | --- |
 | `kit check [directory]` | A read-only report in five columns. Changes nothing |
 | `kit record [directory]` | Prints a draft report of the project's version combination. Sends nothing |
+| `kit records` | Lists the verified records in choosing order, with known defects and what replaced them. Changes nothing |
 | `kit init <module>` | Applies a configuration module to the current project |
 | `kit list` | Lists the configuration modules |
 | `kit design check [directory]` | A read-only report of where a design canvas folder breaks its format |
@@ -45,26 +46,35 @@ kit check [directory] [--only work,rules,cleanup,docs,versions] [--remove <path 
 | `rules` | What differs from [the defaults](docs/defaults.md) and what is missing | [rules](docs/procedures/rules.md) |
 | `cleanup` | Candidates: merged branches, worktrees to close, dependencies with no reference found, source files nothing imports, documents nothing links to | [cleanup](docs/procedures/cleanup.md) |
 | `docs` | Links, paths, commands, environment variables and versions in documents that the repository contradicts; documents older than the files they point to | [documents-against-code](docs/procedures/documents-against-code.md) |
-| `versions` | The project against the closest verified record, installed packages that reject the pinned Node, peer dependencies that do not fit | [versions](docs/procedures/versions.md) |
+| `versions` | The project against the closest verified record (its known defects, and what replaced it), installed packages that reject the pinned Node, peer dependencies that do not fit | [versions](docs/procedures/versions.md) |
 
 - Given a folder that holds several repositories, it scans all of them and leads with one row per repository. `--summary` prints only those rows.
 - `--remove <path or package>` answers "can I remove this?": what imports it, where it is named, which scripts and config files belong to it, what needs it, and what would go with it ([removal procedure](docs/procedures/removal.md)).
 - `--target <name>@<version>` reports what blocks raising a package, or `node`, to that version, where the package is imported, and where its change notes are.
-- `--remote` adds what needs the network: pull request state, repository settings on GitHub (protection of the default branch, required checks, merge method, auto-merge), and what a target version itself requires.
-- The command never fetches, writes or deletes. Every change follows a procedure and waits for approval.
+- `--remote` adds what needs the network: pull request state, repository settings on GitHub (protection of the default branch, required checks, merge method, auto-merge), what a target version itself requires, and advisories for the versions of the closest record.
+- Without `--remote` the command never fetches. It never writes or deletes. Every change follows a procedure and waits for approval.
 
 ### `kit record`
 
 ```sh
-kit record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--all] [--url] [--json]
+kit record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--replaces <record id> --reason <text>] [--all] [--url] [--json]
 ```
 
 Prints a draft in the layout of the "Verified combination" Issue form. It holds versions and environment only: no repository name, no paths, no private packages. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - `--url` prints one line instead: the address of a new Issue with the form already filled in. Open it, read it, submit it. The command itself sends nothing.
 - `--setup <text>` fills "Set up with", and `--for <kind>` fills "Used for": the kind of thing built, such as web app, CLI or browser extension.
+- `--replaces <record id> --reason <text>` fills "Replaces": a proposal that this combination replaces a record, with a reason someone can check. The maintainer decides.
 - When the project matches a stack in the records, only the packages those records name are listed, and the rest are named in one line. `--all` lists every package.
 - The Node version in the draft is the one that ran the command, because a record holds what ran. When the project asks for another version or a range, or pins none, the notes say so.
+
+### `kit records`
+
+```sh
+kit records [--stack <id>] [--for <kind>] [--remote] [--json]
+```
+
+Lists each stack's verified records as candidates for a new project, in the order [the records document](docs/records/README.md) gives: superseded records apart, records with a known critical defect after the rest, then level, matching kind, date and successes. Defects come from the kit's own list in [`docs/records/defects.json`](docs/records/defects.json), and with `--remote` also from the advisory databases.
 
 ### `kit init` and the configuration modules
 

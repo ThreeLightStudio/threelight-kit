@@ -46,7 +46,7 @@ Everything else in the kit applies to everyone.
 1. Read the defaults, and the repository's `AGENTS.md` if it exists.
 2. Ask only what is not recorded: what is being built, one package or a workspace, public or private.
 3. If the structure is undecided, propose it first: the parts, what is deployed separately, one package or a workspace. Get approval.
-4. Choose versions from the verified records, as [`procedures/versions.md`](procedures/versions.md) describes. Show the plan: files to add, repository settings to change, and each version with the record and level it came from.
+4. Choose versions from the verified records, as [`procedures/versions.md`](procedures/versions.md) describes. Show the plan: files to add, repository settings to change, and each version with the record and level it came from, and any known defect of that record.
 5. Apply after approval.
 6. Run the verify command. Report what ran, and what did not.
 7. If it passed with a combination that is not in the records, or repeats one that is, offer to report it. See "For agents" in [`CONTRIBUTING.md`](../CONTRIBUTING.md).

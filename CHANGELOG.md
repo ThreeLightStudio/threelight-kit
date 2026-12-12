@@ -4,6 +4,13 @@
 
 ### Added
 
+- Known defects of recorded versions. A defect belongs to a package and a version range, not to a record, and is matched when records are read, so one defect marks every record that uses a matching version. The kit keeps the ones advisory databases do not attach to a record's own packages in `docs/records/defects.json`; with `--remote` the advisory databases are asked too. Record files are not edited for a defect.
+- A record can be marked `superseded`, with `supersededBy` and a checkable `reason`, once a successor combination was verified. Only the maintainer sets it. A defect alone leaves a record current.
+- `kit records [--stack <id>] [--for <kind>] [--remote] [--json]` lists the records in choosing order: superseded records apart, records with a known critical defect after the rest, then level, kind, date and successes.
+- The versions column of `kit check` lists the closest record's known defects, warns when it has no verified successor, and when it was superseded, follows the chain to its end and compares the project with that record too.
+- `kit record --replaces <record id> --reason <text>`, and an optional "Replaces" field on the "Verified combination" Issue form: a reporter proposes that a combination replaces a record.
+- The `vitest` versions below 4.1.12 are in the defect list: below 4.0.0 they always install a `tinypool` covered by GHSA-5gmw-xhrv-c9v3 and GHSA-85c8-ppgw-ccpr (critical), and from 2.1.0 they install an `@vitest/mocker` covered by GHSA-qxg6-89mg-rqv8. `react-vite-2026-12-06`, `react-vite-extension-2026-12-06` and `web-api-desktop-2026-12-06` now show the warning.
+
 - `docs/START.md` says what to do when the local clone is older than the document: a command that answers with usage text means the clone needs updating.
 - A `design` module: a read-only design canvas kept in the repository. One viewer file with no dependencies and no network, an empty canvas, and an example. The format is in `docs/design-canvas.md`. Applying it copies files only; it installs nothing and runs none of the project's scripts, and applying it again keeps the canvas the project owns.
 - The design canvas viewer zooms the canvas, not the browser page, on Cmd or Ctrl with + and −, and fits the page on Cmd or Ctrl with 0.

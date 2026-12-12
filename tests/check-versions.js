@@ -6,7 +6,7 @@
  * come from a temp directory passed through KIT_RECORDS_DIR. No network.
  *
  * Not covered: the real `npm view` call behind `--remote` (a fake `npm` script
- * stands in for it), and the "npm is not installed" branch, because the test
+ * stands in for it), the real advisory lookup (KIT_ADVISORIES_FILE stands in), and the "npm is not installed" branch, because the test
  * machine's PATH cannot be emptied of npm portably.
  */
 
@@ -1258,6 +1258,7 @@ check('kit record --json and the stack name from the records', () => {
       'nodeDeclared',
       'packages',
       'environment',
+      'replaces',
       'verification',
       'packagesLeftOut',
       'omittedNotInstalled',
@@ -1367,6 +1368,411 @@ check('kit record --url: a filled-in new-Issue address that leaks nothing', () =
     assertNotIncludes(text, secret, `link mentions ${secret}`);
   const both = runKit(['record', dir, '--url', '--json']);
   assert(both.status !== 0, '--url with --json is a usage error');
+});
+
+// --- defects and replacement ------------------------------------------------
+
+console.log('\nH. Defects and replacement');
+
+const DEFECT = {
+  package: 'vite',
+  range: '<8.4.0',
+  severity: 'critical',
+  reason: 'Always installs a dependency covered by the advisory.',
+  advisories: ['GHSA-aaaa-bbbb-cccc'],
+  evidence: ['https://github.com/advisories/GHSA-aaaa-bbbb-cccc'],
+};
+
+function defectsFile(defects = [DEFECT]) {
+  return { defects };
+}
+
+function listOf(env, extra = []) {
+  const r = runKit(['records', '--json', ...extra], { env });
+  assert(r.status === 0, `exit status ${r.status}\n      stderr: ${r.stderr}`);
+  return JSON.parse(r.stdout);
+}
+
+check('defects: one defect flags every record that uses a matching version', () => {
+  const env = {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([
+        record('old-a', { packages: { react: '19.3.0', vite: '8.3.2' } }),
+        record('old-b', { packages: { react: '19.2.0', vite: '8.0.1' } }),
+        record('new', { packages: { react: '19.3.0', vite: '8.4.1' } }),
+      ]),
+      'defects.json': defectsFile(),
+    }),
+  };
+  const stack = listOf(env).stacks[0];
+  const byId = Object.fromEntries(stack.candidates.map((r) => [r.id, r]));
+  assertEq(byId['old-a'].defects.length, 1, 'old-a flagged');
+  assertEq(byId['old-b'].defects.length, 1, 'old-b flagged');
+  assertEq(byId.new.defects, [], 'new not flagged');
+  assertEq(byId['old-a'].defects[0].source, 'kit', 'source');
+  assertEq(byId['old-a'].status, 'current', 'a defect alone leaves the record current');
+  assert(byId['old-a'].noSuccessor, 'no successor yet');
+});
+
+check('choosing: a critical defect ranks below a clean record, ahead of level', () => {
+  const env = {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([
+        record('flawed', { level: 'recommended', packages: { vite: '8.3.2' } }),
+        record('clean', { level: 'reported', date: '2026-12-01', packages: { vite: '8.4.1' } }),
+      ]),
+      'defects.json': defectsFile(),
+    }),
+  };
+  assertEq(
+    listOf(env).stacks[0].candidates.map((r) => r.id),
+    ['clean', 'flawed'],
+    'order',
+  );
+  const moderate = {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([
+        record('flawed', { level: 'recommended', packages: { vite: '8.3.2' } }),
+        record('clean', { level: 'reported', packages: { vite: '8.4.1' } }),
+      ]),
+      'defects.json': defectsFile([{ ...DEFECT, severity: 'moderate' }]),
+    }),
+  };
+  assertEq(
+    listOf(moderate).stacks[0].candidates.map((r) => r.id),
+    ['flawed', 'clean'],
+    'a moderate defect does not move a record',
+  );
+});
+
+check('choosing: superseded records are not candidates and show their chain', () => {
+  const env = {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([
+        record('a', {
+          status: 'superseded',
+          supersededBy: 'b',
+          reason: 'GHSA-aaaa-bbbb-cccc covers vite 8.3.2',
+        }),
+        record('b', { status: 'superseded', supersededBy: 'c', reason: 'build fails: E123' }),
+        record('c', { packages: { react: '19.3.0', vite: '8.4.1' } }),
+      ]),
+    }),
+  };
+  const stack = listOf(env).stacks[0];
+  assertEq(
+    stack.candidates.map((r) => r.id),
+    ['c'],
+    'only the current record',
+  );
+  assertEq(
+    stack.superseded.map((r) => [r.id, r.chain]),
+    [
+      ['a', ['b', 'c']],
+      ['b', ['c']],
+    ],
+    'chains',
+  );
+  const md = runKit(['records'], { env }).stdout;
+  assertIncludes(md, '- `a` → `b` → `c`: GHSA-aaaa-bbbb-cccc covers vite 8.3.2', 'listed apart');
+});
+
+check('comparing: a superseded closest record is followed to the end of its chain', () => {
+  const dir = flatRepo('superseded');
+  const env = {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([
+        record('a', {
+          status: 'superseded',
+          supersededBy: 'b',
+          reason: 'GHSA-aaaa-bbbb-cccc covers vite 8.3.2',
+        }),
+        record('b', {
+          status: 'superseded',
+          supersededBy: 'c',
+          reason: 'build fails: E123',
+          packages: { react: '19.1.0', vite: '8.3.9' },
+        }),
+        record('c', { packages: { react: '19.3.0', vite: '8.4.1' } }),
+      ]),
+      'defects.json': defectsFile(),
+    }),
+  };
+  const v = versionsOf(dir, [], env);
+  const r = v.records[0];
+  assertEq(r.record.id, 'a', 'every record is a candidate when comparing');
+  assertEq(r.record.status, 'superseded', 'status');
+  assertEq(r.successor.chain, ['b', 'c'], 'chain');
+  assertEq(
+    r.successor.reasons,
+    [
+      { id: 'a', reason: 'GHSA-aaaa-bbbb-cccc covers vite 8.3.2' },
+      { id: 'b', reason: 'build fails: E123' },
+    ],
+    'reasons',
+  );
+  assertEq(r.successor.record.id, 'c', 'end of the chain');
+  assertEq(
+    r.successor.differences.map((d) => [d.name, d.yours, d.recorded, d.compared]),
+    [['vite', '8.3.2', '8.4.1', 'behind']],
+    'difference against the successor',
+  );
+  assertEq(r.noSuccessor, false, 'has a successor');
+  const md = markdown(dir, [], env);
+  assertIncludes(md, '`a` is superseded by `b` → `c`.', 'chain line');
+  assertIncludes(md, '- `b`: build fails: E123', 'reason line');
+  assertIncludes(md, 'Against `c` (reproduced, 2026-12-05): 3 of 4 the same.', 'comparison');
+});
+
+check('comparing: a defect without a successor warns and keeps the record current', () => {
+  const dir = flatRepo('defect-warning');
+  const env = {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([record('only')]),
+      'defects.json': defectsFile(),
+    }),
+  };
+  const r = versionsOf(dir, [], env).records[0];
+  assertEq(r.record.status, 'current', 'status');
+  assertEq(
+    r.record.defects.map((d) => [d.package, d.version, d.severity]),
+    [['vite', '8.3.2', 'critical']],
+    'defects',
+  );
+  assert(r.noSuccessor, 'no successor');
+  assertEq(r.successor, null, 'successor');
+  const md = markdown(dir, [], env);
+  assertIncludes(md, 'Known defects in `only`:', 'defects table');
+  assertIncludes(md, '| vite | 8.3.2 | critical |', 'defect row');
+  assertIncludes(md, 'Warning: `only` has known defects and no verified successor yet.', 'warning');
+  assertIncludes(md, 'advisory databases not checked', 'offline note');
+});
+
+check('--remote: advisories are added, kit duplicates and runtime names are left out', () => {
+  const dir = flatRepo('advisories');
+  const advisories = write(tempDir('advisories'), 'bulk.json', {
+    vite: [
+      {
+        url: 'https://github.com/advisories/GHSA-aaaa-bbbb-cccc',
+        title: 'Same advisory as the kit entry',
+        severity: 'critical',
+        vulnerable_versions: '<8.4.0',
+      },
+      {
+        url: 'https://github.com/advisories/GHSA-dddd-eeee-ffff',
+        title: 'Vite: files outside the allow list',
+        severity: 'moderate',
+        vulnerable_versions: '>=8.0.0 <=8.3.2',
+      },
+      {
+        url: 'https://github.com/advisories/GHSA-gggg-hhhh-jjjj',
+        title: 'Only old vite',
+        severity: 'high',
+        vulnerable_versions: '<7.0.0',
+      },
+    ],
+    node: [
+      {
+        url: 'https://github.com/advisories/GHSA-mmmm-pppp-qqqq',
+        title: 'The npm package called node',
+        severity: 'high',
+        vulnerable_versions: '*',
+      },
+    ],
+  });
+  const env = {
+    KIT_ADVISORIES_FILE: advisories,
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([record('only')]),
+      'defects.json': defectsFile(),
+    }),
+  };
+  const v = versionsOf(dir, ['--remote'], env);
+  assertEq(
+    v.records[0].record.defects.map((d) => [d.advisories[0], d.source]),
+    [
+      ['GHSA-aaaa-bbbb-cccc', 'kit'],
+      ['GHSA-dddd-eeee-ffff', 'advisory database'],
+    ],
+    'merged defects',
+  );
+  assertEq(v.records[0].defectsChecked, true, 'checked');
+  assert(!v.notes.some((n) => n.includes('advisory databases not checked')), 'no offline note');
+  const offline = versionsOf(dir, [], env);
+  assertEq(offline.records[0].record.defects.length, 1, 'without --remote only the kit list');
+  assertEq(offline.records[0].defectsChecked, false, 'not checked');
+  const broken = write(tempDir('advisories-broken'), 'bulk.json', 'not json');
+  const failedLookup = versionsOf(dir, ['--remote'], { ...env, KIT_ADVISORIES_FILE: broken });
+  assert(
+    failedLookup.notes.some((n) => n.startsWith('advisory lookup failed')),
+    'a failed lookup is a note',
+  );
+  assertEq(failedLookup.records[0].record.defects.length, 1, 'kit list still used');
+});
+
+check('invalid status, a missing successor, a loop and a bad defect list become notes', () => {
+  const dir = flatRepo('invalid-status');
+  const noReason = versionsOf(dir, [], {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([record('a', { status: 'superseded', supersededBy: 'b' })]),
+    }),
+  });
+  assertEq(noReason.records, [], 'file skipped');
+  assert(
+    noReason.notes.some((n) => n.includes('gives a checkable "reason"')),
+    'note names the missing reason',
+  );
+  const stray = versionsOf(dir, [], {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([record('a', { supersededBy: 'b' })]),
+    }),
+  });
+  assert(
+    stray.notes.some((n) => n.includes('"supersededBy" is set but "status" is not superseded')),
+    'supersededBy without status',
+  );
+  const missing = versionsOf(dir, [], {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([
+        record('a', { status: 'superseded', supersededBy: 'gone', reason: 'x' }),
+      ]),
+    }),
+  });
+  assertEq(missing.records[0].record.status, 'current', 'treated as current');
+  assert(
+    missing.notes.some((n) => n.includes('successor "gone" not found')),
+    'missing successor noted',
+  );
+  const loop = versionsOf(dir, [], {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([
+        record('a', { status: 'superseded', supersededBy: 'b', reason: 'x' }),
+        record('b', {
+          status: 'superseded',
+          supersededBy: 'a',
+          reason: 'y',
+          packages: { react: '1.0.0', vite: '1.0.0' },
+        }),
+      ]),
+    }),
+  });
+  assert(
+    loop.notes.some((n) => n.includes('successors loop')),
+    'loop noted',
+  );
+  const badDefects = versionsOf(dir, [], {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([record('a')]),
+      'defects.json': defectsFile([{ ...DEFECT, severity: 'bad' }]),
+    }),
+  });
+  assert(
+    badDefects.notes.some((n) => n.startsWith('defects.json skipped')),
+    'bad defect list noted',
+  );
+  assert(
+    !badDefects.notes.some((n) => n.includes('record file defects.json')),
+    'defects.json is not read as a stack',
+  );
+});
+
+check('kit record --replaces: a proposal with a factual reason, for a known record', () => {
+  const dir = flatRepo('replaces');
+  const env = { KIT_RECORDS_DIR: recordsDir({ 'react-vite.json': stackFile([record('old')]) }) };
+  const md = runKit(['record', dir, '--replaces', 'old', '--reason', 'GHSA-aaaa-bbbb-cccc'], {
+    env,
+  });
+  assertEq(md.status, 0, 'status');
+  assertIncludes(md.stdout, '### Replaces\n\nold: GHSA-aaaa-bbbb-cccc\n', 'section');
+  const url = new URL(
+    runKit(['record', dir, '--replaces=old', '--reason=GHSA-aaaa-bbbb-cccc', '--url'], {
+      env,
+    }).stdout.trim(),
+  );
+  assertEq(url.searchParams.get('replaces'), 'old: GHSA-aaaa-bbbb-cccc', 'form field');
+  const json = JSON.parse(
+    runKit(['record', dir, '--replaces', 'old', '--reason', 'x', '--json'], { env }).stdout,
+  );
+  assertEq(json.replaces, { id: 'old', reason: 'x' }, 'json');
+  assertNotIncludes(runKit(['record', dir], { env }).stdout, '### Replaces', 'absent by default');
+  const unknown = runKit(['record', dir, '--replaces', 'nope', '--reason', 'x'], { env });
+  assert(unknown.status !== 0 && unknown.stderr.includes('"nope"'), 'unknown id');
+  const noReason = runKit(['record', dir, '--replaces', 'old'], { env });
+  assert(noReason.status !== 0 && noReason.stderr.includes('--reason'), 'reason required');
+});
+
+check('kit records: --stack, --for and usage errors', () => {
+  const env = {
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([
+        record('web', { usedFor: 'web app', date: '2026-12-01' }),
+        record('ext', { usedFor: 'browser extension', date: '2026-12-01' }),
+      ]),
+      'node-ts.json': stackFile([record('cli')], { stack: 'node-ts', identifiedBy: ['tsx'] }),
+    }),
+  };
+  assertEq(
+    listOf(env, ['--stack', 'react-vite']).stacks.map((s) => s.stack),
+    ['react-vite'],
+    '--stack',
+  );
+  assertEq(
+    listOf(env, ['--stack', 'react-vite', '--for', 'browser extension']).stacks[0].candidates.map(
+      (r) => r.id,
+    ),
+    ['ext', 'web'],
+    '--for prefers the matching kind',
+  );
+  assert(
+    listOf(env, ['--stack', 'nope']).notes.includes('no stack named "nope"'),
+    'unknown stack noted',
+  );
+  assert(runKit(['records', '--bogus'], { env }).status !== 0, 'unknown option');
+  assert(runKit(['records', 'extra'], { env }).status !== 0, 'positional');
+});
+
+check('the kit records and defect list are valid; the vitest 3.2.7 records warn', () => {
+  const env = { KIT_RECORDS_DIR: path.resolve(__dirname, '..', 'docs', 'records') };
+  const report = listOf(env);
+  assertEq(
+    report.notes.filter((n) => !n.startsWith('advisory databases not checked')),
+    [],
+    'no file skipped and no broken link',
+  );
+  const all = Object.fromEntries(
+    report.stacks.flatMap((s) => [...s.candidates, ...s.superseded]).map((r) => [r.id, r]),
+  );
+  for (const id of ['react-vite-2026-12-06', 'react-vite-extension-2026-12-06']) {
+    assert(all[id], `${id} exists`);
+    assert(
+      all[id].defects.some((d) => d.severity === 'critical' && d.package === 'vitest'),
+      `${id} has the vitest defect`,
+    );
+    if (all[id].status === 'current') assert(all[id].noSuccessor, `${id} warns`);
+  }
+  assertEq(all['react-vite-2026-12-05'].defects, [], 'vitest 5.1.2 is not flagged');
+});
+
+check('kit check with records, defects and --remote leaves the repository byte-identical', () => {
+  const dir = flatRepo('defects-readonly');
+  const before = tree(dir);
+  const env = {
+    KIT_ADVISORIES_FILE: write(tempDir('advisories-ro'), 'bulk.json', {}),
+    KIT_RECORDS_DIR: recordsDir({
+      'react-vite.json': stackFile([
+        record('a', { status: 'superseded', supersededBy: 'b', reason: 'x' }),
+        record('b', { packages: { react: '19.3.0', vite: '8.4.1' } }),
+      ]),
+      'defects.json': defectsFile(),
+    }),
+  };
+  repoOf([dir, '--only', 'versions', '--remote'], env);
+  assertEq(
+    runKit(['record', dir, '--replaces', 'a', '--reason', 'x'], { env }).status,
+    0,
+    'record',
+  );
+  assertEq(tree(dir), before, 'unchanged');
 });
 
 // --- cleanup ----------------------------------------------------------------
