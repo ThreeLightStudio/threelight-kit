@@ -77,11 +77,11 @@ function git(cwd, ...args) {
   );
 }
 
-function runKit(args, { cwd } = {}) {
+function runKit(args, { cwd, env } = {}) {
   try {
     const stdout = execFileSync(process.execPath, [KIT, ...args], {
       cwd,
-      env: GIT_ENV,
+      env: env ? { ...GIT_ENV, ...env } : GIT_ENV,
       encoding: 'utf8',
     });
     return { status: 0, stdout, stderr: '' };
@@ -875,6 +875,131 @@ check('all columns leave the repository byte-identical', () => {
   report(repo);
   report(path.join(root, 'ws'), ['--json']);
   assertEq(tree(repo), before, 'every file including .git has the same size and mtime');
+});
+
+// --- remote rules -----------------------------------------------------------
+
+const REPO_SETTINGS = {
+  nameWithOwner: 'acme/demo',
+  visibility: 'PUBLIC',
+  deleteBranchOnMerge: true,
+  defaultBranchRef: { name: 'trunk' },
+  autoMergeAllowed: true,
+  squashMergeAllowed: true,
+  mergeCommitAllowed: false,
+  rebaseMergeAllowed: false,
+};
+
+/**
+ * A fake `gh` on PATH: `repo view` prints `settings`; `api .../protection` prints `protection`,
+ * or fails with `HTTP <protectionStatus>` when that is given, and records that path; `api repos/<name>`
+ * prints `allow_auto_merge`.
+ */
+function fakeGh(settings, { protection = {}, protectionStatus = null } = {}) {
+  const bin = tempDir('ghbin');
+  const { autoMergeAllowed, ...view } = settings;
+  write(bin, 'repo.json', JSON.stringify(view));
+  write(bin, 'rest.json', JSON.stringify({ allow_auto_merge: autoMergeAllowed }));
+  write(bin, 'protection.json', JSON.stringify(protection));
+  const api = protectionStatus
+    ? `echo "gh: Not Found (HTTP ${protectionStatus})" >&2; exit 1`
+    : `cat "${bin}/protection.json"; exit 0`;
+  const file = write(
+    bin,
+    'gh',
+    [
+      '#!/bin/sh',
+      'if [ "$1" = "--version" ]; then echo "gh version 2.0.0"; exit 0; fi',
+      `if [ "$1" = "repo" ]; then cat "${bin}/repo.json"; exit 0; fi`,
+      `if [ "$1" = "api" ] && [ "\${2%/protection}" = "$2" ]; then cat "${bin}/rest.json"; exit 0; fi`,
+      `if [ "$1" = "api" ]; then echo "$2" > "${bin}/api-path"; ${api}; fi`,
+      'exit 1',
+      '',
+    ].join('\n'),
+  );
+  fs.chmodSync(file, 0o755);
+  return { bin, env: { PATH: `${bin}${path.delimiter}${process.env.PATH}` } };
+}
+
+function remoteRulesOf(dir, gh) {
+  const r = runKit(['check', dir, '--json', '--only', 'rules', '--remote'], { env: gh.env });
+  assertEq(r.status, 0, `exit status\n      stderr: ${r.stderr}`);
+  const map = {};
+  for (const x of JSON.parse(r.stdout).repositories[0].rules) map[x.id] = x;
+  return map;
+}
+
+check(
+  '--remote: squash only, verify required and auto-merge on are ok, on any default branch',
+  () => {
+    const dir = conformingRepo('remote-ok');
+    const gh = fakeGh(REPO_SETTINGS, {
+      protection: {
+        required_status_checks: { contexts: ['verify'], checks: [{ context: 'verify' }] },
+      },
+    });
+    const rules = remoteRulesOf(dir, gh);
+    for (const id of [
+      'delete-branch-on-merge',
+      'merge-method',
+      'main-protection',
+      'required-checks',
+      'auto-merge',
+    ])
+      expectState(rules, id, 'ok');
+    expectState(rules, 'main-protection', 'ok', 'trunk is protected');
+    assertEq(
+      fs.readFileSync(path.join(gh.bin, 'api-path'), 'utf8').trim(),
+      'repos/acme/demo/branches/trunk/protection',
+      'protection is read for the default branch the remote reports',
+    );
+  },
+);
+
+check('--remote: other merge methods and a check other than verify are different', () => {
+  const dir = conformingRepo('remote-diff');
+  const gh = fakeGh(
+    { ...REPO_SETTINGS, mergeCommitAllowed: true },
+    { protection: { required_status_checks: { contexts: ['build'] } } },
+  );
+  const rules = remoteRulesOf(dir, gh);
+  expectState(rules, 'merge-method', 'different', 'squash, merge commit allowed');
+  expectState(rules, 'required-checks', 'different', 'requires build, not verify');
+  expectState(rules, 'auto-merge', 'ok');
+});
+
+check('--remote: auto-merge on with no required check is different, off is different', () => {
+  const dir = conformingRepo('remote-auto');
+  expectState(
+    remoteRulesOf(dir, fakeGh(REPO_SETTINGS, { protection: {} })),
+    'auto-merge',
+    'different',
+    'merges at once',
+  );
+  const off = remoteRulesOf(
+    dir,
+    fakeGh(
+      { ...REPO_SETTINGS, autoMergeAllowed: false },
+      { protection: { required_status_checks: { contexts: ['verify'] } } },
+    ),
+  );
+  expectState(off, 'auto-merge', 'different', 'off');
+  expectState(off, 'required-checks', 'ok');
+});
+
+check('--remote: no protection is missing; protection not on the plan makes the rest n/a', () => {
+  const dir = conformingRepo('remote-none');
+  const none = remoteRulesOf(dir, fakeGh(REPO_SETTINGS, { protectionStatus: 404 }));
+  expectState(none, 'main-protection', 'missing');
+  expectState(none, 'required-checks', 'missing', 'no protection');
+  expectState(none, 'auto-merge', 'different', 'merges at once');
+  const plan = remoteRulesOf(
+    dir,
+    fakeGh({ ...REPO_SETTINGS, visibility: 'PRIVATE' }, { protectionStatus: 403 }),
+  );
+  expectState(plan, 'main-protection', 'n/a');
+  expectState(plan, 'required-checks', 'n/a');
+  expectState(plan, 'auto-merge', 'n/a');
 });
 
 // --- cleanup ----------------------------------------------------------------
