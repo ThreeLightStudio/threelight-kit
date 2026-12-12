@@ -514,6 +514,60 @@ check('worktrees: merged and clean, dirty is not listed, vanished folder is', ()
   assertIncludes(report(dir, ['--only', 'cleanup']), '**Worktrees**', 'label');
 });
 
+/** Squash-merges `branch` into main the way a hosting service does: one new commit on main. */
+function squashMerge(dir, branch, message = `feat: ${branch} (#1)`) {
+  git(dir, 'checkout', '-q', 'main');
+  git(dir, 'merge', '-q', '--squash', branch);
+  git(dir, 'commit', '-q', '-m', message);
+}
+
+check('squash-merged branch is a merged branch, not unmerged work', () => {
+  const root = tempDir('squash');
+  const dir = makeRepo(path.join(root, 'repo'));
+  git(dir, 'checkout', '-q', '-b', 'feat/sq');
+  commit(dir, 'feat: one');
+  commit(dir, 'chore(wip): two');
+  squashMerge(dir, 'feat/sq');
+  commit(dir, 'fix: later work on main');
+  const found = cleanupOf(dir).mergedBranches.find((b) => b.name === 'feat/sq');
+  assert(found && found.squashed === true, `squashed: ${JSON.stringify(found)}`);
+  const work = reportJson(dir, ['--only', 'work']).repositories[0];
+  assertEq(work.unmergedBranches.length, 0, 'not reported as unmerged work');
+  assertIncludes(report(dir, ['--only', 'cleanup']), 'squash-merged', 'markdown says how');
+});
+
+check('a branch with commits after its squash merge, or never merged, stays unmerged', () => {
+  const root = tempDir('squash-more');
+  const dir = makeRepo(path.join(root, 'repo'));
+  git(dir, 'checkout', '-q', '-b', 'feat/more');
+  commit(dir, 'feat: one');
+  squashMerge(dir, 'feat/more');
+  git(dir, 'checkout', '-q', 'feat/more');
+  commit(dir, 'feat: after the merge');
+  git(dir, 'checkout', '-q', '-b', 'feat/never', 'main');
+  commit(dir, 'feat: never merged');
+  git(dir, 'checkout', '-q', 'main');
+  assertEq(cleanupOf(dir).mergedBranches.length, 0, 'none merged');
+  const names = reportJson(dir, ['--only', 'work'])
+    .repositories[0].unmergedBranches.map((b) => b.name)
+    .sort();
+  assertEq(names.join(','), 'feat/more,feat/never', 'both unmerged');
+});
+
+check('worktree whose branch was squash-merged and is clean is a candidate', () => {
+  const root = tempDir('squash-wt');
+  const dir = makeRepo(path.join(root, 'repo'));
+  const wt = path.join(root, 'wt');
+  git(dir, 'worktree', 'add', '-q', '-b', 'feat/wt-sq', wt);
+  commit(wt, 'feat: in the worktree');
+  squashMerge(dir, 'feat/wt-sq');
+  const by = Object.fromEntries(cleanupOf(dir).worktrees.map((w) => [w.branch, w.reason]));
+  assertEq(by['feat/wt-sq'], 'squash-merged and clean', 'reason');
+  const w = reportJson(dir, ['--only', 'work']).repositories[0].worktrees[0];
+  assertEq(`${w.merged} ${w.squashed}`, 'yes true', 'work column says merged by squash');
+  assertIncludes(report(dir, ['--only', 'work']), 'yes (squash)', 'markdown');
+});
+
 check('unused dependencies: import, bin in a script, config key, @types rules', () => {
   const pkg = {
     name: 'x',
@@ -843,6 +897,9 @@ check('all columns leave the repository byte-identical', () => {
   fs.renameSync(path.dirname(dir), path.join(root, 'ws'));
   const repo = path.join(root, 'ws', 'repo');
   git(repo, 'branch', 'feat/merged');
+  git(repo, 'checkout', '-q', '-b', 'feat/squashed');
+  commit(repo, 'feat: squashed later');
+  squashMerge(repo, 'feat/squashed');
   write(
     repo,
     'docs/x.md',
