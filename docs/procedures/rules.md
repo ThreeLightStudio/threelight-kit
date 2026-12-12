@@ -12,7 +12,7 @@ From a local clone of this repository:
 node <clone>/kit check <directory> --only rules
 ```
 
-- Add `--remote` to also check protection of the default branch and "delete branch on merge". It needs `gh` and the network.
+- Add `--remote` to also check the repository settings on GitHub: protection of the default branch, the `verify` check it requires, the merge method, "Allow auto-merge" and "delete branch on merge". It needs `gh` and the network.
 - The command only reads.
 
 Each rule comes back as one of four states.
@@ -37,7 +37,7 @@ Read the repository's `AGENTS.md`. Anything it records as a deliberate exception
 - **Pull request template**: the command only sees that a template exists. Check that it has the three sections.
 - **Commit messages and branch names**: old history does not change. Report the count, and treat it as a rule for new work, not a task. The first commit of a repository is not judged. Branches named by a tool under its own prefix (`codex/`, `claude/`, `cursor/`, `copilot/`, `devin/`, `dependabot/`, `renovate/`) are not judged either; the report says how many.
 - **`n/a`**: decide whether the rule should apply. A repository with no `package.json` may still need a license and a pull request template.
-- **Protection of `main`**: without `--remote` the command says nothing about it. Either run with `--remote` or say it was not checked.
+- **Repository settings on GitHub**: without `--remote` the command says nothing about protection of the default branch, required checks, merge method or auto-merge. Either run with `--remote` or say they were not checked. The command reads classic branch protection only; a default branch protected by a ruleset shows up as `missing`, so check the rulesets by hand before reporting it.
 
 ## 4. Report
 

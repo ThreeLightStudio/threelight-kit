@@ -17,6 +17,9 @@ A repository's own `AGENTS.md` wins over this file. When the user decides to dif
 | CI | On push and pull request: `pnpm install --frozen-lockfile`, then `pnpm verify` |
 | Branch names | `feat/`, `fix/`, `docs/`, `chore/` or `refactor/`, then a short lowercase slug with hyphens, for example `fix/login-redirect`. A branch a tool names under its own prefix, such as `codex/` or `dependabot/`, is left as the tool named it |
 | Commit messages | [Conventional Commits](https://www.conventionalcommits.org/), in English |
+| Default branch | Whatever the repository's default branch is. `main` for a new repository. This file says "default branch" for it |
+| Merge method | Squash. Allow only squash merging in the repository settings and turn off merge commits and rebase merging. Set the default squash commit message to the pull request title, so it is used even when the pull request has one commit. The title follows Conventional Commits |
+| Auto-merge | Turn on "Allow auto-merge" in the repository settings. Whether a pull request uses it is the owner's choice for that pull request: `gh pr merge --auto --squash` merges it once the required checks pass. It needs the protection below; without a required check it merges at once |
 | Merged branches | Deleted after merge. Turn on "Automatically delete head branches" |
 | Version | [Semantic Versioning](https://semver.org/). A new project starts at `0.1.0`. The version lives only in the manifest |
 | Tags | `vX.Y.Z` |
@@ -34,15 +37,15 @@ If the change makes a document wrong, fix the document in the same pull request.
 ## Releases
 
 1. Open a release pull request that only bumps the manifest version and renames `[Unreleased]` in `CHANGELOG.md` to `[X.Y.Z] - YYYY-MM-DD`.
-2. After it merges, tag the merge commit `vX.Y.Z` and push the tag.
+2. After it merges, tag the commit it made on the default branch `vX.Y.Z` and push the tag.
 3. The manifest, the latest changelog entry and the latest tag always carry the same version.
 
 Before `1.0.0` the version is `0.minor.patch`: features and breaking changes bump minor, fixes bump patch. Call out breaking changes in the changelog entry.
 
-## Protecting main
+## Protecting the default branch
 
-- Public repository: turn on branch protection for `main`. Require a pull request before merging, and block force pushes and deletion.
-- Private repository on a plan that does not allow branch protection: write the rule in `AGENTS.md` instead: no direct commits to `main`, changes go through a branch and a pull request.
+- Public repository: turn on branch protection for the default branch. Require a pull request before merging, require the `verify` status check to pass, and block force pushes and deletion.
+- Private repository on a plan that does not allow branch protection: write the rule in `AGENTS.md` instead: no direct commits to the default branch, changes go through a branch and a pull request, and a pull request is merged only after `verify` passes. Auto-merge does not work without protection, so it is not used there.
 
 ## Stopping with work unfinished
 
@@ -50,7 +53,7 @@ This rule is provisional; its exact form is not settled.
 
 Do not leave uncommitted changes without a note of what they are. When work stops before it is done:
 
-1. Offer to commit it on the work branch, never on `main`, as `chore(wip): <what>`. In the body write why the work started, what is done and what is left.
+1. Offer to commit it on the work branch, never on the default branch, as `chore(wip): <what>`. In the body write why the work started, what is done and what is left.
 2. If the user declines the commit, put the same three points in the last message.
 
 ## Versions

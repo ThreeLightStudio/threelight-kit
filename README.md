@@ -50,7 +50,7 @@ kit check [directory] [--only work,rules,cleanup,docs,versions] [--remove <path 
 - Given a folder that holds several repositories, it scans all of them and leads with one row per repository. `--summary` prints only those rows.
 - `--remove <path or package>` answers "can I remove this?": what imports it, where it is named, which scripts and config files belong to it, what needs it, and what would go with it ([removal procedure](docs/procedures/removal.md)).
 - `--target <name>@<version>` reports what blocks raising a package, or `node`, to that version, where the package is imported, and where its change notes are.
-- `--remote` adds what needs the network: pull request state, branch protection, and what a target version itself requires.
+- `--remote` adds what needs the network: pull request state, repository settings on GitHub (protection of the default branch, required checks, merge method, auto-merge), and what a target version itself requires.
 - The command never fetches, writes or deletes. Every change follows a procedure and waits for approval.
 
 ### `kit record`
@@ -90,7 +90,7 @@ Each module's README describes how to apply it by hand. A module carries no appl
 
 1. Create the project with its framework's own generator.
 2. Choose versions from the [verified records](docs/records/README.md) for the stack, if there is one.
-3. Apply the configuration modules, and the [defaults](docs/defaults.md) the modules do not cover: license, pull request template, protection of `main`.
+3. Apply the configuration modules, and the [defaults](docs/defaults.md) the modules do not cover: license, pull request template, protection of the default branch.
 4. Run the verify command.
 5. If it passed with a combination that is not in the records, consider [reporting it](CONTRIBUTING.md).
 
