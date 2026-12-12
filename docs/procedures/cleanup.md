@@ -16,8 +16,8 @@ The command only reads. It lists five kinds of candidate.
 
 | Candidate | How it is found | How it can be wrong |
 | --- | --- | --- |
-| Merged branches | The branch is fully contained in the default branch, and is not checked out anywhere | A branch that was squash-merged is not contained, so it is not listed here; it shows up as unmerged in the work-in-progress column |
-| Worktrees | The folder is gone, or the branch is merged and nothing is uncommitted | Rarely |
+| Merged branches | The branch is fully contained in the default branch, or one commit on the default branch carries its whole change (a squash merge), and it is not checked out anywhere | A squash merge whose commit was edited, for example to resolve a conflict, is not recognized; the branch shows up as unmerged in the work-in-progress column. The search looks at the last 1000 commits on the default branch since the branch left it |
+| Worktrees | The folder is gone, or the branch is merged (or squash-merged) and nothing is uncommitted | Rarely |
 | Dependencies with no reference found | The package name, and its command names, appear in no tracked source or config file | Often: a plugin loaded by naming convention, a peer of another package, a tool run by hand |
 | Source files nothing imports | No other file imports it and nothing names its path. Entry points, tests, configs and convention folders are left out | A file loaded at run time by a name built in code. The list is withheld when the command cannot resolve the project's imports |
 | Documents nothing links to | No other tracked file mentions the file name | Often: a document reached from outside the repository, or loaded by a glob |
@@ -45,9 +45,9 @@ One table: candidate, kind, what confirms it, suggestion. Group by kind. Say wha
 
 | Kind | How |
 | --- | --- |
-| Merged branch | `git branch -d <name>`. `-d` refuses a branch that is not merged, so do not use `-D` here |
+| Merged branch | `git branch -d <name>`. `-d` refuses a branch that is not merged, so do not use `-D` here. The one exception is a branch listed as squash-merged, which `-d` always refuses: use `git branch -D <name>` for it |
 | Worktree, folder gone | `git worktree prune` |
-| Worktree, merged and clean | `git worktree remove <path>`, then the branch as above |
+| Worktree, merged and clean | `git worktree remove <path>`, then the branch as above, `-D` when it is listed as squash-merged |
 | Dependency, source file | Remove it on a branch (a dependency with the package manager), run install and the verify command, and open a pull request |
 | Document | Delete or move it on a branch, in a pull request. Fix any link the change breaks |
 

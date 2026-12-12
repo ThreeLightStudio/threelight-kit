@@ -20,6 +20,7 @@
 - `docs/field-runs/`: records of running the kit on real repositories. The first is the run on five public repositories at 0.2.0.
 
 - `kit record --url` prints the address of a new "Verified combination" Issue with the form filled in, `--setup <text>` fills "Set up with" and `--for <kind>` fills "Used for". Nothing is sent.
+- A default for after a pull request merges: its worktree and local branch are removed without asking, when the worktree is clean and the branch's change is in the default branch.
 - Defaults for merging: squash is the only merge method, "Allow auto-merge" is on, and protection of the default branch requires the `verify` check. Whether a pull request uses auto-merge stays the owner's choice for that pull request.
 - `kit check --remote` reports three more rules: `merge-method`, `required-checks` (whether the default branch requires `verify`) and `auto-merge`, which is `different` when it is on but no check is required, because it would then merge at once.
 - An optional "Used for" on the Issue form and `usedFor` on a record: the kind of thing built. Two records of the same stack can now be told apart, the check report shows it beside the closest record, and choosing prefers a record whose kind matches.
@@ -38,6 +39,8 @@
 - `docs/procedures/versions.md` says how to tell the user that no record matches: where the agent looked, that the project is not at fault, and what happens next.
 
 ### Fixed
+
+- `kit check` recognizes a squash-merged branch: one commit on the default branch carries the branch's whole change. It is listed as a merged branch (`squashed: true`) in the cleanup column instead of as unmerged work, and its worktree is a cleanup candidate when clean. The comparison uses patch ids and writes nothing.
 
 Wrong findings seen when `kit check` was run on five real repositories.
 
