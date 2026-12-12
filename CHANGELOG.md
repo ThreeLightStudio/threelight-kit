@@ -6,6 +6,7 @@
 
 - `docs/START.md` says what to do when the local clone is older than the document: a command that answers with usage text means the clone needs updating.
 - A `design` module: a read-only design canvas kept in the repository. One viewer file with no dependencies and no network, an empty canvas, and an example. The format is in `docs/design-canvas.md`. Applying it copies files only; it installs nothing and runs none of the project's scripts, and applying it again keeps the canvas the project owns.
+- The design canvas viewer zooms the canvas, not the browser page, on Cmd or Ctrl with + and −, and fits the page on Cmd or Ctrl with 0.
 - `kit design check [directory]` reports, read-only, where a canvas folder breaks its format. When `canvas.json` names where the product keeps its strings (`copy`), it also reports wording on a confirmed board that is close to the product's but not the same. It says when the viewer in the folder is not the one the kit ships, and for a canvas in an older format it lists what to change instead of reading it.
 - A module can name files `init` must not overwrite (`keep`) and say that it only copies files (`filesOnly`) in its `module.json`.
 - A "Wrong finding" Issue form, and a section in `CONTRIBUTING.md` on reporting one and how it is fixed: a test first.
