@@ -20,6 +20,8 @@
 - `docs/field-runs/`: records of running the kit on real repositories. The first is the run on five public repositories at 0.2.0.
 
 - `kit record --url` prints the address of a new "Verified combination" Issue with the form filled in, `--setup <text>` fills "Set up with" and `--for <kind>` fills "Used for". Nothing is sent.
+- Defaults for merging: squash is the only merge method, "Allow auto-merge" is on, and protection of the default branch requires the `verify` check. Whether a pull request uses auto-merge stays the owner's choice for that pull request.
+- `kit check --remote` reports three more rules: `merge-method`, `required-checks` (whether the default branch requires `verify`) and `auto-merge`, which is `different` when it is on but no check is required, because it would then merge at once.
 - An optional "Used for" on the Issue form and `usedFor` on a record: the kind of thing built. Two records of the same stack can now be told apart, the check report shows it beside the closest record, and choosing prefers a record whose kind matches.
 
 - A second React with Vite record, `react-vite-2026-12-06`: a combination in use (Vite 7, Vitest 3, pnpm 10) in a PWA, verified from a fresh clone.
@@ -29,6 +31,7 @@
 
 ### Changed
 
+- The defaults say "default branch" instead of `main`, since a repository's default branch can have another name. The git module says to change the workflow's push branch when it is not `main`. Release tags go on the commit the release pull request made on the default branch, which is not a merge commit under squash.
 - The `web-api` stack is now matched automatically, by `react`, `vite` and `tsx` together. It was chosen by hand before, so `kit check` never compared a project with it.
 - `kit record` lists only the packages the matching stack's records name and gives the names of the rest in one line; `--all` lists every package. With no matching stack it lists all, as before. JSON output gains `usedFor`, `setup`, `nodeFromRunning` and `packagesLeftOut`.
 - `kit record` reports the Node that ran the command, not what the project asks for, which can be a range. The notes say what the project asks for when it differs, or that it pins none. JSON output gains `nodeDeclared`.

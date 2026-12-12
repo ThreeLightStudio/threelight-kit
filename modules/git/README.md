@@ -30,4 +30,5 @@ From the project root:
 
 ## Adjust for the project
 
+- If the repository's default branch is not `main`, change `branches: [main]` under `push` in the workflow to its name. GitHub Actions cannot read the default branch there.
 - Add `.gitignore` entries for the output of the project's own tools.
