@@ -141,7 +141,7 @@ One HTML file, no dependencies, read-only.
 - Reads `canvas.json` from its own folder and draws each board of the current page as a frame at its position and size, with the title above it.
 - Draws notes in place: color, heading size for `title1`, line breaks kept.
 - Switches pages. Opens on `launch.page`.
-- Pans with a scroll (two fingers on a trackpad, or the wheel) and with a drag of the middle mouse button. Zooms toward the pointer with a pinch or the wheel held with Ctrl or Cmd. Fits the page on opening.
+- Pans with a scroll (two fingers on a trackpad, or the wheel) and with a drag of the middle mouse button. Zooms toward the pointer with a pinch or the wheel held with Ctrl or Cmd. Cmd or Ctrl with + and − zooms the canvas around its center, not the browser page, and with 0 fits the page. Fits the page on opening.
 - A drag with the primary button does not pan. It is left to the browser so text can be selected, and so a three-finger drag, which the system sends as a primary-button drag, does nothing to the canvas.
 - Loads a board only when its frame comes near the view, because a page can hold dozens of boards.
 - Opens a board alone in a new tab from its title.

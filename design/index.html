@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="canvas-viewer" content="0.1.0" />
+    <meta name="canvas-viewer" content="0.1.1" />
     <title>Design canvas</title>
     <style>
       :root {
@@ -565,6 +565,7 @@
           item.doc = doc;
           item.memos = doc.querySelectorAll('[data-canvas-memo]').length;
           updateMeta(item);
+          bindKeys(doc);
           if (item.entry.is_interactive) {
             bindPan(doc, doc.documentElement, iframe);
             doc.addEventListener('click', function (event) {
@@ -797,6 +798,31 @@
           target.addEventListener('pointercancel', endDrag);
         }
         bindPan(view, view, null);
+
+        // Cmd/Ctrl with +, - or 0 zooms the canvas instead of the browser page.
+        // Bound to the window and to every board's document, since the key goes
+        // to whichever document has the focus.
+        function onKey(event) {
+          if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+          var cx = view.clientWidth / 2;
+          var cy = view.clientHeight / 2;
+          var k = event.key;
+          var c = event.code;
+          if (k === '+' || k === '=' || c === 'Equal' || c === 'NumpadAdd') {
+            zoomAt(cx, cy, STEP);
+          } else if (k === '-' || k === '_' || c === 'Minus' || c === 'NumpadSubtract') {
+            zoomAt(cx, cy, 1 / STEP);
+          } else if (k === '0' || c === 'Digit0' || c === 'Numpad0') {
+            fit();
+          } else {
+            return;
+          }
+          event.preventDefault();
+        }
+        function bindKeys(target) {
+          target.addEventListener('keydown', onKey);
+        }
+        bindKeys(window);
 
         $('zoom-in').addEventListener('click', function () {
           zoomAt(view.clientWidth / 2, view.clientHeight / 2, STEP);
