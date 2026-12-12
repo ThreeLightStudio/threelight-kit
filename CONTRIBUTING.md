@@ -43,6 +43,7 @@ When your project matches a stack that already has a record, the draft lists onl
 | Environment | Operating system and version, CPU architecture |
 | Verification | Which of the conditions below passed, and which were not run |
 | Measurements | Optional. See below |
+| Replaces | Optional. A record this combination should replace, and a factual reason. See below |
 | Notes | Anything a person repeating this needs: a setting that had to change, a step that failed first |
 
 ### What stays out
@@ -78,6 +79,16 @@ Measurements let a later reader compare two combinations. They are only comparab
 
 Take the middle of three runs. Say so if you took one.
 
+### Proposing that it replaces a record
+
+When this combination was set up to move away from a recorded one, because of an advisory, a step that failed, or a version whose support ended, name that record under "Replaces" with the reason. `kit record` fills it in with `--replaces <record id> --reason <text>`.
+
+The reason is a fact someone can check: an advisory id such as `GHSA-5gmw-xhrv-c9v3`, the step that failed and its error, an end-of-support date. "Newer" or "nicer" is not a reason. A report only proposes the replacement; the maintainer decides it, as with levels.
+
+### Reporting a defect
+
+A defect in a recorded version, such as an advisory, is not a new record and does not change the record. Most are found when a command runs with `--remote`. One that the advisory databases do not attach to the record's own packages, such as an advisory on a package that one of them always installs, goes in [`docs/records/defects.json`](docs/records/defects.json) by pull request: the package, the version range, the severity, the reason and a link to the evidence. One entry marks every record that uses a matching version.
+
 ### If the combination is already recorded
 
 Look in [`docs/records/`](docs/records/README.md) first. If the same combination is there, comment on its Issue, or open a new Issue that names the record. It is added as another success to that record, not as a new one. The number of successes is what tells the next reader how much to trust it.
@@ -98,6 +109,8 @@ Every record starts as `reported`, including the maintainer's own first run of a
 
 The maintainer moves an accepted Issue into a record file under `docs/records/` by pull request. This is done by hand for now.
 
+When the Issue proposes a replacement and the new combination is accepted, the maintainer may mark the old record `superseded`, with `supersededBy` naming the new one and the reason. A record is marked superseded only when a successor was verified; a defect alone does not do it. Superseded records stay in the file, so an existing project can still be compared with them and pointed at what replaced them. See "Defects and replacement" in [`docs/records/README.md`](docs/records/README.md).
+
 ## For agents
 
 An agent that has just set up a project, or raised a version and passed verification, may offer to report the combination. It must:
@@ -112,7 +125,7 @@ Do not write the report yourself. `kit record` produces it, so the cost is one c
 1. Run `kit record <directory> --passed <conditions> --setup "<what created the project>"` and show the user the output as it is.
 2. After approval, either give the user the address from the same command with `--url`, for them to open and submit, or post that exact text with `gh issue create --title "Verified combination: <stack>" --label verified-combination --body-file <file>`.
 
-List under `--passed` only the conditions that ran and passed in this session. Pass `--for` when the kind of thing built is plain from the project. Do not write a reason for choosing the stack; put one in the notes only if the user stated it, in their words.
+List under `--passed` only the conditions that ran and passed in this session. Add `--replaces <record id> --reason <fact>` only when the combination was raised away from that record for a reason that can be checked, such as an advisory the record's versions have. Pass `--for` when the kind of thing built is plain from the project. Do not write a reason for choosing the stack; put one in the notes only if the user stated it, in their words.
 
 ## Report a wrong finding
 

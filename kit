@@ -19,6 +19,7 @@ const {
 } = require('./lib/record');
 const { selectPackageManager, runPackageCommand } = require('./lib/package-manager');
 const { checkCanvas } = require('./lib/design');
+const { listRecords, renderRecordsMarkdown, renderRecordsJson } = require('./lib/records');
 
 const ROOT = path.resolve(__dirname);
 
@@ -216,7 +217,7 @@ function checkCommand(args) {
 
 function recordCommand(args) {
   const usage =
-    'Usage: kit record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--all] [--url] [--json]';
+    'Usage: kit record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--replaces <record id> --reason <text>] [--all] [--url] [--json]';
   const options = { kitRoot: ROOT };
   let json = false;
   let url = false;
@@ -235,6 +236,11 @@ function recordCommand(args) {
       if (i + 1 >= args.length) throw new Error(`--setup needs a value. ${usage}`);
       options.setup = args[++i].trim();
     } else if (argument.startsWith('--setup=')) options.setup = argument.slice('--setup='.length).trim();
+    else if (argument === '--replaces' || argument === '--reason') {
+      if (i + 1 >= args.length) throw new Error(`${argument} needs a value. ${usage}`);
+      options[argument.slice(2)] = args[++i].trim();
+    } else if (argument.startsWith('--replaces=')) options.replaces = argument.slice('--replaces='.length).trim();
+    else if (argument.startsWith('--reason=')) options.reason = argument.slice('--reason='.length).trim();
     else if (argument === '--passed') {
       if (i + 1 >= args.length) throw new Error(`--passed needs a value. ${usage}`);
       passed = parsePassed(args[++i]);
@@ -248,6 +254,25 @@ function recordCommand(args) {
   else process.stdout.write(json ? renderRecordJson(draft) : renderRecordMarkdown(draft));
 }
 
+function recordsCommand(args) {
+  const usage = 'Usage: kit records [--stack <id>] [--for <kind>] [--remote] [--json]';
+  const options = { kitRoot: ROOT, remote: false };
+  let json = false;
+  for (let i = 0; i < args.length; i++) {
+    const argument = args[i];
+    if (argument === '--json') json = true;
+    else if (argument === '--remote') options.remote = true;
+    else if (argument === '--stack' || argument === '--for') {
+      if (i + 1 >= args.length) throw new Error(`${argument} needs a value. ${usage}`);
+      options[argument === '--stack' ? 'stack' : 'usedFor'] = args[++i].trim();
+    } else if (argument.startsWith('--stack=')) options.stack = argument.slice('--stack='.length).trim();
+    else if (argument.startsWith('--for=')) options.usedFor = argument.slice('--for='.length).trim();
+    else throw new Error(argument.startsWith('-') ? `Unknown option: ${argument}` : usage);
+  }
+  const report = listRecords(options);
+  process.stdout.write(json ? renderRecordsJson(report) : renderRecordsMarkdown(report));
+}
+
 const USAGE = `Usage: kit <command>
 Commands:
   init <module> [--dry-run]                             Apply a configuration module and the modules it requires
@@ -256,8 +281,10 @@ Commands:
                                                         Report work in progress, rule gaps, cleanup candidates, documents that contradict the code
                                                         and the version combination, optionally against upgrade targets such as node@26.0.0,
                                                         and whether a file, folder or package could be removed (read-only)
-  record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--all] [--url] [--json]
+  record [directory] [--passed install,lint,typecheck,test,build,run] [--for <kind>] [--setup <text>] [--replaces <record id> --reason <text>] [--all] [--url] [--json]
                                                         Print a draft record of the version combination to review and submit (never sends or writes anything)
+  records [--stack <id>] [--for <kind>] [--remote] [--json]
+                                                        List verified records in choosing order, with known defects and what superseded them (read-only)
   design check [directory] [--find <text>]...           Report where a design canvas folder breaks its format (read-only)`;
 
 function designCommand(args) {
@@ -298,6 +325,7 @@ function main() {
     case 'list': listCommand(args); break;
     case 'check': checkCommand(args); break;
     case 'record': recordCommand(args); break;
+    case 'records': recordsCommand(args); break;
     case 'design': designCommand(args); break;
     case undefined: console.log(USAGE); break;
     default:

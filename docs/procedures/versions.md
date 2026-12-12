@@ -7,8 +7,9 @@ The kit does not decide versions. It keeps [verified records](../records/README.
 ## 1. Choosing versions for a new project
 
 1. Read [`records/README.md`](../records/README.md) and the record file for the stack.
-2. Pick a record as that document describes, and tell the user which record and level the versions come from.
-3. No record for the stack: say so, use the versions the stack's own generator installs, and after setup passes, offer to report the combination.
+2. Run `node <clone>/kit records --stack <id> --for <kind> --remote` for the candidates in choosing order, with known defects. Without the network, leave out `--remote`: only the kit's own defect list is used, and say so.
+3. Pick a record as that document describes, and tell the user which record and level the versions come from, and any known defect.
+4. No record for the stack: say so, use the versions the stack's own generator installs, and after setup passes, offer to report the combination.
 
 When there is no record, the user has not seen the records and may not know what the kit is. "There is no record" alone reads as if something were wrong. Say three things, in the user's language:
 
@@ -35,10 +36,13 @@ The command only reads. It reports:
 | Finding | Meaning |
 | --- | --- |
 | Closest verified record | How the project differs from the nearest combination that passed. A difference is not a fault: the record may simply be older. Each difference is marked `behind`, `ahead` or `differs`. When nothing matches, the table is left out, because the record describes a different project |
+| Known defects | Defects of the versions the closest record names, from the kit's own list and, with `--remote`, the advisory databases. They are about the record; the project has them only where its version is the same |
+| Superseded by | When the closest record was replaced: the chain of successors, each reason, and how the project differs from the last one. Raising toward it is the usual next step |
+| No successor yet | The closest record has a known defect and nothing verified replaces it. Raise the affected packages as section 3 describes, and report the combination that passes |
 | Installed packages that do not accept this Node | A package's `engines` excludes the pinned Node version |
 | Peer dependencies that do not fit | A direct dependency needs a peer that is missing or at a version it does not accept |
 
-Engines and peers are read from the installed packages, so run it after an install. Without one, the command says what it could not check.
+Engines and peers are read from the installed packages, so run it after an install. Without one, the command says what it could not check. Advisory databases are asked only with `--remote`; without it the report says they were not checked.
 
 ## 3. Raising a version
 
@@ -87,4 +91,4 @@ Keep the branch. Report the error and what it points to. Do not work around a fa
 A combination that passed is worth keeping.
 
 - In the project: the pull request already records it.
-- For others: offer to report it as a verified combination. `node <clone>/kit record <directory> --passed <conditions>` prints a draft with versions and environment only. Follow "For agents" in [`CONTRIBUTING.md`](../../CONTRIBUTING.md): ask first, show the full text, post only what the user approved.
+- For others: offer to report it as a verified combination. `node <clone>/kit record <directory> --passed <conditions>` prints a draft with versions and environment only. When it was raised away from a record's known defect or failure, add `--replaces <record id> --reason <fact>` to propose that it replaces that record. Follow "For agents" in [`CONTRIBUTING.md`](../../CONTRIBUTING.md): ask first, show the full text, post only what the user approved.
