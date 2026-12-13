@@ -39,6 +39,19 @@ One format is checked: the latest. A canvas in an older format is not read; the 
 
 When `canvas.json` has a `copy` field, `check` also compares wording. `copy` lists the files or folders that hold the product's own strings, relative to the canvas folder: `"copy": ["../src/i18n"]`. Text shown on a board that is nearly one of those strings, but not the same, is reported: the usual cause is that the wording changed in the code and the board still shows the old one. Text with no near string is taken for sample content and left alone, and boards on the `trials` page are not read, since a draft may show wording the code does not have yet. The files are read as text for their string literals, so a message built from pieces can be missed. Without `copy` this part is skipped; the check never asks a repository to gather its strings.
 
+When `canvas.json` has a `wording` field, `check` also reads the notes in the owner's own words, each part only when its key is set:
+
+```json
+"wording": { "dated": true, "basis": "Basis:", "confirmed": "Confirmed", "past": "Past drafts", "undecided": "undecided" }
+```
+
+- `dated: true`: a note that is not a heading (`kind: "title1"`) without a `YYYY-MM-DD` date.
+- `basis`: no note on `elements`, `components` or `screens` contains this text.
+- `confirmed`: a note on the `trials` page whose first line has this word followed by `·` or `(`, unless it also has `past`.
+- `undecided`: a note on `elements`, `components` or `screens` whose first line has this text.
+
+A key that is unknown or of the wrong type is reported, and its part does not run.
+
 ## Rules
 
 - The viewer is never edited in a product repository. A fix goes into the kit and the file is copied again.

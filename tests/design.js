@@ -303,6 +303,88 @@ check("check: a viewer that is not the kit's is reported; a folder without one i
   });
 });
 
+check("check: the owner's wording is read only when `wording` names it", () => {
+  inTemp((dir) => {
+    const canvas = {
+      format: 1,
+      title: 'Wording',
+      pages: [
+        { id: 'screens', name: 'Screens' },
+        { id: 'trials', name: 'Trials' },
+        { id: 'legacy', name: 'Earlier' },
+      ],
+      boards: {},
+      order: [],
+      notes: {
+        heading: { page: 'screens', x: 0, y: 0, w: 100, kind: 'title1', text: 'Home' },
+        dated: { page: 'screens', x: 0, y: 0, w: 100, text: 'Picked by the owner (2026-12-01)' },
+        undated: { page: 'screens', x: 0, y: 0, w: 100, text: 'A note with no date' },
+        stale: { page: 'screens', x: 0, y: 0, w: 100, text: 'Tabs (2026-12-02 · open)\nmore' },
+        olderPage: { page: 'legacy', x: 0, y: 0, w: 100, text: 'Menu (2026-01-01 · open)' },
+        left: { page: 'trials', x: 0, y: 0, w: 100, text: 'settled · 2026-12-03 · Search' },
+        kept: {
+          page: 'trials',
+          x: 0,
+          y: 0,
+          w: 100,
+          text: 'past drafts · settled · 2026-12-04 · Nav',
+        },
+        sentence: { page: 'trials', x: 0, y: 0, w: 100, text: 'Not settled before 2026-12-05' },
+      },
+    };
+    const write = () => fs.writeFileSync(path.join(dir, 'canvas.json'), JSON.stringify(canvas));
+    write();
+    assert(checkCanvas(dir).findings.length === 0, 'without `wording` nothing is read');
+
+    canvas.wording = {
+      dated: true,
+      basis: 'basis:',
+      confirmed: 'settled',
+      past: 'past drafts',
+      undecided: 'open)',
+    };
+    write();
+    const found = Object.fromEntries(
+      checkCanvas(dir).findings.map((f) => [f.title.split(':')[0].split(' (')[0], f.rows]),
+    );
+    const ids = (title) => (found[title] || []).map((row) => row.split(' ')[0]);
+    assertEq(ids('A note without a date'), ['undated'], 'undated notes, headings left out');
+    assert(found['No basis note'], `basis: ${Object.keys(found).join(' | ')}`);
+    assertEq(
+      ids('A group marked "settled" still on the draft page'),
+      ['left'],
+      'left on the draft page',
+    );
+    assertEq(
+      ids('A group marked "open)" on a confirmed page'),
+      ['stale'],
+      'undecided on a confirmed page',
+    );
+    assertEq(Object.keys(found).length, 4, 'nothing else');
+
+    canvas.notes.base = {
+      page: 'screens',
+      x: 0,
+      y: 0,
+      w: 100,
+      text: 'basis: main abc1234 (2026-12-06)',
+    };
+    canvas.wording = { dated: 'yes', basis: 'basis:', extra: 1 };
+    write();
+    const rows = checkCanvas(dir).findings.flatMap((f) => [f.title, ...f.rows]);
+    assert(
+      rows.some((r) => r.startsWith('dated: "yes"')),
+      rows.join(' | '),
+    );
+    assert(
+      rows.some((r) => r.startsWith('extra: not a known key')),
+      'unknown key',
+    );
+    assert(!rows.some((r) => r.startsWith('No basis note')), 'the basis note is found');
+    assertEq(rows.length, 3, 'a key that cannot be used turns its part off');
+  });
+});
+
 check('viewer carries a version', () => {
   assert(/<meta name="canvas-viewer" content="\d+\.\d+\.\d+"/.test(viewer), 'canvas-viewer meta');
 });

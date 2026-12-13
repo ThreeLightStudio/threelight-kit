@@ -8,6 +8,7 @@
 - ThreeLight's own canvas choices in `docs/defaults.md`: page names, board prefixes, note voice and fixed wording, note colors, and the visual principles every product keeps.
 - The skill triggers on UI and visual work in a repository with a design canvas, and names CI workflows, `AGENTS.md` and decision record templates. Skill version 2: an installed version 1 is told to update.
 - Antigravity's skill path, `~/.gemini/config/skills/threelight-kit/SKILL.md`, beside Claude Code's and Codex's.
+- `kit design check` reads the notes when `canvas.json` has a `wording` field naming the owner's words: a note without a date, a missing basis note, a confirmed group left on the draft page, an undecided group on a confirmed page. Each part runs only when its key is set; the kit holds no one's words. The kit's own canvas names ThreeLight's.
 
 - Known defects of recorded versions. A defect belongs to a package and a version range, not to a record, and is matched when records are read, so one defect marks every record that uses a matching version. The kit keeps the ones advisory databases do not attach to a record's own packages in `docs/records/defects.json`; with `--remote` the advisory databases are asked too. Record files are not edited for a defect.
 - A record can be marked `superseded`, with `supersededBy` and a checkable `reason`, once a successor combination was verified. Only the maintainer sets it. A defect alone leaves a record current.

@@ -92,6 +92,12 @@ Fixed wording, which the next session and the owner's own check look for:
 | Top of a value board | `확정 값 (YYYY-MM-DD)` |
 | Closing a draft's note | `PR #N로 구현·배포`, or `PR #N 병합까지 확인` when deployment was not seen |
 
+A ThreeLight canvas names this wording in its `canvas.json`, so `kit design check` reads the notes for it:
+
+```json
+"wording": { "dated": true, "basis": "기준:", "confirmed": "확정", "past": "지나온 시안", "undecided": "정해지지 않음" }
+```
+
 What every ThreeLight product keeps, whatever its values. The one test is whether it leaves the viewer less to judge.
 
 - One primary button per screen, or per section.
