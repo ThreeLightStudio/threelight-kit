@@ -99,7 +99,7 @@ Run the check after every change:
 node <clone>/kit design check <repository>/design [--find <old value or word>]...
 ```
 
-It reads the format and changes nothing (see the [module](../../modules/design/README.md)). What depends on the owner's wording it does not check yet: notes without a date, a missing basis note, a confirmed group left on the draft page. Read the canvas for those.
+It reads the format and changes nothing (see the [module](../../modules/design/README.md)). When `canvas.json` has a `wording` field it also reads the notes: notes without a date, a missing basis note, a confirmed group left on the draft page, an undecided group on a confirmed page. Without `wording`, read the canvas for those yourself, or add the owner's wording to `canvas.json` (ThreeLight's is in the defaults).
 
 Then open the viewer and look at the board itself before telling the owner it is done.
 

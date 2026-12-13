@@ -101,6 +101,7 @@ The meanings below are this document's.
 - `order` is the drawing and reading order of boards.
 - `copy` is optional: the files or folders that hold the product's own strings, relative to the canvas folder. It turns on the wording check of section 8. A repository that does not keep its strings in one place leaves it out.
 - `draft` is optional: `{ "page": "...", "prefix": "..." }` to override the default draft page (`trials`) and draft board prefix (`Trial-`) checked by `kit design check`.
+- `wording` is optional: the owner's own words for notes, which turn on the note checks of section 8. `dated: true` asks every note that is not a heading for a `YYYY-MM-DD` date. `basis` is the text a basis note on a confirmed page contains. `confirmed` is the word that marks a confirmed group heading, followed by `·` or `(`; `past` exempts a draft group kept on purpose. `undecided` is the text that marks a draft group heading. Each part runs only when its key is set. The kit holds no one's words; ThreeLight's are in [`defaults.md`](defaults.md).
 - A note has `text`, a position and a width; its height follows the text. `fill` is `blue`, `orange` or `yellow`, or absent. `kind: "title1"` marks a heading.
 
 ## 5. Board files
@@ -171,7 +172,9 @@ A canvas in an older format is then not read. The check prints the entries from 
 
 Wording, only when `copy` is set: text shown on a board outside the draft page that is nearly one of the product's strings but not the same. The product's files are the source; the board is what has gone stale. Text with no near string is taken for sample content and is not reported, and draft boards are not read. The files are read as text for their string literals, in any layout (message catalog, constants file), so a message built from pieces can be missed. The check never proposes that a repository reorganize its strings.
 
-Not built yet: the checks that depend on the owner's wording (a note without a date, a missing basis note, a confirmed group left on the draft page), a copied shared part that differs from its source, and a board name cited in the repository's documents. These checks are not built.
+Notes, only when `wording` is set (section 4): a note without a date, a canvas with no basis note on a confirmed page, a group heading marked confirmed still on the draft page, and one marked undecided on a confirmed page. Only the first line of a note is read for a heading. Pages other than `elements`, `components`, `screens` and `trials`, such as an earlier version, are neither confirmed nor draft.
+
+Not built yet: a board name cited in the repository's documents.
 
 - `canvas.json` does not match section 4, or `format` is unknown.
 - A board key without a file, or a file without a key.
@@ -227,4 +230,4 @@ Open. Each needs the owner's decision; proposals are marked.
 1. This document, discussed and corrected.
 2. The viewer built, with the check. Done on 2026-12-10, and tried on a real canvas of 56 boards.
 3. Shared parts decided.
-4. The rules written for files, and the skill reduced to a pointer. Done on 2026-12-13. The checks that depend on the owner's wording (section 8) are still not built.
+4. The rules written for files, and the skill reduced to a pointer. Done on 2026-12-13, with the note checks of section 8 that read the owner's wording from `wording`.

@@ -4,6 +4,13 @@
   "launch": {
     "page": "screens"
   },
+  "wording": {
+    "dated": true,
+    "basis": "기준:",
+    "confirmed": "확정",
+    "past": "지나온 시안",
+    "undecided": "정해지지 않음"
+  },
   "pages": [
     {
       "id": "elements",
