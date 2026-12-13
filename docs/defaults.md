@@ -56,6 +56,54 @@ Do not leave uncommitted changes without a note of what they are. When work stop
 1. Offer to commit it on the work branch, never on the default branch, as `chore(wip): <what>`. In the body write why the work started, what is done and what is left.
 2. If the user declines the commit, put the same three points in the last message.
 
+## Design canvas
+
+ThreeLight's choices for a canvas kept in the repository. How the work moves is in the [design canvas procedure](procedures/design-canvas.md). A canvas that already uses other names keeps them; these apply to a new canvas and to new notes.
+
+Pages and board names:
+
+| Page id | Name | Holds | Board names |
+| --- | --- | --- | --- |
+| `elements` | 요소 | Confirmed values: color, type, spacing, motion, logo | `Foundation-…` |
+| `components` | 컴포넌트 | Parts and their rules of use | `Component-…` |
+| `screens` | 화면 | Confirmed screens and their states | `Screen-…`, or the feature's name where the canvas names screens that way |
+| `trials` | 시험판 | Drafts not yet decided | `Trial-…`, with the decision number when there is one: `Trial-216-EvidenceTag` |
+
+- More pages may be added, such as an earlier version, references or demo videos.
+- Boards that come with a topic: `-Narrow` (390 wide), `-Ko` and `-En`, `-States`.
+- Board title: `<screen> · <situation> · <path>`.
+
+Notes:
+
+- Written in Korean, in 해요체, with "제가" for the agent.
+- The first line of every note carries the date, `YYYY-MM-DD`.
+- A note picks the lines it needs from: `정해짐`, `정할 것`, `권고 / 대안`, `제가 정한 것 (바꾸려면 말씀해 주세요)`, `아직 가정인 것`, `넣지 않은 것`, `확인하지 못한 것`, each followed by ` · ` and the text.
+- Color: blue (`fill: "blue"`) for the basis and confirmation records, orange for undecided drafts, yellow for how to use the canvas. Older notes are recolored only when the owner asks for a tidy-up.
+
+Fixed wording, which the next session and the owner's own check look for:
+
+| What | Wording |
+| --- | --- |
+| Draft group heading | `<topic> (YYYY-MM-DD · 정해지지 않음)` |
+| Confirmed group heading | `확정 · YYYY-MM-DD · <topic> · (Decision N)` |
+| Draft group kept on purpose | `지나온 시안 · 확정 YYYY-MM-DD · <topic>` |
+| Basis note | `기준: main <commit> (YYYY-MM-DD)`, then `캔버스가 앞선 것: <topic> (확정 YYYY-MM-DD, 구현 전)` |
+| Top of a value board | `확정 값 (YYYY-MM-DD)` |
+| Closing a draft's note | `PR #N로 구현·배포`, or `PR #N 병합까지 확인` when deployment was not seen |
+
+What every ThreeLight product keeps, whatever its values. The one test is whether it leaves the viewer less to judge.
+
+- One primary button per screen, or per section.
+- One meaning per color. The accent does one job. Green and red only for good and bad.
+- Color is never the only difference; a shape or words go with it.
+- Motion is a short, countable list, and nothing outside it. Reduced motion is honored.
+- A 1px line rather than a shadow, small corner radii.
+- Notices appear in place, not in a dialog. Undo rather than a confirmation dialog for deleting; ask again only for what cannot be undone.
+- Plain verbs and the reader's own words. An error says what is still intact.
+- A stated status carries its date (`as of Dec 2026`), so it does not read as stale months later.
+
+Each product's own values (colors, fonts, spacing) live on its canvas's `elements` page, not here.
+
 ## Versions
 
 Versions of runtimes, frameworks and tools are not defaults. They come from verified records: combinations that passed, with the date and environment.
