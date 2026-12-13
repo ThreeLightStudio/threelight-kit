@@ -389,6 +389,21 @@ check('viewer carries a version', () => {
   assert(/<meta name="canvas-viewer" content="\d+\.\d+\.\d+"/.test(viewer), 'canvas-viewer meta');
 });
 
+check('kit design canvas tokens.css matches the shipped viewer :root block', () => {
+  const tokensPath = path.resolve(__dirname, '..', 'design', 'shared', 'tokens.css');
+  const tokens = fs.readFileSync(tokensPath, 'utf8');
+  const readRoot = (css) => {
+    const match = /:root\s*\{([\s\S]*?)\}/.exec(css);
+    assert(match, 'missing :root block');
+    return match[1]
+      .split(';')
+      .map((line) => line.replace(/\/\*[\s\S]*?\*\//g, '').trim())
+      .filter(Boolean)
+      .map((line) => line.replace(/\s+/g, ' '));
+  };
+  assertEq(readRoot(tokens), readRoot(viewer), 'design/shared/tokens.css vs viewer :root');
+});
+
 check('check: refuses a format it does not know', () => {
   inTemp((dir) => {
     fs.writeFileSync(path.join(dir, 'canvas.json'), JSON.stringify({ format: 2, title: 'Later' }));

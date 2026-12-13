@@ -1,0 +1,21 @@
+/*
+ * Design tokens for ThreeLight Kit's own design canvas.
+ * Kept in lockstep with the :root block in modules/design/files/design/index.html
+ * (verified by tests/design.js) because the shipped viewer stays a single self-contained file.
+ */
+:root {
+  --ink: #1b1b1a;
+  --sub: #55554f;
+  --line: #d5d5cf;
+  --ground: #f1f1ee;
+  --surface: #ffffff;
+  --accent: #1b4fcc;
+  --accent-hover: #163fa3;
+  --missing: #8a8a84;
+  --note-blue: #e3ecff;
+  --note-orange: #ffe9d2;
+  --note-yellow: #fff4b8;
+  --font: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --bar-h: 48px;
+}
