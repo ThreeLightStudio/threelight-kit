@@ -158,7 +158,7 @@ Opening: a browser does not let a page opened from disk read a neighboring JSON 
 
 Read-only, like `kit check`. It reports and changes nothing. It is `kit design check`.
 
-The viewer: `index.html` in the folder is compared with the one the kit ships. A different version line, or the same version with other bytes, is reported with the command that replaces it. `kit check` runs this same check in its `rules` column (`design-viewer`) whenever a repository has `design/canvas.json`.
+The viewer: `index.html` in the folder is compared with the one the kit ships. A different version line, or the same version with other bytes, is reported with the command that replaces it. `kit check` runs this viewer check along with target-state checks for `design/shared/tokens.css` (`design-tokens`) and the `wording` field in `canvas.json` (`design-wording`) in its `rules` column whenever a repository has `design/canvas.json`.
 
 Shared parts: a `<!-- part:Name ... -->...<!-- /part:Name -->` block is checked for a closing marker and a matching `Name.html` source board; when the source board defines a marked block with the same attributes, copies that differ from it are reported.
 

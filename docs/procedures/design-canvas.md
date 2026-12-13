@@ -110,6 +110,17 @@ An existing canvas carries drift from before these rules. Fix only the group the
 - Run the check again on the result.
 - Report separately anything done beyond what the owner asked: a group moved, sample text chosen again, a new name made up.
 
+### Bringing an existing canvas to the current standard
+
+Do not trace version-by-version history. Compare the canvas directly against the current standard, report what differs, and converge after the owner approves:
+
+1. Run `node <clone>/kit check <repository> --only rules` and `node <clone>/kit design check <repository>/design` to list gaps against the current standard (`design-viewer`, `design-tokens`, `design-wording`, format and note findings).
+2. Refresh `design/index.html` with `kit init design` if the viewer is missing, outdated, or edited.
+3. Link or share the product's CSS tokens at `design/shared/tokens.css` (new or edited boards adopt `var(--...)` opportunistically; do not rewrite untouched boards in bulk).
+4. Add the owner's `wording` field to `canvas.json` (ThreeLight's is in [`defaults.md`](../defaults.md)) and resolve or report note findings.
+5. Remove any `legacy` page and decided or discarded drafts from `trials`—Git history holds them; cite the commit or pull request in the relevant note if needed.
+6. Update the repository's `AGENTS.md` design canvas section (folder path, serve command, shared token link, check command) and re-run both checks.
+
 ## 9. Ties to the repository
 
 - A draft, its confirmation and the code change go on one branch and one pull request.
