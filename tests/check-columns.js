@@ -437,6 +437,59 @@ check('commit-messages does not judge the first commit, but still the others', (
   assertNotIncludes(rule.detail, 'Initial commit', 'the first commit is not listed');
 });
 
+check('design-viewer: checked only when design/canvas.json exists', () => {
+  const viewerFile = path.resolve(
+    __dirname,
+    '..',
+    'modules',
+    'design',
+    'files',
+    'design',
+    'index.html',
+  );
+  const shipped = fs.readFileSync(viewerFile, 'utf8');
+  const plain = conformingRepo('dv-none');
+  assert(!('design-viewer' in rulesOf(plain)), 'no rule without a canvas');
+
+  const ok = conformingRepo('dv-ok', {
+    'design/canvas.json': JSON.stringify({
+      format: 1,
+      title: 'Ok',
+      pages: [],
+      boards: {},
+      order: [],
+      notes: {},
+    }),
+    'design/index.html': shipped,
+  });
+  expectState(rulesOf(ok), 'design-viewer', 'ok', 'viewer');
+
+  const missing = conformingRepo('dv-missing', {
+    'design/canvas.json': JSON.stringify({
+      format: 1,
+      title: 'Missing',
+      pages: [],
+      boards: {},
+      order: [],
+      notes: {},
+    }),
+  });
+  expectState(rulesOf(missing), 'design-viewer', 'missing', 'no design/index.html');
+
+  const older = conformingRepo('dv-old', {
+    'design/canvas.json': JSON.stringify({
+      format: 1,
+      title: 'Old',
+      pages: [],
+      boards: {},
+      order: [],
+      notes: {},
+    }),
+    'design/index.html': shipped.replace(/(name="canvas-viewer" content=")[^"]*/, '$10.0.1'),
+  });
+  expectState(rulesOf(older), 'design-viewer', 'different', 'is viewer 0.0.1');
+});
+
 check('a malformed package.json becomes a note, not a crash', () => {
   const dir = makeRepo(path.join(tempDir('bad'), 'repo'), { 'package.json': '{ nope' });
   const repo = reportJson(dir).repositories[0];
