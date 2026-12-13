@@ -2,7 +2,7 @@
 
 **정해 둔 규칙, 읽기 전용 점검, 검증된 버전 기록을 모아 둔 저장소입니다. 에이전트나 사람이 저장소마다 같은 것을 다시 정하지 않게 하는 것이 목적입니다.**
 
-[English](README.md) · [검증 기록](docs/records/README.md) · [기여](CONTRIBUTING.md)
+[English](README.md) · [검증 기록](docs/records/README.md) · [변경 이력](CHANGELOG.md) · [기여](CONTRIBUTING.md)
 
 이 문서는 [영어 README](README.md)의 요약입니다. 나머지 문서는 영어로만 제공합니다.
 

@@ -4,7 +4,9 @@
 
 ### Added
 
-- A design canvas procedure, `docs/procedures/design-canvas.md`: drawing a draft, what comes with a topic, writing boards and notes, the steps of confirming, bringing the code in line, and starting a canvas only when asked. `docs/START.md` routes to it when a repository has `design/canvas.json` and the work changes how something looks.
+- `kit check`'s `rules` column reports target-state design canvas readiness (`design-viewer`, `design-tokens`, `design-wording`) whenever a repository has `design/canvas.json`, leaving repositories without a canvas untouched.
+- `kit design check` supports optional `"draft": { "page", "prefix" }` overrides and checks `<!-- part:Name ... -->` shared-part markers for unclosed tags, missing source boards, and drifted copies against matching marked blocks.
+- A design canvas procedure, `docs/procedures/design-canvas.md`: drawing a draft, what comes with a topic, writing boards and notes, the steps of confirming, bringing the code in line, converging an existing canvas to the current standard, and starting a canvas only when asked. `docs/START.md` routes to it when a repository has `design/canvas.json` and the work changes how something looks.
 - ThreeLight's own canvas choices in `docs/defaults.md`: page names, board prefixes, note voice and fixed wording, note colors, and the visual principles every product keeps.
 - The skill triggers on UI and visual work in a repository with a design canvas, and names CI workflows, `AGENTS.md` and decision record templates. Skill version 2: an installed version 1 is told to update.
 - Antigravity's skill path, `~/.gemini/config/skills/threelight-kit/SKILL.md`, beside Claude Code's and Codex's.
@@ -37,6 +39,8 @@
 
 ### Changed
 
+- The design canvas viewer (`0.1.2`) improves panning and dense-page loading with CSS containment, off-screen iframe visibility culling, `requestAnimationFrame` transform coalescing (skipping zoom CSS variable updates during pure panning), and a concurrency-limited (4) center-first board load queue. Measured in [`docs/field-runs/2026-12-13-design-viewer-performance.md`](docs/field-runs/2026-12-13-design-viewer-performance.md).
+- The design canvas role is now documented as a lightweight pre-code decision gate rather than a permanent mirror of shipped screens, with shared CSS tokens at `design/shared/tokens.css` (dogfooded in this repository and verified against the shipped viewer `:root` block by `tests/design.js`).
 - The defaults say "default branch" instead of `main`, since a repository's default branch can have another name. The git module says to change the workflow's push branch when it is not `main`. Release tags go on the commit the release pull request made on the default branch, which is not a merge commit under squash.
 - The `web-api` stack is now matched automatically, by `react`, `vite` and `tsx` together. It was chosen by hand before, so `kit check` never compared a project with it.
 - `kit record` lists only the packages the matching stack's records name and gives the names of the rest in one line; `--all` lists every package. With no matching stack it lists all, as before. JSON output gains `usedFor`, `setup`, `nodeFromRunning` and `packagesLeftOut`.

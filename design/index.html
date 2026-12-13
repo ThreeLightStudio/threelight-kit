@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="canvas-viewer" content="0.1.1" />
+    <meta name="canvas-viewer" content="0.1.2" />
     <title>Design canvas</title>
     <style>
       :root {
@@ -128,6 +128,7 @@
         left: 0;
         top: 0;
         transform-origin: 0 0;
+        will-change: transform;
       }
       #banner {
         position: absolute;
@@ -171,6 +172,10 @@
         background: var(--surface);
         border: 1px solid var(--line);
         box-sizing: content-box;
+        contain: layout style paint;
+      }
+      .frame.offscreen iframe {
+        visibility: hidden;
       }
       .frame iframe {
         display: block;
@@ -334,6 +339,8 @@
         var STEP = 1.25;
         var MARGIN = 48;
         var WIDE_AT = 320;
+        var MAX_CONCURRENT = 4;
+        var MOVE_IDLE_MS = 80;
 
         var $ = function (id) {
           return document.getElementById(id);
@@ -350,8 +357,13 @@
         var z = 1;
         var tx = 0;
         var ty = 0;
+        var appliedZ = NaN;
         var items = []; // board records of the current page
-        var scheduled = false;
+        var rafId = 0;
+        var loadEpoch = 0;
+        var activeLoads = 0;
+        var isMoving = false;
+        var moveTimer = 0;
 
         function showMessage(heading, body) {
           message.querySelector('h2').textContent = heading;
@@ -444,6 +456,14 @@
         }
 
         function drawPage() {
+          loadEpoch++;
+          activeLoads = 0;
+          appliedZ = NaN;
+          if (moveTimer) {
+            clearTimeout(moveTimer);
+            moveTimer = 0;
+          }
+          isMoving = false;
           plane.textContent = '';
           items = [];
           message.hidden = true;
@@ -468,6 +488,8 @@
               state: 'idle',
               doc: null,
               memos: 0,
+              near: true,
+              wide: false,
             };
             updateMeta(item);
             plane.appendChild(frame);
@@ -502,38 +524,93 @@
           });
         }
 
-        // ---- transform, lazy loading ----
+        // ---- transform, visibility culling, queued lazy loading ----
 
-        function apply() {
-          plane.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
-          plane.style.setProperty('--z', String(z));
-          plane.style.setProperty('--iz', String(1 / z));
-          $('zoom-level').textContent = Math.round(z * 100) + '%';
-          items.forEach(function (item) {
-            item.head.classList.toggle('wide', item.entry.w * z >= WIDE_AT);
-          });
-          if (!scheduled) {
-            scheduled = true;
-            requestAnimationFrame(function () {
-              scheduled = false;
-              loadNear();
+        function flushTransform() {
+          plane.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + z + ')';
+          if (z !== appliedZ) {
+            appliedZ = z;
+            plane.style.setProperty('--z', String(z));
+            plane.style.setProperty('--iz', String(1 / z));
+            $('zoom-level').textContent = Math.round(z * 100) + '%';
+            items.forEach(function (item) {
+              var isWide = item.entry.w * z >= WIDE_AT;
+              if (item.wide !== isWide) {
+                item.wide = isWide;
+                item.head.classList.toggle('wide', isWide);
+              }
             });
           }
         }
 
-        function loadNear() {
+        function apply(immediate) {
+          if (immediate) {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+            flushTransform();
+            updateVisible(false);
+            return;
+          }
+          isMoving = true;
+          if (moveTimer) clearTimeout(moveTimer);
+          moveTimer = setTimeout(function () {
+            moveTimer = 0;
+            isMoving = false;
+            updateVisible(false);
+          }, MOVE_IDLE_MS);
+          if (!rafId) {
+            rafId = requestAnimationFrame(function () {
+              rafId = 0;
+              flushTransform();
+              updateVisible(true);
+            });
+          }
+        }
+
+        function updateVisible(cullOnly) {
           var vw = view.clientWidth;
           var vh = view.clientHeight;
-          var left = (-tx - vw) / z;
-          var right = (-tx + 2 * vw) / z;
-          var top = (-ty - vh) / z;
-          var bottom = (-ty + 2 * vh) / z;
+          var padX = vw * 0.5;
+          var padY = vh * 0.5;
+          var left = (-tx - padX) / z;
+          var right = (-tx + vw + padX) / z;
+          var top = (-ty - padY) / z;
+          var bottom = (-ty + vh + padY) / z;
           items.forEach(function (item) {
-            if (item.state !== 'idle') return;
             var e = item.entry;
-            if (e.x + e.w < left || e.x > right || e.y + e.h < top || e.y > bottom) return;
-            loadBoard(item);
+            var near = !(e.x + e.w < left || e.x > right || e.y + e.h < top || e.y > bottom);
+            if (item.near !== near) {
+              item.near = near;
+              item.frame.classList.toggle('offscreen', !near);
+            }
           });
+          if (!cullOnly && !isMoving) pumpQueue();
+        }
+
+        function pumpQueue() {
+          if (isMoving || activeLoads >= MAX_CONCURRENT) return;
+          var cx = (-tx + view.clientWidth * 0.5) / z;
+          var cy = (-ty + view.clientHeight * 0.5) / z;
+          while (activeLoads < MAX_CONCURRENT) {
+            var best = null;
+            var bestDist = Infinity;
+            for (var i = 0; i < items.length; i++) {
+              var item = items[i];
+              if (item.state !== 'idle' || !item.near) continue;
+              var e = item.entry;
+              var dx = e.x + e.w * 0.5 - cx;
+              var dy = e.y + e.h * 0.5 - cy;
+              var d = dx * dx + dy * dy;
+              if (d < bestDist) {
+                bestDist = d;
+                best = item;
+              }
+            }
+            if (!best) break;
+            loadBoard(best, loadEpoch);
+          }
         }
 
         function targetKey(href, from) {
@@ -583,11 +660,21 @@
           }
         }
 
-        function loadBoard(item) {
+        function loadBoard(item, epoch) {
           item.state = 'loading';
+          activeLoads++;
+          var settled = false;
+          function done() {
+            if (settled) return;
+            settled = true;
+            if (epoch !== loadEpoch) return;
+            activeLoads = Math.max(0, activeLoads - 1);
+            pumpQueue();
+          }
           var url = boardUrl(item.key);
           fetch(url, { method: 'HEAD' })
             .then(function (res) {
+              if (epoch !== loadEpoch) return;
               if (!res.ok) throw new Error('missing');
               var iframe = document.createElement('iframe');
               iframe.title = item.entry.title || stemOf(item.key);
@@ -598,13 +685,16 @@
               // A board is drawn at its frame's size. What does not fit is cut off, not scrolled.
               iframe.setAttribute('scrolling', 'no');
               iframe.addEventListener('load', function () {
-                onBoardLoaded(item, iframe);
+                if (epoch === loadEpoch) onBoardLoaded(item, iframe);
+                done();
               });
+              iframe.addEventListener('error', done);
               iframe.src = url;
               item.frame.appendChild(iframe);
               item.state = 'loaded';
             })
             .catch(function () {
+              if (epoch !== loadEpoch) return;
               item.state = 'missing';
               item.frame.classList.add('missing');
               var strong = document.createElement('strong');
@@ -613,6 +703,7 @@
               code.textContent = 'boards/' + item.key;
               item.frame.appendChild(strong);
               item.frame.appendChild(code);
+              done();
             });
         }
 
@@ -652,7 +743,7 @@
             z = 1;
             tx = MARGIN;
             ty = MARGIN;
-            apply();
+            apply(true);
             return;
           }
           var bw = Math.max(1, maxX - minX);
@@ -660,7 +751,7 @@
           z = clamp(Math.min(1, (vw - 2 * MARGIN) / bw, (vh - 2 * MARGIN) / bh));
           tx = (vw - bw * z) / 2 - minX * z;
           ty = (vh - bh * z) / 2 - minY * z;
-          apply();
+          apply(true);
         }
 
         function focusBoard(key) {
@@ -670,7 +761,7 @@
           z = clamp(Math.min(1, (vw - 2 * MARGIN) / e.w, (vh - 2 * MARGIN - 28) / e.h));
           tx = MARGIN - e.x * z;
           ty = MARGIN + 28 - e.y * z;
-          apply();
+          apply(true);
         }
 
         function validPage(id) {
@@ -831,7 +922,9 @@
           zoomAt(view.clientWidth / 2, view.clientHeight / 2, 1 / STEP);
         });
         $('fit').addEventListener('click', fit);
-        window.addEventListener('resize', apply);
+        window.addEventListener('resize', function () {
+          apply(true);
+        });
         window.addEventListener('hashchange', route);
 
         // ---- start ----
