@@ -69,9 +69,10 @@ Pages and board names:
 | `screens` | 화면 | Confirmed screens and their states | `Screen-…`, or the feature's name where the canvas names screens that way |
 | `trials` | 시험판 | Drafts not yet decided | `Trial-…`, with the decision number when there is one: `Trial-216-EvidenceTag` |
 
-- More pages may be added, such as an earlier version, references or demo videos.
+- More pages may be added, such as demo videos or references, or domain-split screen pages (`screens-<area>`) once a single `screens` page grows large (around 30+ boards). Do not keep a `legacy` page or accumulate decided/discarded drafts on `trials`; Git history holds retired versions.
 - Boards that come with a topic: `-Narrow` (390 wide), `-Ko` and `-En`, `-States`.
 - Board title: `<screen> · <situation> · <path>`.
+- Shared tokens: link or share the product's CSS token file at `design/shared/tokens.css` so new or updated boards use `var(--...)` from the same source as the product code instead of hardcoding hex values.
 
 Notes:
 
