@@ -63,7 +63,7 @@ Everything in the kit is one of two things.
 
 | Part | Where | Role |
 | --- | --- | --- |
-| Skill | The user's machine (`~/.claude/skills`; Codex uses `~/.agents/skills`) | Trigger condition, remote document address, installed version. No other text |
+| Skill | The user's machine (`~/.claude/skills`; Codex uses `~/.agents/skills`, Antigravity `~/.gemini/config/skills`) | Trigger condition, remote document address, installed version. No other text |
 | Entry document | Kit repository | The first document the skill reads: the flow, the installed-version check, the way to the other documents |
 | Defaults document | Kit repository | Fixed conventions |
 | Procedure documents | Kit repository | What to check and how, per column of the check report |

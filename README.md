@@ -7,15 +7,15 @@
 The kit holds two kinds of thing.
 
 - **Records** are used as written: [fixed conventions](docs/defaults.md), and [version combinations that passed](docs/records/README.md).
-- **Procedures** say how to find out when there is no record: [what was left unfinished](docs/procedures/work-in-progress.md), [what differs from the conventions](docs/procedures/rules.md), [what can be cleaned up](docs/procedures/cleanup.md), [whether something can be removed](docs/procedures/removal.md), [where documents and code disagree](docs/procedures/documents-against-code.md), and [what a version change will touch](docs/procedures/versions.md).
+- **Procedures** say how to find out when there is no record: [what was left unfinished](docs/procedures/work-in-progress.md), [what differs from the conventions](docs/procedures/rules.md), [what can be cleaned up](docs/procedures/cleanup.md), [whether something can be removed](docs/procedures/removal.md), [where documents and code disagree](docs/procedures/documents-against-code.md), [what a version change will touch](docs/procedures/versions.md), and [how work moves through a design canvas](docs/procedures/design-canvas.md).
 
 The kit does not ship application skeletons. A new project is created with its framework's own generator, the kit's configuration modules are applied to it, and the versions come from the records. Earlier versions had a `kit create` command and starters; they pinned versions that aged faster than they could be maintained, and were removed. The direction is described in [`docs/redesign.md`](docs/redesign.md).
 
 ## Agent skill
 
-An agent can use the kit without knowing its structure. Copy [`skill/threelight-kit/SKILL.md`](skill/threelight-kit/SKILL.md) to `~/.claude/skills/threelight-kit/` (Claude Code) or `~/.agents/skills/threelight-kit/` (Codex).
+An agent can use the kit without knowing its structure. Copy [`skill/threelight-kit/SKILL.md`](skill/threelight-kit/SKILL.md) to `~/.claude/skills/threelight-kit/` (Claude Code), `~/.agents/skills/threelight-kit/` (Codex) or `~/.gemini/config/skills/threelight-kit/` (Antigravity).
 
-The installed file only points to [`docs/START.md`](docs/START.md), which the agent reads from this repository each time, so the installed copy rarely needs updating. After that, ordinary requests are enough: "set up this repository", "check this repository", "what was I doing here", "can I raise this version".
+The installed file only points to [`docs/START.md`](docs/START.md), which the agent reads from this repository each time, so the installed copy rarely needs updating. After that, ordinary requests are enough: "set up this repository", "check this repository", "what was I doing here", "can I raise this version", and, in a repository with a design canvas, "redesign this screen".
 
 ## CLI
 

@@ -1,6 +1,6 @@
 # design
 
-A read-only design canvas kept in the repository: one self-contained viewer file, and an empty `canvas.json` to start from. The format and the viewer's behavior are described in [`docs/design-canvas.md`](../../docs/design-canvas.md).
+A read-only design canvas kept in the repository: one self-contained viewer file, and an empty `canvas.json` to start from. The format and the viewer's behavior are described in [`docs/design-canvas.md`](../../docs/design-canvas.md). How work moves through a canvas (drafts, confirming, bringing code in line) is the [design canvas procedure](../../docs/procedures/design-canvas.md).
 
 ## Files
 

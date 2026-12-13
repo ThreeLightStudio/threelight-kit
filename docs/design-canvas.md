@@ -1,7 +1,7 @@
 # Design canvas in the repository
 
 - Status: **draft for discussion**, written on 2026-12-10. Section 10 lists what the owner has decided. The viewer and the check are built, in the [`design` module](../modules/design/); the rest is not.
-- This document is design background, like [`redesign.md`](redesign.md). An agent doing a task does not read it yet, and [`START.md`](START.md) does not point to it.
+- This document is design background, like [`redesign.md`](redesign.md). An agent doing a task reads the [design canvas procedure](procedures/design-canvas.md), which [`START.md`](START.md) points to, and the format in the [`design` module](../modules/design/README.md).
 
 ## 1. Why
 
@@ -206,6 +206,7 @@ Decided by the owner on 2026-12-10:
 - **Memos inside a board.** Kept as section 5 describes: a rail on the left, each memo at the height of its spot, a numbered pin on the screen's edge. The viewer counts the memos and always shows the rails; the control that hid them was built and removed on 2026-12-10 after the owner tried it. How a memo is placed is still open.
 - **Applying the module again.** `kit init design` copies the empty `canvas.json` only when the repository has none, and never overwrites one that exists. The viewer file is replaced each time. A module names such files in the `keep` list of its `module.json`. `kit init design` only copies files: it does not create or change `package.json`, installs nothing and runs none of the project's scripts.
 - **Not offered unasked.** An agent does not bring the design module up on its own. A repository that has the canvas folder uses it; one that does not is left alone unless its owner asks. `kit check` may name the module among what a repository could add, since running the check is asking that question. No refusal is recorded anywhere: not in the product repository, not in the skill, not in a file of the kit's own.
+- **Where the rules live** (decided on 2026-12-13). The rules anyone could follow are the [design canvas procedure](procedures/design-canvas.md). The owner's own choices (page names, board prefixes, note voice and fixed wording, visual principles) are under "Design canvas" in [`defaults.md`](defaults.md). The installed skill only names when it triggers.
 
 Open. Each needs the owner's decision; proposals are marked.
 
@@ -213,7 +214,7 @@ Open. Each needs the owner's decision; proposals are marked.
 2. **No network in boards.** Proposed. It needs every font to be committed, which depends on licenses.
 3. **Shared parts.** Option A is proposed; decided at the first canvas that needs it.
 4. **How a memo is placed beside its spot.** CSS anchor positioning with a list fallback (proposed), or positions written into the board.
-5. **Where the rules live.** The working rules are now a personal skill. Proposed: the rules that anyone could follow become a procedure document here, the owner's own choices (page names, note voice, naming) go to the defaults side, and the installed skill shrinks to a pointer, as the kit's distribution principles ask.
+5. **Where the rules live.** Decided on 2026-12-13; see above.
 6. **Formatters in the product repository.** A formatter that rewrites `design/index.html` breaks the rule that the copy is never edited. Proposed: the product's formatter ignores `design/index.html`; whether boards are formatted is the product's choice.
 
 ## 11. Order
@@ -221,4 +222,4 @@ Open. Each needs the owner's decision; proposals are marked.
 1. This document, discussed and corrected.
 2. The viewer built, with the check. Done on 2026-12-10, and tried on a real canvas of 56 boards.
 3. Shared parts decided.
-4. The rules written for files, and the skill reduced to a pointer.
+4. The rules written for files, and the skill reduced to a pointer. Done on 2026-12-13. The checks that depend on the owner's wording (section 8) are still not built.

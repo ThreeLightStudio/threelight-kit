@@ -6,7 +6,7 @@ The kit exists to lower the cost of deciding. It holds **records**, which you us
 
 ## 1. Check the installed skill
 
-The current skill version is **1**.
+The current skill version is **2**.
 
 If the skill file that sent you here states a lower version, or none, tell the user. With their approval, replace the installed file with the text at:
 
@@ -16,6 +16,7 @@ If the skill file that sent you here states a lower version, or none, tell the u
 | --- | --- |
 | Claude Code | `~/.claude/skills/threelight-kit/SKILL.md` |
 | Codex | `~/.agents/skills/threelight-kit/SKILL.md` |
+| Antigravity | `~/.gemini/config/skills/threelight-kit/SKILL.md` |
 
 Continue with the task whether or not the file was updated.
 
@@ -55,7 +56,7 @@ How to apply it:
 
 - Create the project with the stack's own generator. The kit has no application skeletons.
 - Configuration files come from this repository's [`modules/`](../modules) (`quality`, `typescript`, `git`, `agents`), applied with the CLI from a local clone. Run `kit init <module> --dry-run` first: `init` replaces files that already exist. For a stack the modules do not fit, apply the defaults by hand.
-- The `design` module (a design canvas kept in the repository) is not part of setting up a repository and is not offered unasked. Follow it where a repository already has the canvas folder; apply it only when the user asks for it.
+- The `design` module (a design canvas kept in the repository) is not part of setting up a repository and is not offered unasked. Follow it where a repository already has the canvas folder; apply it only when the user asks for it. See "Work on a design canvas".
 - What the modules do not cover comes from the defaults: license, pull request template, protection of the default branch, runtime pin.
 
 ### Check a repository
@@ -80,6 +81,12 @@ One command collects the five columns: `node <clone>/kit check <directory>`, fro
 
 Follow [`procedures/versions.md`](procedures/versions.md): look for what blocks the target before changing anything, read the change notes against where the package is used, apply on a branch, and record what passed.
 
+### Work on a design canvas
+
+When the repository has `design/canvas.json` and the work changes how something looks (a screen, a state, a value, a component, a draft to compare, a confirmed draft to build), or the canvas itself needs tidying: follow [`procedures/design-canvas.md`](procedures/design-canvas.md). The canvas comes first, then the owner's confirmation, then the code. Run `kit design check` after each change.
+
+Where the repository has no canvas, do not bring it up. Start one only when the user asks, as section 10 of that procedure says.
+
 ### Answer a convention question
 
 Read the defaults and answer from them.
@@ -99,6 +106,9 @@ Base address: `https://raw.githubusercontent.com/ThreeLightStudio/threelight-kit
 | Procedure: documents against code | `docs/procedures/documents-against-code.md` | Available |
 | Procedure: versions | `docs/procedures/versions.md` | Available |
 | Procedure: removal | `docs/procedures/removal.md` | Available |
+| Procedure: design canvas | `docs/procedures/design-canvas.md` | Available |
+| Design canvas module: format, viewer, check | `modules/design/README.md` | Available |
 | Verified version records | `docs/records/README.md`, then one file per stack | Available |
 | How to contribute a record | `CONTRIBUTING.md` | Available |
 | Design background | `docs/redesign.md` | Available; not needed for a task |
+| Design canvas background | `docs/design-canvas.md` | Available; read for the format's reasons, not needed for a task |
