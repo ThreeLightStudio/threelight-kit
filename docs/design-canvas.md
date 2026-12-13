@@ -100,6 +100,7 @@ The meanings below are this document's.
 - `is_interactive: true`: clicks go into the board. Every other board ignores the pointer. A scroll or a middle-button drag over a board that takes clicks still moves the canvas, so such a board does not scroll inside the viewer.
 - `order` is the drawing and reading order of boards.
 - `copy` is optional: the files or folders that hold the product's own strings, relative to the canvas folder. It turns on the wording check of section 8. A repository that does not keep its strings in one place leaves it out.
+- `draft` is optional: `{ "page": "...", "prefix": "..." }` to override the default draft page (`trials`) and draft board prefix (`Trial-`) checked by `kit design check`.
 - A note has `text`, a position and a width; its height follows the text. `fill` is `blue`, `orange` or `yellow`, or absent. `kind: "title1"` marks a heading.
 
 ## 5. Board files
@@ -156,7 +157,9 @@ Opening: a browser does not let a page opened from disk read a neighboring JSON 
 
 Read-only, like `kit check`. It reports and changes nothing. It is `kit design check`.
 
-The viewer: `index.html` in the folder is compared with the one the kit ships. A different version line, or the same version with other bytes, is reported with the command that replaces it.
+The viewer: `index.html` in the folder is compared with the one the kit ships. A different version line, or the same version with other bytes, is reported with the command that replaces it. `kit check` runs this same check in its `rules` column (`design-viewer`) whenever a repository has `design/canvas.json`.
+
+Shared parts: a `<!-- part:Name ... -->...<!-- /part:Name -->` block is checked for a closing marker and a matching `Name.html` source board; when the source board defines a marked block with the same attributes, copies that differ from it are reported.
 
 Formats. There is one check and it reads the latest format only. It does not keep code for older formats. When the format changes:
 

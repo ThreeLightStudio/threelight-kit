@@ -316,6 +316,109 @@ check('check: refuses a format it does not know', () => {
   });
 });
 
+check('check: custom draft page and prefix override the defaults', () => {
+  inTemp((dir) => {
+    fs.mkdirSync(path.join(dir, 'boards'));
+    const html = '<!doctype html><html><body><p>ok</p></body></html>';
+    fs.writeFileSync(path.join(dir, 'boards', 'Draft-Home.html'), html);
+    fs.writeFileSync(path.join(dir, 'boards', 'Home.html'), html);
+    const canvas = {
+      format: 1,
+      title: 'Custom draft',
+      draft: { page: 'wip', prefix: 'Draft-' },
+      pages: [
+        { id: 'screens', name: 'Screens' },
+        { id: 'wip', name: 'WIP' },
+      ],
+      boards: {
+        'Home.html': { page: 'screens', x: 0, y: 0, w: 100, h: 100, title: 'Home' },
+        'Draft-Home.html': { page: 'wip', x: 0, y: 0, w: 100, h: 100, title: 'Draft' },
+      },
+      order: ['Home.html', 'Draft-Home.html'],
+      notes: {},
+    };
+    fs.writeFileSync(path.join(dir, 'canvas.json'), JSON.stringify(canvas));
+    assertEq(checkCanvas(dir).findings.length, 0, 'valid custom draft is clean');
+
+    canvas.boards['Draft-Home.html'].page = 'screens';
+    canvas.boards['Draft-Home.html'].x = 200;
+    fs.writeFileSync(path.join(dir, 'canvas.json'), JSON.stringify(canvas));
+    const misplaced = checkCanvas(dir).findings;
+    assert(
+      misplaced.some((f) => f.title === 'A board named Draft- outside the draft page'),
+      'misplaced custom draft reported',
+    );
+
+    canvas.draft = { page: '', extra: true };
+    fs.writeFileSync(path.join(dir, 'canvas.json'), JSON.stringify(canvas));
+    const invalid = checkCanvas(dir).findings;
+    assert(
+      invalid.some((f) => f.title === 'A `draft` setting that cannot be used'),
+      'invalid draft config reported',
+    );
+  });
+});
+
+check('check: shared-part markers report unclosed, missing source, and drifted copies', () => {
+  inTemp((dir) => {
+    fs.mkdirSync(path.join(dir, 'boards'));
+    const wrap = (body) => `<!doctype html><html><body>${body}</body></html>`;
+    fs.writeFileSync(
+      path.join(dir, 'boards', 'Part-Header.html'),
+      wrap('<!-- part:Part-Header variant="app" --><header>New</header><!-- /part:Part-Header -->'),
+    );
+    fs.writeFileSync(
+      path.join(dir, 'boards', 'Good.html'),
+      wrap(
+        '<!-- part:Part-Header variant="app" -->\n  <header>New</header>\n<!-- /part:Part-Header -->' +
+          '<!-- part:Part-Header variant="other" --><header>Other</header><!-- /part:Part-Header -->',
+      ),
+    );
+    fs.writeFileSync(
+      path.join(dir, 'boards', 'Bad.html'),
+      wrap(
+        '<!-- part:Part-Header variant="app" --><header>Old</header><!-- /part:Part-Header -->' +
+          '<!-- part:Part-Ghost --><p>x</p><!-- /part:Part-Ghost -->' +
+          '<!-- part:Part-Header variant="open" --><header>Unclosed</header>',
+      ),
+    );
+    const canvas = {
+      format: 1,
+      title: 'Parts',
+      pages: [
+        { id: 'components', name: 'Components' },
+        { id: 'screens', name: 'Screens' },
+      ],
+      boards: {
+        'Part-Header.html': { page: 'components', x: 0, y: 0, w: 100, h: 100, title: 'Header' },
+        'Good.html': { page: 'screens', x: 0, y: 0, w: 100, h: 100, title: 'Good' },
+        'Bad.html': { page: 'screens', x: 200, y: 0, w: 100, h: 100, title: 'Bad' },
+      },
+      order: ['Part-Header.html', 'Good.html', 'Bad.html'],
+      notes: {},
+    };
+    fs.writeFileSync(path.join(dir, 'canvas.json'), JSON.stringify(canvas));
+    const findings = checkCanvas(dir).findings;
+    const byTitle = Object.fromEntries(findings.map((f) => [f.title, f.rows]));
+    assertEq(
+      byTitle['A shared-part marker that is not closed'],
+      ['Bad.html: <!-- part:Part-Header -->'],
+      'unclosed marker',
+    );
+    assertEq(
+      byTitle['A shared-part marker whose source board does not exist'],
+      ['Bad.html → Part-Ghost.html'],
+      'missing source board',
+    );
+    assertEq(
+      byTitle['A copied shared part that differs from its source board'],
+      ['Bad.html: Part-Header (variant="app")'],
+      'drifted copy',
+    );
+    assertEq(findings.length, 3, 'matching and distinct-variant copies are clean');
+  });
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) {
   for (const f of failures) console.log(`  ${f.name}: ${f.message}`);

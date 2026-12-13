@@ -31,9 +31,9 @@ python3 -m http.server --bind 127.0.0.1 4173 --directory modules/design
 kit design check [directory] [--find <text>]...
 ```
 
-`check` reads the folder (default `design`) and changes nothing. It reports a board without a file and a file without a board, `order` that differs from `boards`, a page that does not exist, overlapping frames, a draft-named board (`Trial-`) outside the `trials` page, a narrow board apart from its wide counterpart, a network address a board would load, a link to a board that does not exist, and any text given with `--find` that is still present. It exits with 1 when it reports anything.
+`check` reads the folder (default `design`) and changes nothing. It reports a board without a file and a file without a board, `order` that differs from `boards`, a page that does not exist, overlapping frames, a draft-named board outside the draft page (defaults to `Trial-` on `trials`, overridable via `"draft": { "page": "...", "prefix": "..." }`), a narrow board apart from its wide counterpart, a network address a board would load, a link to a board that does not exist, a shared-part marker (`<!-- part:Name ... -->`) that is unclosed, points to a missing source board or differs from a matching marked block in its source board, and any text given with `--find` that is still present. It exits with 1 when it reports anything.
 
-`check` also says when `design/index.html` is not the viewer this kit ships, by its version line or, with the same version, because the file was edited or formatted. `kit init design` replaces it and keeps `canvas.json` and the boards.
+`check` also says when `design/index.html` is not the viewer this kit ships, by its version line or, with the same version, because the file was edited or formatted. `kit init design` replaces it and keeps `canvas.json` and the boards. `kit check` reports the same viewer check under the `rules` column whenever a repository has `design/canvas.json` (repositories without a canvas are left alone).
 
 One format is checked: the latest. A canvas in an older format is not read; the check lists what to change to reach the latest format, and is run again after the change. A canvas in a newer format needs a newer kit.
 
