@@ -2,7 +2,7 @@
 
 **Settled conventions, read-only checks and verified version records, so that an agent or a person does not decide the same things again in every repository.**
 
-[한국어](README.ko.md) · [Agent skill](#agent-skill) · [CLI](#cli) · [Verified records](docs/records/README.md) · [Contributing](CONTRIBUTING.md)
+[한국어](README.ko.md) · [Agent skill](#agent-skill) · [CLI](#cli) · [Verified records](docs/records/README.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 The kit holds two kinds of thing.
 

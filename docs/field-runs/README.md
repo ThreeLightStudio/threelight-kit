@@ -11,6 +11,7 @@ They are not reproducible. The repositories change, so the same command gives ot
 | Date | Kit | On | Led to |
 | --- | --- | --- | --- |
 | [2026-12-06](2026-12-06-five-public-repositories.md) | 0.2.0 | Five public repositories | Six kinds of wrong finding fixed |
+| [2026-12-13](2026-12-13-design-viewer-performance.md) | 0.2.0 (unreleased) | Three canvases (two public, one private counts-only) | Design canvas viewer `0.1.2` pan/load optimizations |
 
 ## When to add one
 
