@@ -437,7 +437,7 @@ check('commit-messages does not judge the first commit, but still the others', (
   assertNotIncludes(rule.detail, 'Initial commit', 'the first commit is not listed');
 });
 
-check('design-viewer: checked only when design/canvas.json exists', () => {
+check('design canvas rules: checked only when design/canvas.json exists', () => {
   const viewerFile = path.resolve(
     __dirname,
     '..',
@@ -449,20 +449,28 @@ check('design-viewer: checked only when design/canvas.json exists', () => {
   );
   const shipped = fs.readFileSync(viewerFile, 'utf8');
   const plain = conformingRepo('dv-none');
-  assert(!('design-viewer' in rulesOf(plain)), 'no rule without a canvas');
+  const plainRules = rulesOf(plain);
+  assert(!('design-viewer' in plainRules), 'no design-viewer without a canvas');
+  assert(!('design-tokens' in plainRules), 'no design-tokens without a canvas');
+  assert(!('design-wording' in plainRules), 'no design-wording without a canvas');
 
   const ok = conformingRepo('dv-ok', {
     'design/canvas.json': JSON.stringify({
       format: 1,
       title: 'Ok',
+      wording: { dated: true, basis: 'Basis:' },
       pages: [],
       boards: {},
       order: [],
       notes: {},
     }),
     'design/index.html': shipped,
+    'design/shared/tokens.css': ':root { --ink: #111; }\n',
   });
-  expectState(rulesOf(ok), 'design-viewer', 'ok', 'viewer');
+  const okRules = rulesOf(ok);
+  expectState(okRules, 'design-viewer', 'ok', 'viewer');
+  expectState(okRules, 'design-tokens', 'ok', 'design/shared/tokens.css');
+  expectState(okRules, 'design-wording', 'ok', 'dated, basis');
 
   const missing = conformingRepo('dv-missing', {
     'design/canvas.json': JSON.stringify({
@@ -474,7 +482,10 @@ check('design-viewer: checked only when design/canvas.json exists', () => {
       notes: {},
     }),
   });
-  expectState(rulesOf(missing), 'design-viewer', 'missing', 'no design/index.html');
+  const missingRules = rulesOf(missing);
+  expectState(missingRules, 'design-viewer', 'missing', 'no design/index.html');
+  expectState(missingRules, 'design-tokens', 'missing', 'no design/shared/tokens.css');
+  expectState(missingRules, 'design-wording', 'missing', 'no wording field');
 
   const older = conformingRepo('dv-old', {
     'design/canvas.json': JSON.stringify({

@@ -87,7 +87,7 @@ Fixed wording, which the next session and the owner's own check look for:
 | --- | --- |
 | Draft group heading | `<topic> (YYYY-MM-DD · 정해지지 않음)` |
 | Confirmed group heading | `확정 · YYYY-MM-DD · <topic> · (Decision N)` |
-| Draft group kept on purpose | `지나온 시안 · 확정 YYYY-MM-DD · <topic>` |
+| Past draft group (existing canvases only; new confirmations delete discarded drafts instead) | `지나온 시안 · 확정 YYYY-MM-DD · <topic>` |
 | Basis note | `기준: main <commit> (YYYY-MM-DD)`, then `캔버스가 앞선 것: <topic> (확정 YYYY-MM-DD, 구현 전)` |
 | Top of a value board | `확정 값 (YYYY-MM-DD)` |
 | Closing a draft's note | `PR #N로 구현·배포`, or `PR #N 병합까지 확인` when deployment was not seen |
