@@ -8,9 +8,9 @@ The format of the folder, the viewer and the check are in the [`design` module](
 
 ## 1. What the canvas is
 
-The canvas is a decision ledger, not a sketchbook. From the canvas alone, the next session can tell what is confirmed, what is still a draft, who decided, and which point of the code it matches.
+The canvas is a **pre-code decision gate**, not a permanent replica of every shipped screen. From the canvas, the owner reviews visual proposals before code is written and the next session can tell what is still undecided, what was confirmed, who decided, and which commit or pull request implemented it. Once a screen ships, the running product code is the source of truth; routine post-ship tweaks do not need to be mirrored back onto static boards unless the screen is being redesigned visually.
 
-- **Canvas, then the owner's confirmation, then code.** A change to how a screen looks starts on the canvas. Only removing a page or a route goes straight to code.
+- **Canvas, then the owner's confirmation, then code.** A visual change or new screen starts on the canvas. Removing a page or route, or making routine post-ship adjustments, goes straight to code.
 - **The page a board is on is its state.** A board on a confirmed page (values, components, screens) is confirmed; a board on the draft page is not. A name or note that says otherwise is what needs fixing.
 - **One canvas, one naming scheme.** A canvas that already uses its own prefixes keeps them. Two schemes inside one canvas are the problem, not two canvases that differ.
 
@@ -51,6 +51,7 @@ A board file:
 
 - Is a complete, plain HTML document with `body { margin: 0 }` and an outermost element the size of the board's `w` × `h`. Content larger than the frame is cut off without scroll bars, so raise `h` when it must not be.
 - Has no script unless the board is marked `is_interactive`, and loads nothing from the network. Fonts and images come from `assets/` and shared styles from `shared/`, by relative path.
+- Loads the repository's shared token stylesheet (`../shared/tokens.css`, linked to or shared with the product's own token CSS) when one exists, using CSS variables (`var(--...)`) for colors, typography, spacing and radii instead of hardcoding raw hex values. Existing boards are migrated opportunistically when touched rather than rewritten in bulk.
 - Has a key with the same file name in `boards` (`page`, `x`, `y`, `w`, `h`, `title`) and in `order`. Frames on one page do not overlap; rows leave room for their heading.
 - Where the repository copies a shared part into boards between marker comments, the part's own board is the source, and every copy changes in the same pull request.
 
@@ -75,7 +76,7 @@ A pattern leaks almost always at this moment. Moving the board and leaving the r
 3. **Retitle the group heading** to the confirmed form, with the date and the decision number.
 4. **Fix the value and component boards in the same change.** If the confirmation changed a color, a font, a spacing, a part or a product name, those boards change now. Otherwise they keep calling the old value confirmed.
 5. **Find the old values and words** that the change replaced, in notes and headings too: `kit design check design --find <old>`.
-6. **Tidy the draft page.** Delete the options not chosen, or retitle a group kept on purpose as past drafts with the confirmation date. For a deletion, write in one line which commit still holds it.
+6. **Tidy the draft page.** Delete the options not chosen rather than keeping past drafts or `legacy` pages on the canvas—Git history holds them. Write in one line of the confirmation note which commit or pull request still holds a deleted draft if it may be referenced later.
 7. **Update the basis note.** Not built yet means it goes under what the canvas is ahead on.
 8. **Check that the notes say what is true.** Before writing "emptied", "moved" or "set to 340 wide", look. The next session reads notes as facts.
    - Take the state of the implementation from the repository. "Not built" in a heading was true on the day it was written. See whether the pull request merged, and keep **merged** and **deployed** apart; when deployment was not seen, write that only the merge was checked.
@@ -85,6 +86,7 @@ A pattern leaks almost always at this moment. Moving the board and leaving the r
 ## 7. Into code
 
 - Only a confirmed board goes into code. The board moved to its confirmed page and the code change go in one pull request. A pull request with only a draft says in its description that the code comes after confirmation.
+- Once the pull request merges, close the confirmation note with the PR number. After shipping, the running code (and any live stories or previews) is the source of truth; do not maintain static boards for routine post-ship edits unless returning to the canvas for a visual redesign.
 - Where the code differs from the canvas on purpose (a system font instead of the drawn one), write it in a note. Unwritten, it looks like a bug next time.
 - Where the repository keeps decision records, record the decision first and cite its number in the note, then the pull request when it is done.
 - A screenshot of the product comes from a real running build, not a placeholder.

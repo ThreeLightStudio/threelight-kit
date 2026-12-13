@@ -5,7 +5,7 @@
 
 ## 1. Why
 
-The owner settles how a screen looks on a design canvas before any code is written: values, then components, then screens, with undecided drafts on a separate page. The canvas is a decision ledger. It says what is confirmed, what is still a draft, who decided, and which code it matches.
+The owner settles how a screen looks visually before code is written. The canvas is a **pre-code exploration and decision gate**, not a permanent mirror of every shipped screen. It records what is being proposed, what was confirmed, who decided, and which commit or PR brought it into code; once shipped, the running product code (and any live stories or previews) is the source of truth.
 
 The owner only views the canvas; an agent makes almost every edit. Kept as files in the product's repository, the canvas gains four things:
 
@@ -210,6 +210,8 @@ Decided by the owner on 2026-12-10:
 - **Applying the module again.** `kit init design` copies the empty `canvas.json` only when the repository has none, and never overwrites one that exists. The viewer file is replaced each time. A module names such files in the `keep` list of its `module.json`. `kit init design` only copies files: it does not create or change `package.json`, installs nothing and runs none of the project's scripts.
 - **Not offered unasked.** An agent does not bring the design module up on its own. A repository that has the canvas folder uses it; one that does not is left alone unless its owner asks. `kit check` may name the module among what a repository could add, since running the check is asking that question. No refusal is recorded anywhere: not in the product repository, not in the skill, not in a file of the kit's own.
 - **Where the rules live** (decided on 2026-12-13). The rules anyone could follow are the [design canvas procedure](procedures/design-canvas.md). The owner's own choices (page names, board prefixes, note voice and fixed wording, visual principles) are under "Design canvas" in [`defaults.md`](defaults.md). The installed skill only names when it triggers.
+- **Canvas role: lightweight decision gate** (decided on 2026-12-13). The canvas exists to review and confirm visual changes before writing code, not to maintain a permanent 1:1 HTML replica of every shipped screen. Once a confirmed board is implemented and merged, the running code is the source of truth; routine post-ship edits do not require back-porting to static boards. Decided or discarded drafts and retired versions stay in Git history rather than accumulating on `trials` or `legacy` pages.
+- **Shared tokens between app and canvas** (decided on 2026-12-13). Design tokens (colors, typography, spacing, radii) live in one CSS Custom Properties stylesheet (such as `src/styles/tokens.css`, linked or shared at `design/shared/tokens.css`) consumed by both the product code and new or updated canvas boards, replacing hardcoded hex values in board markup.
 
 Open. Each needs the owner's decision; proposals are marked.
 
