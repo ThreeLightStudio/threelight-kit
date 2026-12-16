@@ -63,6 +63,14 @@ check('viewer loads nothing external', () => {
   assert(!/@import|url\(/i.test(css), 'css import or url()');
 });
 
+check('viewer includes the session-only ?review= panel hooks', () => {
+  assert(viewer.includes('id="review"'), 'review panel element missing');
+  assert(viewer.includes('id="review-toggle"'), 'review toggle button missing');
+  assert(viewer.includes("getAll('review')"), 'review query parser missing');
+  assert(viewer.includes('focusSubRegion'), 'sub-region focus helper missing');
+  assert(viewer.includes("className = 'spotlight'"), 'spotlight overlay missing');
+});
+
 check('empty canvas has format 1 and the four pages', () => {
   assertEq(empty.format, 1, 'format');
   assertEq(

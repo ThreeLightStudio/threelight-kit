@@ -4,6 +4,7 @@
 
 ### Added
 
+- The design canvas viewer (`0.2.0`) supports a session-only right-hand review panel via `?review=BoardA,BoardB` (or repeated `?review=BoardA:summary|point@.selector&review=BoardB`) without modifying `canvas.json`. Items keep persistent numbers (`1`, `2`, `3`, …), expand as an accordion when selected, and allow `@.class`, `@#id`, or `@[attr]` detail points to zoom and outline that element clamped to the board frame. `#board=` and `?review=` also accept an optional `.html` suffix. `docs/procedures/design-canvas.md` now guides agents to present multi-board reviews with a single `?review=` URL and matching numbers instead of separate board links or `file://` `.html` links.
 - `kit check`'s `rules` column reports target-state design canvas readiness (`design-viewer`, `design-tokens`, `design-wording`) whenever a repository has `design/canvas.json`, leaving repositories without a canvas untouched.
 - `kit design check` supports optional `"draft": { "page", "prefix" }` overrides and checks `<!-- part:Name ... -->` shared-part markers for unclosed tags, missing source boards, and drifted copies against matching marked blocks.
 - A design canvas procedure, `docs/procedures/design-canvas.md`: drawing a draft, what comes with a topic, writing boards and notes, the steps of confirming, bringing the code in line, converging an existing canvas to the current standard, and starting a canvas only when asked. `docs/START.md` routes to it when a repository has `design/canvas.json` and the work changes how something looks.

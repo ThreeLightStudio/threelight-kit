@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>뷰어 · ?review 쿼리로 연 리뷰 목록 패널 (100%)</title>
+    <link rel="stylesheet" href="../shared/tokens.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font: 14px/1.6 var(--font);
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        color: var(--accent-hover);
+      }
+      .shell {
+        width: 1440px;
+        height: 900px;
+        display: flex;
+        flex-direction: column;
+        background: var(--ground);
+        overflow: hidden;
+      }
+      .bar {
+        flex: none;
+        height: var(--bar-h);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+      .bar-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .tabs {
+        display: flex;
+        align-self: stretch;
+        gap: 16px;
+      }
+      .tabs a {
+        display: flex;
+        align-items: center;
+        color: var(--sub);
+        font-size: 13px;
+        border-bottom: 2px solid transparent;
+        padding-top: 2px;
+      }
+      .tabs a[aria-current='page'] {
+        color: var(--ink);
+        font-weight: 600;
+        border-bottom-color: var(--accent);
+      }
+      .spacer {
+        flex: 1;
+      }
+      .path {
+        font: 12px/1 var(--mono);
+        color: var(--sub);
+        white-space: nowrap;
+      }
+      .btn {
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font: 13px var(--font);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn.icon {
+        width: 28px;
+        padding: 0;
+      }
+      .btn.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+        font-weight: 600;
+      }
+      .zoom-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .zoom-level {
+        width: 48px;
+        text-align: center;
+        font-size: 13px;
+      }
+      .workspace {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+      /* ---- Canvas area (left-anchored) ---- */
+      .view {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      .board-wrap {
+        position: absolute;
+        left: 48px;
+        top: 28px;
+      }
+      .board-head {
+        width: 760px;
+        padding-bottom: 4px;
+      }
+      .board-row {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        height: 24px;
+        font-size: 12px;
+        line-height: 24px;
+      }
+      .board-title {
+        flex: 1;
+        min-width: 0;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .board-meta {
+        font: 11px/18px var(--mono);
+        color: var(--sub);
+      }
+      .frame {
+        width: 760px;
+        height: 760px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        display: flex;
+      }
+      /* Mock Leaf Note-Edit board with memo rail */
+      .mock-memos {
+        width: 240px;
+        flex: none;
+        background: color-mix(in srgb, var(--ground) 65%, var(--surface));
+        border-right: 1px solid var(--line);
+        padding: 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .mock-memo {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 10px 12px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--sub);
+      }
+      .mock-memo strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .mock-screen {
+        flex: 1;
+        padding: 28px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .mock-spotlight {
+        border: 2px solid var(--accent);
+        border-radius: 6px;
+        padding: 6px 8px;
+        margin: -6px -8px;
+      }
+      .mock-screen-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .mock-pin {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--surface);
+        font: 600 11px/1 var(--mono);
+        margin-right: 8px;
+      }
+      .mock-line {
+        height: 10px;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--line) 70%, var(--surface));
+      }
+      .mock-card {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .peek-note {
+        position: absolute;
+        left: 852px;
+        top: 74px;
+        width: 268px;
+        padding: 18px;
+        background: var(--note-blue);
+        color: var(--ink);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .peek-note strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+      /* ---- Review rail (right-docked) ---- */
+      .rail {
+        flex: none;
+        width: 280px;
+        background: var(--surface);
+        border-left: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .rail-head {
+        flex: none;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .rail-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .rail-count {
+        font: 12px/1 var(--mono);
+        color: var(--sub);
+      }
+      .rail-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .rail-btn {
+        height: 24px;
+        min-width: 24px;
+        padding: 0 6px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font: 12px/1 var(--font);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .rail-list {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        padding: 8px 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .review-item {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 14px 10px 16px;
+        border-left: 3px solid transparent;
+        color: var(--ink);
+      }
+      .review-item + .review-item {
+        border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+      }
+      .review-item.current {
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+      }
+      .review-num {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        margin-top: 1px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        font: 11px/1 var(--mono);
+        color: var(--sub);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .review-item.current .review-num {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--surface);
+        font-weight: 600;
+      }
+      .review-item.visited .review-num {
+        border-color: color-mix(in srgb, var(--line) 80%, transparent);
+        background: var(--ground);
+        color: var(--sub);
+      }
+      .review-body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .review-name {
+        font-size: 13px;
+        line-height: 1.35;
+        font-weight: 500;
+        color: var(--ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .review-item.current .review-name {
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .review-item.visited .review-name {
+        color: var(--sub);
+      }
+      .review-note {
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--sub);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .review-meta {
+        font: 11px/1.3 var(--mono);
+        color: var(--missing);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .review-details {
+        padding: 0 14px 12px 46px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .review-summary {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--ink);
+      }
+      .review-points {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .review-point {
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        padding: 6px 8px;
+        font: 12px/1.45 var(--font);
+        color: var(--ink);
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .review-point.active {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .review-point-mark {
+        flex: none;
+        width: 14px;
+        text-align: center;
+        color: var(--accent);
+        font-family: var(--mono);
+      }
+      .rail-foot {
+        flex: none;
+        padding: 10px 14px;
+        border-top: 1px solid var(--line);
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--sub);
+        background: color-mix(in srgb, var(--ground) 55%, var(--surface));
+      }
+      .rail-foot code {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="bar">
+        <h1 class="bar-title">Leaf Design</h1>
+        <nav class="tabs" aria-label="Pages">
+          <a href="#">Elements</a>
+          <a href="#">Components</a>
+          <a href="#" aria-current="page">Screens</a>
+          <a href="#">Trials</a>
+        </nav>
+        <div class="spacer"></div>
+        <span class="path">design/canvas.json · format 1</span>
+        <button type="button" class="btn active">Review 2/4</button>
+        <div class="zoom-group">
+          <button type="button" class="btn icon" aria-label="Zoom out">−</button>
+          <span class="zoom-level">100%</span>
+          <button type="button" class="btn icon" aria-label="Zoom in">+</button>
+          <button type="button" class="btn">Fit</button>
+        </div>
+      </header>
+      <div class="workspace">
+        <main class="view">
+          <div class="board-wrap">
+            <div class="board-head">
+              <div class="board-row">
+                <span class="board-title">Note · editing with memos</span>
+                <a href="#">Open ↗</a>
+              </div>
+              <div class="board-meta">Note-Edit · linked · 3 memos</div>
+            </div>
+            <div class="frame">
+              <div class="mock-memos">
+                <div class="mock-memo">
+                  <strong>1 · Save indicator</strong>
+                  Stays quiet beside the note title; only shifts color when offline.
+                </div>
+                <div class="mock-memo" style="margin-top: 32px">
+                  <strong>2 · Tag bar</strong>
+                  Keeps tags on one row until 4 items, then wraps cleanly.
+                </div>
+                <div class="mock-memo" style="margin-top: 68px">
+                  <strong>3 · Body width</strong>
+                  Measured at 62ch so longer notes stay comfortable to read.
+                </div>
+              </div>
+              <div class="mock-screen">
+                <div class="mock-screen-bar">
+                  <div style="display: flex; align-items: center; font-weight: 600; font-size: 16px">
+                    <span class="mock-pin">1</span>Weekly reading list
+                  </div>
+                  <span style="font-size: 12px; color: var(--sub)">Saved just now</span>
+                </div>
+                <div class="mock-spotlight" style="display: flex; align-items: center; gap: 8px">
+                  <span class="mock-pin">2</span>
+                  <span
+                    style="
+                      padding: 2px 8px;
+                      border: 1px solid var(--line);
+                      border-radius: 999px;
+                      font-size: 12px;
+                      color: var(--sub);
+                    "
+                    >reading</span
+                  >
+                  <span
+                    style="
+                      padding: 2px 8px;
+                      border: 1px solid var(--line);
+                      border-radius: 999px;
+                      font-size: 12px;
+                      color: var(--sub);
+                    "
+                    >design</span
+                  >
+                </div>
+                <div class="mock-card" style="margin-top: 12px">
+                  <div style="display: flex; align-items: center">
+                    <span class="mock-pin">3</span>
+                    <div class="mock-line" style="width: 58%"></div>
+                  </div>
+                  <div class="mock-line" style="width: 92%"></div>
+                  <div class="mock-line" style="width: 84%"></div>
+                  <div class="mock-line" style="width: 76%"></div>
+                </div>
+                <div class="mock-line" style="width: 88%"></div>
+                <div class="mock-line" style="width: 70%"></div>
+                <div class="mock-line" style="width: 46%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="peek-note">
+            <strong>2026-12-16 · Right-docked rail</strong>
+            The board stays anchored at x=48px with its left memo rail, so toggling the right review panel never shifts the board you are reading.
+          </div>
+        </main>
+        <aside class="rail" aria-label="Review items">
+          <div class="rail-head">
+            <span class="rail-title">Review</span>
+            <span class="rail-count">2 / 4</span>
+            <div class="rail-actions">
+              <button type="button" class="rail-btn" aria-label="Previous item">←</button>
+              <button type="button" class="rail-btn" aria-label="Next item">→</button>
+              <button type="button" class="rail-btn" aria-label="Hide review panel">Hide</button>
+            </div>
+          </div>
+          <div class="rail-list">
+            <div class="review-item visited">
+              <span class="review-num">1</span>
+              <div class="review-body">
+                <div class="review-name">Home · pin a note</div>
+                <div class="review-meta">
+                  <span>Screens</span>
+                  <span>·</span>
+                  <span>Home · ✓</span>
+                </div>
+              </div>
+            </div>
+            <div class="review-item current" style="flex-direction: column; gap: 0; padding: 0">
+              <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px 10px 16px">
+                <span class="review-num">2</span>
+                <div class="review-body">
+                  <div class="review-name">Note · editing with memos</div>
+                  <div class="review-meta">
+                    <span>Screens</span>
+                    <span>·</span>
+                    <span>Note-Edit · 3 memos</span>
+                  </div>
+                </div>
+              </div>
+              <div class="review-details">
+                <p class="review-summary">Check save indicator alignment and tag bar wrapping.</p>
+                <div class="review-points">
+                  <div class="review-point">
+                    <span class="review-point-mark">⌖</span>
+                    <span>Save status beside title</span>
+                  </div>
+                  <div class="review-point active">
+                    <span class="review-point-mark">⌖</span>
+                    <span>Tag bar wrapping</span>
+                  </div>
+                  <div class="review-point">
+                    <span class="review-point-mark">⌖</span>
+                    <span>62ch reading width</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="review-item">
+              <span class="review-num">3</span>
+              <div class="review-body">
+                <div class="review-name">Search</div>
+                <div class="review-meta">
+                  <span>Screens</span>
+                  <span>·</span>
+                  <span>Search</span>
+                </div>
+              </div>
+            </div>
+            <div class="review-item">
+              <span class="review-num">4</span>
+              <div class="review-body">
+                <div class="review-name">Empty state</div>
+                <div class="review-meta">
+                  <span>Screens</span>
+                  <span>·</span>
+                  <span>Empty-State</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="rail-foot">
+            Session list from <code>?review=</code>. Not saved to <code>canvas.json</code>.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </body>
+</html>

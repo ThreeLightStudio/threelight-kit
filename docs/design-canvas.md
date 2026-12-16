@@ -150,6 +150,7 @@ One HTML file, no dependencies, read-only.
 - Says under a board's title how many memos it has. Memo rails are always shown.
 - Follows a link between boards by moving to the target board, on whichever page it is.
 - Keeps the page and the board in the address (`#page=screens&board=Report-Share`), so a decision record or a chat message can point at one board.
+- Shows a collapsible, session-only right-hand review panel when opened with `?review=BoardA,BoardB` (or repeated `?review=BoardA:summary|point@.selector&review=BoardB`). Items keep persistent numbers (`1`, `2`, `3`, …); clicking an item switches pages, focuses that board, and expands its accordion notes. Detail points ending in `@.class`, `@#id`, or `@[attr]` zoom and spotlight that exact DOM element inside the board without modifying any canvas file. Opening the viewer without `?review=` hides the panel completely.
 - Shows a plain message when `canvas.json` cannot be read or its `format` is unknown.
 
 Opening: a browser does not let a page opened from disk read a neighboring JSON file, so the canvas is served by a local static server bound to this computer. Each repository documents one command for it. Which command is open (section 10).
