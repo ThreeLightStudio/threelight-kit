@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="canvas-viewer" content="0.1.2" />
+    <meta name="canvas-viewer" content="0.2.0" />
     <title>Design canvas</title>
     <style>
       :root {
@@ -72,6 +72,7 @@
         color: var(--sub);
         text-decoration: none;
         font-size: 13px;
+        white-space: nowrap;
         border-bottom: 2px solid transparent;
         padding-top: 2px;
       }
@@ -89,6 +90,7 @@
         white-space: nowrap;
       }
       #bar button {
+        flex: none;
         height: 28px;
         padding: 0 10px;
         border: 1px solid var(--line);
@@ -96,10 +98,17 @@
         background: var(--surface);
         color: var(--ink);
         font: 13px var(--font);
+        white-space: nowrap;
         cursor: pointer;
       }
       #bar button:hover {
         border-color: var(--sub);
+      }
+      #review-toggle.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+        font-weight: 600;
       }
       #zoom-group {
         display: flex;
@@ -111,11 +120,267 @@
         text-align: center;
         font-size: 13px;
       }
-      #view {
+      #workspace {
         position: fixed;
         inset: var(--bar-h) 0 0 0;
+        display: flex;
+      }
+      #view {
+        position: relative;
+        flex: 1;
+        min-width: 0;
         overflow: hidden;
         touch-action: none;
+      }
+      #review {
+        flex: none;
+        width: 280px;
+        background: var(--surface);
+        border-left: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        z-index: 6;
+      }
+      #review-head {
+        flex: none;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #review-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      #review-count {
+        font: 12px/1 var(--mono);
+        color: var(--sub);
+      }
+      #review-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      #review-head button {
+        height: 24px;
+        min-width: 24px;
+        padding: 0 6px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font: 12px/1 var(--font);
+        cursor: pointer;
+      }
+      #review-head button:hover:not(:disabled) {
+        border-color: var(--sub);
+      }
+      #review-head button:disabled {
+        color: var(--missing);
+        cursor: default;
+      }
+      #review-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 8px 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .review-item {
+        border-left: 3px solid transparent;
+        color: var(--ink);
+      }
+      .review-item + .review-item {
+        border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+      }
+      .review-item.current {
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+      }
+      .review-item.missing {
+        background: color-mix(in srgb, var(--ground) 50%, var(--surface));
+        color: var(--missing);
+      }
+      .review-trigger {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        font: inherit;
+        color: inherit;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 14px 10px 16px;
+        cursor: pointer;
+      }
+      .review-item:not(.current):not(.missing) .review-trigger:hover {
+        background: color-mix(in srgb, var(--ground) 70%, var(--surface));
+      }
+      .review-item.missing .review-trigger {
+        cursor: default;
+      }
+      .review-num {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        margin-top: 1px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        font: 11px/1 var(--mono);
+        color: var(--sub);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .review-item.current .review-num {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--surface);
+        font-weight: 600;
+      }
+      .review-item.visited .review-num {
+        border-color: color-mix(in srgb, var(--line) 80%, transparent);
+        background: var(--ground);
+        color: var(--sub);
+      }
+      .review-item.missing .review-num {
+        border-style: dashed;
+        border-color: var(--missing);
+        color: var(--missing);
+      }
+      .review-body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .review-name {
+        font-size: 13px;
+        line-height: 1.35;
+        font-weight: 500;
+        color: var(--ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .review-item.current .review-name {
+        font-weight: 600;
+        color: var(--accent);
+        white-space: normal;
+      }
+      .review-item.visited .review-name {
+        color: var(--sub);
+      }
+      .review-item.missing .review-name {
+        font-family: var(--mono);
+        color: var(--sub);
+      }
+      .review-meta {
+        font: 11px/1.3 var(--mono);
+        color: var(--missing);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .review-details {
+        padding: 0 14px 12px 46px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .review-summary {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--ink);
+        white-space: pre-line;
+      }
+      .review-points {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .review-point {
+        width: 100%;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        padding: 4px 6px;
+        text-align: left;
+        font: 12px/1.45 var(--font);
+        color: var(--sub);
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .review-point.focusable {
+        border-color: var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        padding: 6px 8px;
+        cursor: pointer;
+      }
+      .review-point.focusable:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .review-point.focusable.active {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .review-point-mark {
+        flex: none;
+        width: 14px;
+        text-align: center;
+        color: var(--sub);
+        font-family: var(--mono);
+        line-height: 1.45;
+      }
+      .review-point.focusable .review-point-mark,
+      .review-point.focusable.active .review-point-mark {
+        color: var(--accent);
+      }
+      .review-point-text {
+        flex: 1;
+        min-width: 0;
+        white-space: pre-line;
+      }
+      .review-badge {
+        display: inline-block;
+        padding: 1px 5px;
+        border-radius: 3px;
+        font: 10px/1.4 var(--mono);
+        background: var(--ground);
+        color: var(--sub);
+        border: 1px solid var(--line);
+      }
+      .review-badge.warn {
+        border-style: dashed;
+        border-color: var(--missing);
+      }
+      #review-foot {
+        flex: none;
+        padding: 10px 14px;
+        border-top: 1px solid var(--line);
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--sub);
+        background: color-mix(in srgb, var(--ground) 55%, var(--surface));
+      }
+      #review-foot code {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink);
       }
       /* Panning is the middle button or a scroll. A plain drag is left to the browser, so text can be selected. */
       #view.panning {
@@ -190,6 +455,13 @@
       .frame.linked {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
+      }
+      .spotlight {
+        position: absolute;
+        border: 2px solid var(--accent);
+        border-radius: 6px;
+        pointer-events: none;
+        z-index: 3;
       }
       .frame.missing {
         border: 1px dashed var(--missing);
@@ -315,6 +587,7 @@
       <nav id="tabs" aria-label="Pages"></nav>
       <div id="spacer"></div>
       <span id="path"></span>
+      <button type="button" id="review-toggle" hidden aria-expanded="false"></button>
       <div id="zoom-group">
         <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
         <span id="zoom-level">100%</span>
@@ -322,14 +595,31 @@
         <button type="button" id="fit">Fit</button>
       </div>
     </header>
-    <main id="view">
-      <div id="plane"></div>
-      <div id="banner" hidden></div>
-      <div id="message" hidden>
-        <h2></h2>
-        <p></p>
-      </div>
-    </main>
+    <div id="workspace">
+      <main id="view">
+        <div id="plane"></div>
+        <div id="banner" hidden></div>
+        <div id="message" hidden>
+          <h2></h2>
+          <p></p>
+        </div>
+      </main>
+      <aside id="review" aria-label="Review items" hidden>
+        <div id="review-head">
+          <span id="review-title">Review</span>
+          <span id="review-count"></span>
+          <div id="review-actions">
+            <button type="button" id="review-prev" aria-label="Previous review item">←</button>
+            <button type="button" id="review-next" aria-label="Next review item">→</button>
+            <button type="button" id="review-hide" aria-label="Hide review panel">Hide</button>
+          </div>
+        </div>
+        <div id="review-list"></div>
+        <div id="review-foot">
+          Session list from <code>?review=</code>. Not saved to <code>canvas.json</code>.
+        </div>
+      </aside>
+    </div>
     <script>
       (function () {
         'use strict';
@@ -349,11 +639,24 @@
         var plane = $('plane');
         var banner = $('banner');
         var message = $('message');
+        var reviewPanel = $('review');
+        var reviewToggle = $('review-toggle');
+        var reviewList = $('review-list');
+        var reviewCount = $('review-count');
+        var reviewPrev = $('review-prev');
+        var reviewNext = $('review-next');
 
         var canvas = null;
         var base = null; // URL of the folder that holds canvas.json
         var page = null;
         var linkedKey = null;
+        var reviewItems = [];
+        var reviewOpen = false;
+        var reviewIndex = -1;
+        var activeSubIndex = -1;
+        var pendingSubFocus = null;
+        var spotlightEl = null;
+        var memoCounts = {};
         var z = 1;
         var tx = 0;
         var ty = 0;
@@ -373,6 +676,32 @@
 
         function stemOf(key) {
           return key.replace(/\.html$/, '');
+        }
+
+        function findBoardKey(raw) {
+          var target = stemOf(String(raw || '').trim());
+          if (!target) return null;
+          return (
+            Object.keys(canvas.boards).find(function (k) {
+              return stemOf(k) === target;
+            }) || null
+          );
+        }
+
+        function pageNameOf(id) {
+          var found = canvas.pages.find(function (p) {
+            return p.id === id;
+          });
+          return found ? found.name || found.id : id;
+        }
+
+        function hashForBoard(key) {
+          return (
+            'page=' +
+            encodeURIComponent(canvas.boards[key].page) +
+            '&board=' +
+            encodeURIComponent(stemOf(key))
+          );
         }
 
         function boardUrl(key) {
@@ -466,6 +795,10 @@
           isMoving = false;
           plane.textContent = '';
           items = [];
+          spotlightEl = document.createElement('div');
+          spotlightEl.className = 'spotlight';
+          spotlightEl.hidden = true;
+          plane.appendChild(spotlightEl);
           message.hidden = true;
           var count = 0;
           canvas.order.forEach(function (key) {
@@ -522,6 +855,363 @@
             item.frame.classList.toggle('linked', on);
             updateMeta(item);
           });
+        }
+
+        // ---- session-only review panel (?review=...) ----
+
+        function parseReviewDetails(rawBody) {
+          if (!rawBody) return { summary: '', points: [] };
+          var segments = rawBody
+            .split('|')
+            .map(function (s) {
+              return s.trim();
+            })
+            .filter(Boolean);
+          if (!segments.length) return { summary: '', points: [] };
+          var parsed = segments.map(function (seg) {
+            var m = seg.match(/^(.*?)@([#.\[][^@]+)$/);
+            if (m) {
+              var sel = m[2].trim();
+              var label = m[1].trim() || sel;
+              return { text: label, selector: sel };
+            }
+            return { text: seg, selector: null };
+          });
+          if (parsed.length === 1 && !parsed[0].selector) {
+            return { summary: parsed[0].text, points: [] };
+          }
+          if (!parsed[0].selector) {
+            return { summary: parsed[0].text, points: parsed.slice(1) };
+          }
+          return { summary: '', points: parsed };
+        }
+
+        function parseReviewParam() {
+          var rawValues = new URLSearchParams(location.search).getAll('review');
+          if (!rawValues.length) return [];
+          var parts = [];
+          if (rawValues.length === 1) {
+            rawValues[0].split(',').forEach(function (chunk) {
+              if (chunk.trim()) parts.push(chunk.trim());
+            });
+          } else {
+            rawValues.forEach(function (chunk) {
+              if (chunk.trim()) parts.push(chunk.trim());
+            });
+          }
+          var list = [];
+          parts.forEach(function (part) {
+            var colon = part.indexOf(':');
+            var rawBoard = colon >= 0 ? part.slice(0, colon).trim() : part;
+            var rawBody = colon >= 0 ? part.slice(colon + 1).trim() : '';
+            var stem = stemOf(rawBoard);
+            if (!stem) return;
+            var key = findBoardKey(stem);
+            var details = parseReviewDetails(rawBody);
+            list.push({
+              stem: stem,
+              key: key,
+              summary: details.summary,
+              points: details.points,
+              missing: !key,
+              visited: false,
+            });
+          });
+          return list;
+        }
+
+        function clearSubFocus() {
+          activeSubIndex = -1;
+          pendingSubFocus = null;
+          if (spotlightEl) spotlightEl.hidden = true;
+        }
+
+        function findLoadedItem(key) {
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].key === key) return items[i];
+          }
+          return null;
+        }
+
+        function focusSubRegion(boardItem, selector) {
+          if (!boardItem || !boardItem.doc || !selector) return false;
+          var target = null;
+          try {
+            target = boardItem.doc.querySelector(selector);
+          } catch (error) {
+            return false;
+          }
+          if (!target) return false;
+          var r = target.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return false;
+          var e = boardItem.entry;
+          var left = Math.max(0, r.left);
+          var top = Math.max(0, r.top);
+          var right = Math.min(e.w, r.right);
+          var bottom = Math.min(e.h, r.bottom);
+          if (right <= left || bottom <= top) return false;
+          var rx = e.x + left;
+          var ry = e.y + top;
+          var rw = right - left;
+          var rh = bottom - top;
+          var vw = view.clientWidth;
+          var vh = view.clientHeight;
+          var baseZ = clamp(Math.min(1, (vw - 2 * MARGIN) / e.w, (vh - 2 * MARGIN - 28) / e.h));
+          var contextPad = Math.max(80, Math.min(200, Math.max(rw, rh) * 0.35));
+          var boxW = rw + contextPad * 2;
+          var boxH = rh + contextPad * 2;
+          var fitZ = Math.min((vw - 2 * MARGIN) / boxW, (vh - 2 * MARGIN) / boxH);
+          z = clamp(Math.max(baseZ, Math.min(1.5, fitZ)));
+          tx = vw / 2 - (rx + rw / 2) * z;
+          ty = vh / 2 - (ry + rh / 2) * z;
+          if (spotlightEl) {
+            var pad = 6;
+            var sl = Math.max(e.x, rx - pad);
+            var st = Math.max(e.y, ry - pad);
+            var sr = Math.min(e.x + e.w, rx + rw + pad);
+            var sb = Math.min(e.y + e.h, ry + rh + pad);
+            spotlightEl.style.left = sl + 'px';
+            spotlightEl.style.top = st + 'px';
+            spotlightEl.style.width = sr - sl + 'px';
+            spotlightEl.style.height = sb - st + 'px';
+            spotlightEl.hidden = false;
+          }
+          apply(true);
+          return true;
+        }
+
+        function selectReviewPoint(itemIdx, pointIdx) {
+          var r = reviewItems[itemIdx];
+          if (!r || r.missing) return;
+          var point = r.points[pointIdx];
+          if (!point || !point.selector) return;
+          if (reviewIndex === itemIdx && activeSubIndex === pointIdx) {
+            clearSubFocus();
+            focusBoard(r.key);
+            renderReview();
+            return;
+          }
+          activeSubIndex = pointIdx;
+          var boardItem = findLoadedItem(r.key);
+          if (boardItem && boardItem.doc) {
+            pendingSubFocus = null;
+            if (!focusSubRegion(boardItem, point.selector)) {
+              clearSubFocus();
+              focusBoard(r.key);
+            }
+          } else {
+            pendingSubFocus = { key: r.key, selector: point.selector };
+          }
+          renderReview();
+        }
+
+        function reviewCrossPage() {
+          var seen = null;
+          for (var i = 0; i < reviewItems.length; i++) {
+            var r = reviewItems[i];
+            if (r.missing) continue;
+            var p = canvas.boards[r.key].page;
+            if (seen === null) seen = p;
+            else if (seen !== p) return true;
+          }
+          return false;
+        }
+
+        function neighborReviewIndex(dir) {
+          var start = reviewIndex;
+          if (start < 0) {
+            start = dir > 0 ? -1 : reviewItems.length;
+          }
+          for (var i = start + dir; i >= 0 && i < reviewItems.length; i += dir) {
+            if (!reviewItems[i].missing) return i;
+          }
+          return -1;
+        }
+
+        function goToReviewIndex(idx) {
+          var item = reviewItems[idx];
+          if (!item || item.missing) return;
+          reviewIndex = idx;
+          clearSubFocus();
+          var nextHash = hashForBoard(item.key);
+          if (location.hash.replace(/^#/, '') === nextHash) {
+            route();
+          } else {
+            location.hash = nextHash;
+          }
+        }
+
+        function setReviewOpen(open) {
+          reviewOpen = open;
+          reviewPanel.hidden = !open;
+          reviewToggle.classList.toggle('active', open);
+          reviewToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          apply(true);
+        }
+
+        function renderReview() {
+          if (!reviewItems.length) {
+            reviewPanel.hidden = true;
+            reviewToggle.hidden = true;
+            return;
+          }
+          reviewToggle.hidden = false;
+          if (
+            reviewIndex < 0 ||
+            !reviewItems[reviewIndex] ||
+            reviewItems[reviewIndex].key !== linkedKey
+          ) {
+            reviewIndex = -1;
+            activeSubIndex = -1;
+            if (linkedKey) {
+              for (var i = 0; i < reviewItems.length; i++) {
+                if (reviewItems[i].key === linkedKey) {
+                  reviewIndex = i;
+                  break;
+                }
+              }
+            }
+          }
+          if (reviewIndex >= 0) {
+            reviewItems[reviewIndex].visited = true;
+          }
+          var total = reviewItems.length;
+          if (reviewIndex >= 0) {
+            reviewCount.textContent = reviewIndex + 1 + ' / ' + total;
+            reviewToggle.textContent = 'Review ' + (reviewIndex + 1) + '/' + total;
+          } else {
+            reviewCount.textContent = total + (total === 1 ? ' item' : ' items');
+            reviewToggle.textContent = 'Review (' + total + ')';
+          }
+          reviewPrev.disabled = neighborReviewIndex(-1) < 0;
+          reviewNext.disabled = neighborReviewIndex(1) < 0;
+
+          var crossPage = reviewCrossPage();
+          reviewList.textContent = '';
+          var activeEl = null;
+          reviewItems.forEach(function (r, idx) {
+            var isCurrent = idx === reviewIndex;
+            var wrap = document.createElement('div');
+            wrap.className =
+              'review-item' +
+              (r.missing ? ' missing' : '') +
+              (isCurrent ? ' current' : '') +
+              (!isCurrent && r.visited ? ' visited' : '');
+
+            var trigger = document.createElement(r.missing ? 'div' : 'button');
+            trigger.className = 'review-trigger';
+            if (!r.missing) {
+              trigger.type = 'button';
+              trigger.setAttribute('aria-expanded', isCurrent ? 'true' : 'false');
+            } else {
+              trigger.setAttribute('aria-disabled', 'true');
+            }
+            if (isCurrent) trigger.setAttribute('aria-current', 'location');
+
+            var num = document.createElement('span');
+            num.className = 'review-num';
+            num.textContent = String(idx + 1);
+
+            var body = document.createElement('div');
+            body.className = 'review-body';
+
+            var name = document.createElement('div');
+            name.className = 'review-name';
+            if (r.missing) {
+              name.textContent = r.stem;
+            } else {
+              var entry = canvas.boards[r.key];
+              name.textContent = entry.title || r.stem;
+            }
+            body.appendChild(name);
+
+            var meta = document.createElement('div');
+            meta.className = 'review-meta';
+            if (r.missing) {
+              var warn = document.createElement('span');
+              warn.className = 'review-badge warn';
+              warn.textContent = 'Not found';
+              meta.appendChild(warn);
+            } else {
+              var b = canvas.boards[r.key];
+              var pName = pageNameOf(b.page);
+              var suffix = '';
+              if (memoCounts[r.key]) {
+                suffix += ' · ' + memoCounts[r.key] + (memoCounts[r.key] === 1 ? ' memo' : ' memos');
+              }
+              if (!isCurrent && r.visited) {
+                suffix += ' · ✓';
+              }
+              if (crossPage) {
+                var badge = document.createElement('span');
+                badge.className = 'review-badge';
+                badge.textContent = pName;
+                meta.appendChild(badge);
+                meta.appendChild(document.createTextNode(r.stem + suffix));
+              } else {
+                meta.textContent = pName + ' · ' + r.stem + suffix;
+              }
+            }
+            body.appendChild(meta);
+
+            trigger.appendChild(num);
+            trigger.appendChild(body);
+            if (!r.missing) {
+              trigger.addEventListener('click', function () {
+                goToReviewIndex(idx);
+              });
+            }
+            wrap.appendChild(trigger);
+
+            if (isCurrent && !r.missing && (r.summary || r.points.length)) {
+              var details = document.createElement('div');
+              details.className = 'review-details';
+              if (r.summary) {
+                var summary = document.createElement('p');
+                summary.className = 'review-summary';
+                summary.textContent = r.summary;
+                details.appendChild(summary);
+              }
+              if (r.points.length) {
+                var pointsEl = document.createElement('div');
+                pointsEl.className = 'review-points';
+                r.points.forEach(function (pt, pIdx) {
+                  var isActivePt = activeSubIndex === pIdx;
+                  var ptEl = document.createElement(pt.selector ? 'button' : 'div');
+                  if (pt.selector) {
+                    ptEl.type = 'button';
+                    ptEl.setAttribute('aria-pressed', isActivePt ? 'true' : 'false');
+                  }
+                  ptEl.className =
+                    'review-point' +
+                    (pt.selector ? ' focusable' : '') +
+                    (isActivePt ? ' active' : '');
+                  var mark = document.createElement('span');
+                  mark.className = 'review-point-mark';
+                  mark.textContent = pt.selector ? '⌖' : '·';
+                  var txt = document.createElement('span');
+                  txt.className = 'review-point-text';
+                  txt.textContent = pt.text;
+                  ptEl.appendChild(mark);
+                  ptEl.appendChild(txt);
+                  if (pt.selector) {
+                    ptEl.addEventListener('click', function () {
+                      selectReviewPoint(idx, pIdx);
+                    });
+                  }
+                  pointsEl.appendChild(ptEl);
+                });
+                details.appendChild(pointsEl);
+              }
+              wrap.appendChild(details);
+            }
+
+            reviewList.appendChild(wrap);
+            if (isCurrent) activeEl = wrap;
+          });
+          if (activeEl && activeEl.scrollIntoView) {
+            activeEl.scrollIntoView({ block: 'nearest' });
+          }
         }
 
         // ---- transform, visibility culling, queued lazy loading ----
@@ -641,7 +1331,16 @@
           if (!doc) return;
           item.doc = doc;
           item.memos = doc.querySelectorAll('[data-canvas-memo]').length;
+          memoCounts[item.key] = item.memos;
           updateMeta(item);
+          if (pendingSubFocus && pendingSubFocus.key === item.key) {
+            var pendingSel = pendingSubFocus.selector;
+            pendingSubFocus = null;
+            if (!focusSubRegion(item, pendingSel)) {
+              clearSubFocus();
+            }
+          }
+          if (reviewItems.length) renderReview();
           bindKeys(doc);
           if (item.entry.is_interactive) {
             bindPan(doc, doc.documentElement, iframe);
@@ -651,11 +1350,7 @@
               var key = targetKey(a.getAttribute('href'), doc.location.href);
               if (!key) return;
               event.preventDefault();
-              location.hash =
-                'page=' +
-                encodeURIComponent(canvas.boards[key].page) +
-                '&board=' +
-                encodeURIComponent(stemOf(key));
+              location.hash = hashForBoard(key);
             });
           }
         }
@@ -718,6 +1413,8 @@
         }
 
         function fit() {
+          clearSubFocus();
+          if (reviewItems.length) renderReview();
           var minX = Infinity;
           var minY = Infinity;
           var maxX = -Infinity;
@@ -774,13 +1471,7 @@
           var params = readHash();
           var stem = params.get('board');
           var wantPage = params.get('page');
-          var key = null;
-          if (stem) {
-            key =
-              Object.keys(canvas.boards).find(function (k) {
-                return stemOf(k) === stem;
-              }) || null;
-          }
+          var key = stem ? findBoardKey(stem) : null;
           banner.hidden = true;
           if (key) {
             wantPage = canvas.boards[key].page;
@@ -804,10 +1495,12 @@
           var changed = wantPage !== page || !plane.firstChild;
           page = wantPage;
           linkedKey = key;
+          clearSubFocus();
           if (changed) drawPage();
           else applyLinked();
           if (key) focusBoard(key);
           else if (changed) fit();
+          if (reviewItems.length) renderReview();
         }
 
         // ---- input ----
@@ -894,6 +1587,24 @@
         // Bound to the window and to every board's document, since the key goes
         // to whichever document has the focus.
         function onKey(event) {
+          if (event.altKey && !event.metaKey && !event.ctrlKey && reviewItems.length) {
+            if (event.key === 'ArrowUp') {
+              var prev = neighborReviewIndex(-1);
+              if (prev >= 0) {
+                event.preventDefault();
+                goToReviewIndex(prev);
+              }
+              return;
+            }
+            if (event.key === 'ArrowDown') {
+              var next = neighborReviewIndex(1);
+              if (next >= 0) {
+                event.preventDefault();
+                goToReviewIndex(next);
+              }
+              return;
+            }
+          }
           if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
           var cx = view.clientWidth / 2;
           var cy = view.clientHeight / 2;
@@ -922,6 +1633,20 @@
           zoomAt(view.clientWidth / 2, view.clientHeight / 2, 1 / STEP);
         });
         $('fit').addEventListener('click', fit);
+        reviewToggle.addEventListener('click', function () {
+          setReviewOpen(!reviewOpen);
+        });
+        $('review-hide').addEventListener('click', function () {
+          setReviewOpen(false);
+        });
+        reviewPrev.addEventListener('click', function () {
+          var prev = neighborReviewIndex(-1);
+          if (prev >= 0) goToReviewIndex(prev);
+        });
+        reviewNext.addEventListener('click', function () {
+          var next = neighborReviewIndex(1);
+          if (next >= 0) goToReviewIndex(next);
+        });
         window.addEventListener('resize', function () {
           apply(true);
         });
@@ -965,6 +1690,25 @@
                 }
                 canvas = normalize(data);
                 base = new URL('./', target.url).href;
+                reviewItems = parseReviewParam();
+                if (reviewItems.length) {
+                  reviewOpen = true;
+                  reviewPanel.hidden = false;
+                  reviewToggle.hidden = false;
+                  reviewToggle.classList.add('active');
+                  reviewToggle.setAttribute('aria-expanded', 'true');
+                  if (!readHash().get('board')) {
+                    var first = neighborReviewIndex(1);
+                    if (first >= 0) {
+                      reviewIndex = first;
+                      history.replaceState(
+                        null,
+                        '',
+                        location.pathname + location.search + '#' + hashForBoard(reviewItems[first].key),
+                      );
+                    }
+                  }
+                }
                 route();
               },
               function () {

@@ -22,7 +22,19 @@ Serve the folder with the command the repository's `AGENTS.md` names, or with a 
 python3 -m http.server --bind 127.0.0.1 <port> --directory design
 ```
 
-Point the owner at a board by its address: `http://localhost:<port>/#page=<page id>&board=<file name without .html>`. The viewer only shows; every change is made in the files.
+Point the owner at a single board with `http://localhost:<port>/#page=<page id>&board=<file name without .html>`, or at a group of boards to review with one URL using `?review=`:
+
+```text
+http://localhost:<port>/?review=BoardA,BoardB,BoardC
+```
+
+`?review=` accepts comma-separated or repeated parameters (`?review=BoardA&review=BoardB`), strips an optional `.html` suffix, and allows an optional review body after `:` split into accordion items by `|`:
+
+```text
+http://localhost:<port>/?review=BoardA:Summary+line|Check+header@.header|Check+CTA@#primary-cta&review=BoardB:Check+empty+state
+```
+
+The viewer opens a session-only right-hand review panel with persistent item numbers (`1`, `2`, `3`, …) without touching `canvas.json`. Selecting an item focuses the board and expands its review body; a detail line ending in `@.class`, `@#id`, or `@[attr]` becomes a focusable sub-point (`⌖`) that zooms and spotlights that exact element inside the board (clicking it again or clicking the parent item returns to the full board). When presenting multiple boards for review, give that single viewer URL, list the items with matching numbers (`1.`, `2.`, `3.`) in the same order so the owner can give feedback by number, and do not attach `file://` links to `.html` board files (clicking them opens raw HTML source instead of the rendered board). The viewer only shows; every change is made in the files.
 
 ## 3. One change, start to end
 

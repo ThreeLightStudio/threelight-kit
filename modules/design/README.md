@@ -25,6 +25,8 @@ python3 -m http.server --bind 127.0.0.1 4173 --directory modules/design
 # then open /files/design/index.html?canvas=../../example/canvas.json
 ```
 
+To open a session-only review list for specific boards on the right-hand side of the viewer (never saved to `canvas.json`), pass `?review=BoardA,BoardB` or repeated `?review=BoardA:summary|detail@.selector&review=BoardB:note`. Selecting an item expands its notes and lets `@.class` / `@#id` / `@[attr]` detail points zoom and spotlight specific regions inside the board.
+
 ## Commands
 
 ```sh
