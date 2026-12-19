@@ -18,7 +18,7 @@ node <clone>/kit check <directory> --only work
 - Add `--json` for the same data as JSON.
 - The command only reads. It does not fetch, so upstream counts are as of the last fetch.
 
-Without a local clone, collect the same facts by hand with `git status --porcelain`, `git stash list`, `git worktree list` and `git branch --no-merged <default branch>`.
+Without a local clone, collect the same facts by hand with `git status --porcelain`, `git stash list`, `git worktree list` and `git branch --no-merged <default branch>`. That last command also lists branches that were squash-merged; the kit command leaves those out.
 
 ## 2. Work out what each item was
 

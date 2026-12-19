@@ -47,6 +47,17 @@ Before `1.0.0` the version is `0.minor.patch`: features and breaking changes bum
 - Public repository: turn on branch protection for the default branch. Require a pull request before merging, require the `verify` status check to pass, and block force pushes and deletion.
 - Private repository on a plan that does not allow branch protection: write the rule in `AGENTS.md` instead: no direct commits to the default branch, changes go through a branch and a pull request, and a pull request is merged only after `verify` passes. Auto-merge does not work without protection, so it is not used there.
 
+## After a pull request merges
+
+When a pull request the work was done on has merged, remove what was left locally for it without asking: its worktree, then its local branch. The remote branch is already gone through "Automatically delete head branches".
+
+Remove them only when both hold:
+
+- The worktree has no uncommitted changes. Ignored files are not checked, so look once for one worth keeping, such as a local `.env`.
+- The branch's change is in the default branch. `kit check --only cleanup` lists it as merged or squash-merged. A branch with commits added after the merge is not listed, and stays.
+
+`git branch -d` refuses a squash-merged branch, because its commits are not in the default branch. Use `git branch -D` only for a branch the check lists as squash-merged. When either condition fails, leave both and say why.
+
 ## Stopping with work unfinished
 
 This rule is provisional; its exact form is not settled.
