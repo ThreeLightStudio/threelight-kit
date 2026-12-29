@@ -6,7 +6,7 @@ The kit exists to lower the cost of deciding. It holds **records**, which you us
 
 ## 1. Check the installed skill
 
-The current skill version is **2**.
+The current skill version is **3**.
 
 If the skill file that sent you here states a lower version, or none, tell the user. With their approval, replace the installed file with the text at:
 
@@ -87,6 +87,12 @@ When the repository has `design/canvas.json` and the work changes how something 
 
 Where the repository has no canvas, do not bring it up. Start one only when the user asks, as section 10 of that procedure says.
 
+### Set up or audit web SEO and GEO
+
+When the repository ships a public website, landing page or documentation site and the work sets up, changes or audits SEO, GEO (AI search), metadata, share cards, multilingual routes, sitemaps, `robots.txt`, `llms.txt`, structured data, hosting headers or web Core Web Vitals: follow [`procedures/web-seo.md`](procedures/web-seo.md).
+
+Where the repository has no public website, do not bring it up.
+
 ### Answer a convention question
 
 Read the defaults and answer from them.
@@ -107,6 +113,7 @@ Base address: `https://raw.githubusercontent.com/ThreeLightStudio/threelight-kit
 | Procedure: versions | `docs/procedures/versions.md` | Available |
 | Procedure: removal | `docs/procedures/removal.md` | Available |
 | Procedure: design canvas | `docs/procedures/design-canvas.md` | Available |
+| Procedure: web SEO and GEO | `docs/procedures/web-seo.md` | Available |
 | Design canvas module: format, viewer, check | `modules/design/README.md` | Available |
 | Verified version records | `docs/records/README.md`, then one file per stack | Available |
 | How to contribute a record | `CONTRIBUTING.md` | Available |

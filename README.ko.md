@@ -9,7 +9,7 @@
 kit에 담긴 것은 두 가지입니다.
 
 - **기록**: 그대로 쓰는 것입니다. [고정 규칙](docs/defaults.md)과 [통과한 버전 조합](docs/records/README.md)입니다.
-- **절차**: 기록이 없을 때 어떻게 알아낼지입니다. [하던 일](docs/procedures/work-in-progress.md), [규칙](docs/procedures/rules.md), [정리](docs/procedures/cleanup.md), [문서와 코드](docs/procedures/documents-against-code.md), [버전](docs/procedures/versions.md), [디자인 캔버스](docs/procedures/design-canvas.md)가 있습니다.
+- **절차**: 기록이 없을 때 어떻게 알아낼지입니다. [하던 일](docs/procedures/work-in-progress.md), [규칙](docs/procedures/rules.md), [정리](docs/procedures/cleanup.md), [문서와 코드](docs/procedures/documents-against-code.md), [버전](docs/procedures/versions.md), [디자인 캔버스](docs/procedures/design-canvas.md), [웹 SEO·GEO](docs/procedures/web-seo.md)가 있습니다.
 
 kit은 앱 뼈대를 제공하지 않습니다. 새 프로젝트는 각 프레임워크의 공식 생성 도구로 만들고, kit의 설정 모듈을 적용하고, 버전은 검증 기록에서 고릅니다. 이전 버전에 있던 `kit create` 명령과 스타터는 제거했습니다.
 
@@ -17,7 +17,7 @@ kit은 앱 뼈대를 제공하지 않습니다. 새 프로젝트는 각 프레�
 
 [`skill/threelight-kit/SKILL.md`](skill/threelight-kit/SKILL.md)를 `~/.claude/skills/threelight-kit/`(Claude Code), `~/.agents/skills/threelight-kit/`(Codex) 또는 `~/.gemini/config/skills/threelight-kit/`(Antigravity)에 복사합니다.
 
-설치된 파일은 [`docs/START.md`](docs/START.md)를 가리키기만 하고, 에이전트는 그 문서를 매번 이 저장소에서 읽습니다. 그 뒤에는 "이 저장소 세팅해줘", "점검해줘", "여기서 뭐 하고 있었지", "이 버전 올려도 돼?"처럼 평소대로 말하면 됩니다. 디자인 캔버스가 있는 저장소에서는 "이 화면 다시 그려 줘"도 됩니다.
+설치된 파일은 [`docs/START.md`](docs/START.md)를 가리키기만 하고, 에이전트는 그 문서를 매번 이 저장소에서 읽습니다. 그 뒤에는 "이 저장소 세팅해줘", "점검해줘", "여기서 뭐 하고 있었지", "이 버전 올려도 돼?"처럼 평소대로 말하면 됩니다. 디자인 캔버스가 있는 저장소에서는 "이 화면 다시 그려 줘", 공개 웹사이트가 있는 저장소에서는 "이 사이트 SEO 점검해 줘"도 됩니다.
 
 ## CLI
 
